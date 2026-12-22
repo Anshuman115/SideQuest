@@ -30,16 +30,7 @@ class QuestActions extends ConsumerWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (scene != null)
-          TextButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              builder: (_) => _StorySheet(scene),
-            ),
-            child: const Text('Story'),
-          ),
+        if (scene != null) SheetButton('Story', sheet: _StorySheet(scene)),
         IconButton(
           tooltip: isSaved ?? false ? 'Remove from saved' : 'Save this quest',
           isSelected: isSaved ?? false,

@@ -41,6 +41,10 @@ void main() {
     await tester.runAsync(
       () async => expect(await designs.watchAnswers().first, hasLength(1)),
     );
+
+    await pumpScreen(tester, screen, database: database);
+    expect(find.text('What a good answer covers'), findsOneWidget);
+    await closeScreen(tester);
   });
 
   testWidgets('text typed just before leaving is saved', (tester) async {

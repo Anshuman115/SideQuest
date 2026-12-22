@@ -91,7 +91,12 @@ class Outcome extends StatelessWidget {
           child: Row(
             spacing: 6,
             children: [
-              Icon(verdict.icon, size: 20, color: color),
+              Icon(
+                verdict.icon,
+                size: 20,
+                color: color,
+                applyTextScaling: true,
+              ),
               Flexible(
                 child: Text(
                   verdict.label,

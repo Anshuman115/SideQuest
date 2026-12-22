@@ -35,6 +35,7 @@ class OptionRow extends StatelessWidget {
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
               color: isSelected ? context.colors.ink : context.colors.edge,
+              applyTextScaling: true,
             ),
             const SizedBox(width: 14),
             Expanded(

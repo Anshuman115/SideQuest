@@ -68,6 +68,7 @@ class _AnswerRow extends StatelessWidget {
                 children: [
                   Icon(
                     verdict.icon,
+                    applyTextScaling: true,
                     size: 18,
                     color: verdict.color(context.colors),
                   ),

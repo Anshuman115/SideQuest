@@ -112,6 +112,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
 
   @override
   Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(
         child: ReadingList(

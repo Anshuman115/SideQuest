@@ -94,20 +94,16 @@ class _PartScreenState extends ConsumerState<PartScreen> {
         ? Part.values[widget.part.index + 1]
         : null;
     final isEmpty = _answer.text.trim().isEmpty;
+    final checks =
+        ref.watch(designChecksProvider((_brief.id, widget.part))).valueOrNull ??
+        const {};
+    final isComparing = _isComparing || checks.isNotEmpty;
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         title: Text(widget.part.label),
         actions: [
-          TextButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              builder: (_) => _BriefSheet(_brief),
-            ),
-            child: const Text('Brief'),
-          ),
+          SheetButton('Brief', sheet: _BriefSheet(_brief)),
           const SizedBox(width: 8),
         ],
       ),
@@ -131,11 +127,11 @@ class _PartScreenState extends ConsumerState<PartScreen> {
                     ),
                   ),
                 ),
-                if (_isComparing) ..._checklist(),
+                if (isComparing) ..._checklist(checks),
               ],
             ),
           ),
-          if (!_isComparing)
+          if (!isComparing)
             ActionBar(
               label: 'Compare with the checklist',
               onPressed: isEmpty
@@ -161,11 +157,8 @@ class _PartScreenState extends ConsumerState<PartScreen> {
     );
   }
 
-  List<Widget> _checklist() {
+  List<Widget> _checklist(Map<int, PointCheck> checks) {
     final configuration = ref.watch(aiConfigurationProvider).valueOrNull;
-    final checks =
-        ref.watch(designChecksProvider((_brief.id, widget.part))).valueOrNull ??
-        const {};
     return [
       const GroupTitle('What a good answer covers'),
       const Para(
@@ -239,7 +232,7 @@ class _PointRow extends StatelessWidget {
                 Coverage.covered => Icons.check_box_outlined,
                 Coverage.partly => Icons.indeterminate_check_box_outlined,
                 _ => Icons.check_box_outline_blank,
-              }),
+              }, applyTextScaling: true),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

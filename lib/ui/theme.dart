@@ -66,6 +66,9 @@ class AppColors extends ThemeExtension<AppColors> {
 extension AppThemeContext on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
   TextTheme get text => Theme.of(this).textTheme;
+
+  /// Whether things that normally sit side by side have to stack.
+  bool get hasLargeText => MediaQuery.textScalerOf(this).scale(16) > 22;
 }
 
 ThemeData appTheme(Brightness brightness) {

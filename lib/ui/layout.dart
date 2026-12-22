@@ -35,6 +35,28 @@ class ReadingList extends StatelessWidget {
   );
 }
 
+/// A word in the app bar that opens a sheet. The bar has a fixed height, so the
+/// word grows only as much as the title does.
+class SheetButton extends StatelessWidget {
+  const SheetButton(this.label, {required this.sheet, super.key});
+  final String label;
+  final Widget sheet;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.34,
+    child: TextButton(
+      onPressed: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => sheet,
+      ),
+      child: Text(label),
+    ),
+  );
+}
+
 /// The main button of a page, always in reach, with an optional second one.
 class ActionBar extends StatelessWidget {
   const ActionBar({
@@ -62,7 +84,6 @@ class ActionBar extends StatelessWidget {
             onPressed: onSecond,
             child: Text(second!, textAlign: TextAlign.center),
           );
-    final isLargeText = MediaQuery.textScalerOf(context).scale(16) > 22;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: context.colors.page,
@@ -73,7 +94,7 @@ class ActionBar extends StatelessWidget {
         child: ReadingWidth(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-            child: other == null || isLargeText
+            child: other == null || context.hasLargeText
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,51 +162,59 @@ class LinkRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Row(
-          children: [
-            if (leading != null) ...[
-              Icon(leading, color: context.colors.inkSoft),
-              const SizedBox(width: 16),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: context.text.bodyLarge!.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  if (detail != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        detail!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.text.bodySmall,
+  Widget build(BuildContext context) {
+    final isStacked = context.hasLargeText;
+    final small = context.text.bodySmall;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                Icon(
+                  leading,
+                  color: context.colors.inkSoft,
+                  applyTextScaling: true,
+                ),
+                const SizedBox(width: 16),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      title,
+                      style: context.text.bodyLarge!.copyWith(
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                ],
+                    if (detail != null)
+                      Text(
+                        detail!,
+                        maxLines: isStacked ? 4 : 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: small,
+                      ),
+                    if (status != null && isStacked)
+                      Text(status!, style: small),
+                  ],
+                ),
               ),
-            ),
-            if (status != null) ...[
-              const SizedBox(width: 12),
-              Text(status!, style: context.text.bodySmall),
+              if (status != null && !isStacked) ...[
+                const SizedBox(width: 12),
+                Text(status!, style: small),
+              ],
             ],
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A question that opens its answer in place.
