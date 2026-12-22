@@ -5,13 +5,16 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sidequest/ai/ai_client.dart';
 import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_provider.dart';
+import 'package:sidequest/reminders/reminder.dart';
 import 'package:sidequest/storage/database.dart';
+import 'package:sidequest/ui/theme.dart';
 
 SideQuestDatabase openTestDatabase() {
   final database = SideQuestDatabase.forTesting(NativeDatabase.memory());
@@ -32,30 +35,57 @@ Future<void> pumpScreen(
   Widget screen, {
   required SideQuestDatabase database,
   List<Override> overrides = const [],
+  Brightness brightness = Brightness.light,
 }) async {
+  FlutterSecureStorage.setMockInitialValues({});
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(database), ...overrides],
-      child: MaterialApp(
-        theme: ThemeData.dark(),
-        home: Material(child: screen),
-      ),
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        notificationsProvider.overrideWithValue(FakeNotifications()),
+        ...overrides,
+      ],
+      child: MaterialApp(theme: appTheme(brightness), home: screen),
     ),
   );
   await tester.pumpAndSettle();
 }
 
+class FakeNotifications implements DeviceNotifications {
+  FakeNotifications({this.isAllowed = true});
+  final bool isAllowed;
+  var planned = <DateTime>[];
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<bool> askPermission() async => isAllowed;
+
+  @override
+  Future<void> replaceAll(Iterable<DateTime> times) async =>
+      planned = [...times];
+
+  @override
+  Future<void> cancelAll() async => planned = [];
+}
+
 /// The default test font draws every letter as a full square, about twice the
-/// real width. Android shows Roboto.
-Future<void> loadRoboto(WidgetTester tester) => tester.runAsync(() async {
-  final fonts =
-      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
-  final loader = FontLoader('Roboto');
-  for (final weight in ['Regular', 'Medium', 'Bold', 'Black']) {
-    final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytes();
-    loader.addFont(bytes.then(ByteData.sublistView));
+/// real width.
+Future<void> loadFonts(WidgetTester tester) => tester.runAsync(() async {
+  final plex = FontLoader('IBM Plex Sans');
+  for (final weight in ['Regular', 'Medium', 'SemiBold']) {
+    final file = File('assets/fonts/IBMPlexSans-$weight.ttf');
+    plex.addFont(file.readAsBytes().then(ByteData.sublistView));
   }
-  await loader.load();
+  await plex.load();
+  final icons = File(
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
+    'material_fonts/MaterialIcons-Regular.otf',
+  );
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(icons.readAsBytes().then(ByteData.sublistView))).load();
 });
 
 /// Drift closes a query stream with a zero-length timer, which must run before
@@ -120,12 +150,3 @@ http.Response geminiReply(String text, {String finishReason = 'STOP'}) =>
       }),
       200,
     );
-
-Map<String, Object?> reviewJson({Object? rating = 3}) => {
-  'rating': rating,
-  'summary': 'Useful start with clear scope.',
-  'strengths': ['Named the core messaging flow.'],
-  'gaps': ['Define measurable reliability targets.'],
-  'incorrectAssumptions': <String>[],
-  'followUp': 'What delivery guarantee is required?',
-};

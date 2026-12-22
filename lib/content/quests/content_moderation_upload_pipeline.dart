@@ -1,80 +1,228 @@
 import '../concepts/architecture.dart';
-import '../concepts/messaging.dart';
-import '../side_quest.dart';
+import '../concepts/storage.dart';
+import '../picture.dart';
+import '../quest.dart';
 
-const contentModerationUploadPipeline = SideQuest(
-  id: 'content-moderation-upload-pipeline',
-  topic: 'ARCHITECTURE',
-  minutes: 4,
-  title:
-      'A 50 MB upload got 200 OK before validation. Where did the safety boundary fail?',
-  hook:
-      'Your upload limit is 5 MB.\n\nA 50 MB file is still streaming when the API gateway hits its 30-second timeout.\n\nThe client receives 200 OK before validation finishes.\n\nHow did that happen, and who owns the safety boundary?',
-  question:
-      'How do you design an upload pipeline that screens content for policy violations without making every upload wait on slow ML classification?',
-  options: [
-    QuestOption(
-      id: 'sync-full-ml-classify',
-      label:
-          'Require every upload to wait for every available classifier and human review before it can be accepted.',
-      feedback:
-          'Some fast classifiers can run synchronously, but waiting for every model and human review gives all content the cost of the slowest path regardless of risk.',
+const contentModerationUploadPipeline = Quest(
+  title: 'Seen before anyone checked',
+  domain: Domain.security,
+  level: 2,
+  concept: contentModerationPipeline,
+  related: [objectStorage],
+  scene: Scene(
+    id: 'content-moderation-upload-pipeline',
+    story:
+        "A children's art app has a shared gallery. A parent writes in: her daughter saw an adult photo there. It stayed up for twenty minutes until someone reported it. You are adding an automatic picture checker.",
+    facts: [
+      'A check takes about 20 seconds, and sometimes no answer comes back.',
+      'No child may see another person\'s picture before it passes.',
+      'Children want to see their own upload straight away.',
+    ],
+    question: 'What happens to a new upload?',
+    choices: [
+      Choice(
+        'publish-then-check',
+        'Show it in the gallery at once, and remove it if the check says no.',
+        verdict: Verdict.breaks,
+        result: 'A bad picture is public for 20 seconds or more.',
+        because:
+            'Children browse while the check runs. If no answer comes, nothing ever says no and the picture stays up.',
+        picture: Messages(
+          'A bad photo, checked after it is shown',
+          actors: ['Uploader', 'App', 'Children'],
+          signals: [
+            Signal(0, 1, 'Upload photo'),
+            Signal(1, 2, 'In the gallery', tone: Tone.bad),
+            Signal.note(1, 'Checking, 20 s'),
+            Signal.note(1, 'Check says no'),
+            Signal(1, 2, 'Removed, too late'),
+          ],
+        ),
+      ),
+      Choice(
+        'wait-and-pass-on-timeout',
+        'Make the upload wait for the check, and publish if no answer comes.',
+        verdict: Verdict.breaks,
+        result: 'Pictures nobody checked go into the gallery.',
+        because:
+            'Silence does not mean the picture is fine. A bad one gets through on exactly the days the checker struggles.',
+        onlyIf: 'a check gives no answer',
+        picture: Messages(
+          "If the checker's answer never arrives",
+          actors: ['Uploader', 'App', 'Checker'],
+          signals: [
+            Signal(0, 1, 'Upload photo'),
+            Signal(1, 2, 'Check this'),
+            Signal.lost(2, 1, 'Says no'),
+            Signal.note(1, 'Gave up: publish', tone: Tone.bad),
+          ],
+        ),
+      ),
+      Choice(
+        'wait-and-reject-on-failure',
+        'Make the upload wait for the check, and show an error if no answer comes.',
+        verdict: Verdict.costs,
+        result: 'Safe, but every child watches a spinner.',
+        because:
+            'Nothing unchecked appears. But each upload holds a child for 20 seconds, and when the checker struggles she has to send her drawing again.',
+      ),
+      Choice(
+        'pending-until-passed',
+        'Show it only to its owner until a check passes.',
+        verdict: Verdict.fits,
+        result: 'The child sees it. Others see only checked pictures.',
+        because:
+            'Every picture starts as waiting. Only a pass makes it public. No answer changes nothing, so you check it again later.',
+        picture: Messages(
+          'The first check times out',
+          actors: ['Child', 'App', 'Checker'],
+          signals: [
+            Signal(0, 1, 'Upload drawing'),
+            Signal(1, 0, 'Saved, only you see it'),
+            Signal(1, 2, 'Check this'),
+            Signal.lost(2, 1, 'Answer'),
+            Signal(1, 2, 'Check again'),
+            Signal(2, 1, 'Pass', tone: Tone.good),
+            Signal.note(1, 'Now in the gallery', tone: Tone.good),
+          ],
+        ),
+      ),
+    ],
+  ),
+  takeaway:
+      'Start every upload hidden, and let only a passed check make it public. No answer is not a pass.',
+  limit:
+      'A pass is not proof. Checkers miss things, so keep a report button and a person who can take a picture down quickly.',
+  alternative:
+      'Among known adults, where a late picture does more harm than a rare bad one, publish at once and check afterwards.',
+  why: [
+    Explanation(
+      'What if the checker is down for an hour?',
+      'New pictures stay waiting and nothing unsafe gets out. Run the checks when it returns, and alert someone when the oldest waiting picture gets old.',
     ),
-    QuestOption(
-      id: 'tiered-sync-async',
-      label:
-          'Use a risk-tiered policy: run known-content matching and suitable fast checks synchronously, quarantine high-risk or uncertain uploads, and process lower-risk content asynchronously.',
-      isCorrect: true,
-      feedback:
-          'Correct. Hash matching is useful only for known or near-known material. Publication policy must also account for content type, confidence, legal obligations, and potential harm.',
+    Explanation(
+      'Is hiding it from the gallery screen enough?',
+      'No. If the file has a public web address, anyone with the link can open it. Keep waiting files private, and let only their owner fetch them.',
     ),
-    QuestOption(
-      id: 'reports-only-no-automation',
-      label:
-          'Skip automated screening and rely entirely on other users reporting bad content after the fact.',
-      feedback:
-          'Leaves the worst, most damaging content (like known illegal material) visible for as long as it takes someone to notice and report it, which is unacceptable for platforms with any legal or policy obligations.',
+    Explanation(
+      'What about the pictures the checker is unsure of?',
+      'They stay hidden and go to a person. The checker settles the clear cases, so people only look at the small doubtful pile.',
     ),
   ],
-  answer:
-      'Use layered, risk-based moderation. Known-content matching can quickly identify exact or near-duplicate material already represented in an authorized hash set. Fast classifiers may also run before publication. A hit can block, quarantine, or escalate according to policy; a non-match is not proof that content is safe. Lower-risk uploads can publish while asynchronous classifiers and reports continue, while high-risk or uncertain uploads remain unavailable until review.',
-  eli5:
-      'An airport security checkpoint that lets your bag through the fast X-ray lane immediately, but pulls it aside for a manual hand-check only if the X-ray flags something specific; most bags never get the slow lane at all.',
-  engineering:
-      'Meta publicly documents PDQ for photo matching and TMK+PDQF for video matching; PhotoDNA is a separate Microsoft technology. These tools match known material and form only one layer of moderation. A queue fans new uploads to policy-specific classifiers. Clearly violating results may be actioned automatically, ambiguous confidence bands go to trained review, and policy determines whether content is held or temporarily visible. Reviewer decisions may improve models only after labeling quality, privacy, and feedback-loop controls.',
-  architecture: [
-    ArchitectureStep(
-      'Upload quarantine',
-      'Stores new media without making high-risk content immediately public.',
+  twist: Scene(
+    id: 'swapped-during-check',
+    story:
+        'Children can edit their pictures. An older boy uploads a drawing, then replaces it with a photo ten seconds later. The check of the drawing then says pass, and the photo appears in the gallery.',
+    facts: ['Editing keeps the same gallery entry and file name.'],
+    question: 'How do you stop this?',
+    choices: [
+      Choice(
+        'recheck-each-edit',
+        "Start a new check on each edit, and mark the entry when one passes.",
+        verdict: Verdict.breaks,
+        result: "The drawing's pass still publishes the photo.",
+        because:
+            'The first pass marks the entry, and the entry now holds the photo. Nothing records which file the checker looked at.',
+      ),
+      Choice(
+        'approve-exact-file',
+        'Save each edit as a new file, and approve only the file checked.',
+        verdict: Verdict.fits,
+        result: 'The photo waits for its own check.',
+        because:
+            'The pass names the drawing. The entry now points at a different file with no pass, so nothing new is shown until that file is checked.',
+        picture: Holders('When the first pass arrives', [
+          Holder('The pass', ['Approves file 1, the drawing']),
+          Holder('The entry', [
+            'Now holds file 2, the photo',
+            'File 2 has no pass: hidden',
+          ], tone: Tone.good),
+        ]),
+      ),
+      Choice(
+        'no-editing',
+        'Turn off editing, so an uploaded picture can never change.',
+        verdict: Verdict.costs,
+        result: 'Safe, and nobody can fix a drawing.',
+        because:
+            'The file that passed is the file shown. But children lose a feature they use, to close a gap that can be closed without that.',
+      ),
+    ],
+  ),
+  reviews: [
+    Scene(
+      id: 'trail-flood-warning-photos',
+      story:
+          "A walking club's app has 200 members, all adults who know each other. They post photos to warn of floods and fallen trees. You are deciding when a photo appears.",
+      facts: [
+        'A warning that arrives hours late can send someone into a flood.',
+        'One bad photo has been posted in three years.',
+        'The automatic checker is sometimes down for hours.',
+      ],
+      question: 'When should a photo appear to others?',
+      choices: [
+        Choice(
+          'show-then-check',
+          'At once. Check it afterwards, and let members report it.',
+          verdict: Verdict.fits,
+          result: 'Warnings arrive in time.',
+          because:
+              'The likely harm here is a late warning. A rare bad photo among known adults can be removed after the fact.',
+        ),
+        Choice(
+          'hold-until-checked',
+          'Only after the automatic check has passed it.',
+          verdict: Verdict.breaks,
+          result: 'A flood warning sits hidden for hours.',
+          because:
+              'This protects against something that has happened once, by risking something that can hurt a walker today.',
+          onlyIf: 'the checker is down when the warning is posted',
+        ),
+        Choice(
+          'hold-for-moderator',
+          'Only after a volunteer moderator approves it each evening.',
+          verdict: Verdict.breaks,
+          result: 'A morning warning appears at night.',
+          because:
+              'By then the walk is over. A person looking first is careful, and useless for news that matters now.',
+        ),
+      ],
     ),
-    ArchitectureStep(
-      'Fast safety checks',
-      'Runs known-hash, malware, and lightweight policy checks.',
-    ),
-    ArchitectureStep(
-      'Async classifiers and review',
-      'Applies deeper models and human review according to confidence and impact.',
-    ),
-    ArchitectureStep(
-      'Policy decision and appeal',
-      'Publishes, limits, or blocks content with an auditable appeal path.',
-    ),
-  ],
-  concepts: [contentModerationPipeline, messageQueue],
-  scaleTwist:
-      'A coordinated group uploads the same borderline-violating image with thousands of tiny pixel modifications specifically to evade the perceptual hash. How does your pipeline adapt when the fast synchronous check itself is being actively gamed?',
-  tradeoff:
-      'Pre-publication holds reduce exposure to severe harm but delay legitimate uploads and increase review load. Publish-then-review improves latency but creates an exposure window. The policy should vary by risk, confidence, audience, and jurisdiction.',
-  interviewFollowup:
-      'For which categories of content would you choose to hold the upload invisible until async classification completes, rather than publish-then-takedown, and why?',
-  status: VerificationStatus.engineeringInference,
-  state: PublicationState.quarantined,
-  problem:
-      'The story is about an upload limit, but the question is about checking images with a model.',
-  sources: [
-    Source(
-      'Meta, PDQ and TMK+PDQF photo and video matching',
-      'https://about.fb.com/news/2019/08/open-source-photo-video-matching/',
+    Scene(
+      id: 'hidden-listing-shared-link',
+      story:
+          'A second-hand market hides each listing until its photo passes a check. Yet a banned photo is going round group chats, as a link to your own file storage. Its listing never appeared.',
+      facts: [
+        'Sellers see their own photo as soon as it uploads.',
+        'Nobody else may open a photo before it passes.',
+      ],
+      question: 'How do you close this?',
+      choices: [
+        Choice(
+          'random-file-names',
+          'Give files long random names that nobody can guess.',
+          verdict: Verdict.breaks,
+          result: 'The shared link still opens.',
+          because:
+              "Nobody had to guess it. The seller's own screen loads the photo from that address, and anyone who has it can open the file.",
+        ),
+        Choice(
+          'private-until-passed',
+          'Keep files private, and publish a link only after a pass.',
+          verdict: Verdict.fits,
+          result: 'Before a pass, the link opens nothing.',
+          because:
+              'The rule now covers the file itself, not only the page that shows it. The seller previews it through your server, which checks who is asking.',
+        ),
+        Choice(
+          'delete-after-rejection',
+          'Keep the links public, and delete files the check rejects.',
+          verdict: Verdict.breaks,
+          result: 'The photo is open until the check finishes.',
+          because:
+              'That is at least the length of the check, and longer when it fails. A shared link is used in seconds.',
+        ),
+      ],
     ),
   ],
 );

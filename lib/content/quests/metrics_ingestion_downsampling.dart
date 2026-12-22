@@ -1,82 +1,228 @@
-import '../concepts/architecture.dart';
+import '../concepts/reliability.dart';
 import '../concepts/storage.dart';
-import '../side_quest.dart';
+import '../picture.dart';
+import '../quest.dart';
 
-const metricsIngestionDownsampling = SideQuest(
-  id: 'metrics-ingestion-downsampling',
-  topic: 'OBSERVABILITY',
-  minutes: 4,
-  title:
-      'You collect a metric every 15 seconds from 50,000 hosts. Six months later, your dashboard needs to show a full year. Do you keep every point?',
-  hook:
-      "At 15-second resolution across 50,000 hosts, a single metric generates over 250 million data points a day.\n\nNobody is zooming into six-month-old data at 15-second granularity; but the storage bill doesn't know that unless you tell it.",
-  question:
-      'How do time-series monitoring systems store years of metrics history without storage growing without bound?',
-  options: [
-    QuestOption(
-      id: 'store-everything-forever',
-      label:
-          'Store every raw sample forever at full resolution, and rely on cheap disk to absorb the growth.',
-      feedback:
-          'Storage growth is unbounded and linear in host count times retention, and query performance over years of full-resolution data would be unusably slow regardless of disk cost.',
+const metricsIngestionDownsampling = Quest(
+  title: 'The metrics disk is filling up',
+  domain: Domain.queues,
+  level: 3,
+  concept: timeSeriesDownsampling,
+  related: [tailLatency],
+  scene: Scene(
+    id: 'metrics-ingestion-downsampling',
+    story:
+        'The disk holding your metrics will be full in three weeks. Before every festival sale, the team looks up how slow checkout got during last year\'s sale.',
+    facts: [
+      'Every 15 seconds, servers report request counts by speed: under 100 ms, 250 ms, and so on.',
+      'Incident reviews need 15-second detail, but only for two weeks.',
+      'For a year, you need each hour\'s p99, the time 99% of requests beat.',
+    ],
+    question: 'What should you keep of old data?',
+    choices: [
+      Choice(
+        'add-summaries-keep-raw',
+        'Add hourly summaries, and keep the 15-second points as well.',
+        verdict: Verdict.breaks,
+        result: 'The disk fills even sooner.',
+        because:
+            'Summaries are extra data. No space comes back until old points are deleted.',
+      ),
+      Choice(
+        'hourly-average-of-p99',
+        'Work out a p99 every 15 seconds, keep each hour\'s average of them, and delete points after two weeks.',
+        verdict: Verdict.breaks,
+        result: 'Last year\'s slow hours read wrong.',
+        because:
+            'Every 15 seconds counts the same in that average, whether it held 5 requests or 5,000.',
+        onlyIf: 'traffic and speed change during the hour',
+        picture: Bars(
+          '995 requests at 100 ms. Then 5 at 2,000 ms.',
+          unit: 'ms',
+          bars: [
+            Bar.amount('Busy 15 seconds, p99', 100),
+            Bar.amount('Quiet 15 seconds, p99', 2000),
+            Bar.amount('Average of the two', 1050, tone: Tone.bad),
+            Bar.amount('True p99 of all 1,000', 100, tone: Tone.good),
+          ],
+        ),
+      ),
+      Choice(
+        'hourly-bucket-counts',
+        'Add up each hour\'s counts by speed, then delete points after two weeks.',
+        verdict: Verdict.fits,
+        result: 'Space comes back, and old p99 still works.',
+        because:
+            'Counts add up exactly. An hour\'s p99 comes from all its requests, as precisely as the speed bands allow.',
+        picture: Bars(
+          'Points kept for one series over a year',
+          unit: 'points',
+          bars: [
+            Bar.amount('Every 15 seconds, all year', 2102400, tone: Tone.bad),
+            Bar.amount('Two weeks full, then hourly', 89064, tone: Tone.good),
+          ],
+        ),
+      ),
+      Choice(
+        'collect-every-five-minutes',
+        'Collect every five minutes instead, and keep all of it.',
+        verdict: Verdict.breaks,
+        result: 'Short stalls blur into five-minute totals.',
+        because:
+            'It cuts the data twenty times over, but today\'s incidents lose the 15-second detail they need.',
+      ),
+    ],
+  ),
+  takeaway:
+      'Summarize old data in a form that still adds up, then delete the detail.',
+  limit:
+      'Once the 15-second points are gone, an old incident can only be studied hour by hour.',
+  alternative:
+      'If storage is cheap and people often zoom into old days, keep the detail and add summaries to make long graphs quick.',
+  why: [
+    Explanation(
+      'Why can you not average p99s?',
+      'A p99 does not say how many requests it stands for. A quiet 15 seconds with 5 slow requests pulls as hard as a busy one with 995 fast ones.',
     ),
-    QuestOption(
-      id: 'downsample-on-age',
-      label:
-          'Use finite retention tiers: keep raw samples for a defined window, then retain mergeable coarser rollups for longer fixed windows.',
-      isCorrect: true,
-      feedback:
-          'Correct. Retention is what bounds storage. Rollups make long-range queries cheaper, and space is saved when the raw samples are deleted. Recent data keeps full detail.',
+    Explanation(
+      'Which numbers survive being combined?',
+      'Counts and totals add up, so averages stay exact. The highest and lowest values stay exact too. A median or a p99 does not, so keep the counts behind it.',
     ),
-    QuestOption(
-      id: 'reduce-collection-frequency',
-      label:
-          'Reduce the collection interval from every host to once per hour to cut data volume at the source.',
-      feedback:
-          'Destroys the recent-minute granularity needed for real-time alerting and incident detection, which is the primary reason the metric is collected frequently in the first place.',
+    Explanation(
+      'Do summarizing tools delete the detail for you?',
+      'Not always. Thanos, a long-term store for Prometheus, writes summaries beside the raw data, and its documentation says this saves no space. You set how long each is kept.',
     ),
   ],
-  answer:
-      'Define finite retention per resolution. Keep raw samples for the recent investigation window, retain 5-minute or hourly rollups longer, and delete each tier when its retention expires. A long-range query selects a resolution that fits its point budget. Rollups are extra data, so they save no space while the raw samples are still kept. The finite retention windows are what prevent storage from growing forever.',
-  eli5:
-      "A dashcam that keeps this hour's footage frame-by-frame in full detail, but only keeps one representative thumbnail per minute from a month ago; you can still see the general shape of that day, just not every individual frame.",
-  engineering:
-      'Prometheus local TSDB applies time or size retention; it does not automatically replace old raw samples with rollups. Systems such as Thanos and M3 can add downsampled long-term tiers. Rollups should preserve mergeable state: count and sum, min and max where meaningful, plus histogram buckets or mergeable sketches for distributions. Averaging averages or combining stored percentiles does not produce a correct coarser percentile. Query routing selects the finest retained resolution within a point budget. High-cardinality labels can dominate storage even when retention is well designed.',
-  architecture: [
-    ArchitectureStep(
-      'Metric producers',
-      'Emit bounded-cardinality samples with timestamps and labels.',
+  twist: Scene(
+    id: 'raw-deleted-before-summary',
+    story:
+        'Your tool now writes the summaries. To free the most disk, a teammate wants to delete 15-second data after one day.',
+    facts: [
+      'The tool summarizes data only once it is 40 hours old.',
+      'The team now agrees that one day of full detail is enough.',
+    ],
+    question: 'How long should the 15-second data be kept?',
+    choices: [
+      Choice(
+        'raw-one-day',
+        'One day.',
+        verdict: Verdict.breaks,
+        result: 'No summaries. Data vanishes after a day.',
+        because:
+            'The points are deleted at 24 hours. At 40 hours there is nothing left to summarize.',
+        picture: Bars(
+          'Age of the data, in hours',
+          unit: 'h',
+          bars: [Bar.amount('Raw data is deleted', 24, tone: Tone.bad)],
+          limit: Limit('Summary would be made', 40),
+        ),
+      ),
+      Choice(
+        'raw-three-days',
+        'Three days.',
+        verdict: Verdict.fits,
+        result: 'Every hour gets summarized, then freed.',
+        because:
+            'The detail outlives the 40 hours with time to spare if the summarizing job runs late.',
+      ),
+      Choice(
+        'raw-two-weeks',
+        'Two weeks.',
+        verdict: Verdict.costs,
+        result: 'Summaries work, on much more disk than needed.',
+        because:
+            'You hold eleven more days of 15-second points than with three days, on a disk that is already short of room.',
+      ),
+    ],
+  ),
+  reviews: [
+    Scene(
+      id: 'soil-frost-history',
+      story:
+          'A farm records soil temperature every 10 seconds, and the little logger is full. Next spring the farmer wants to know which days had a frost.',
+      facts: [
+        'A frost is any dip below 0°C, even for a few minutes.',
+        'She also compares each day\'s average between years.',
+        'She needs every reading for one week only.',
+      ],
+      question: 'What should be kept for each old day?',
+      choices: [
+        Choice(
+          'daily-average-temperature',
+          'The day\'s average temperature, from all its readings.',
+          verdict: Verdict.breaks,
+          result: 'A short night frost disappears.',
+          because:
+              'One number for the whole day cannot show how low it got at 4 am.',
+          onlyIf:
+              'the rest of the day is warm enough to lift the average above zero',
+        ),
+        Choice(
+          'hourly-average-temperature',
+          'An average temperature for each of its 24 hours.',
+          verdict: Verdict.breaks,
+          result: 'A brief dip below zero can vanish.',
+          because:
+              'Ten minutes at minus 1 and fifty at plus 1 average out above zero.',
+          onlyIf: 'the frost lasts only part of an hour',
+        ),
+        Choice(
+          'low-high-total-count',
+          'Its lowest, highest, total and number of readings.',
+          verdict: Verdict.fits,
+          result: 'Every frost and every average survives.',
+          because:
+              'The lowest reading shows any dip. Total divided by number gives the exact average.',
+        ),
+      ],
     ),
-    ArchitectureStep(
-      'Ingestion and partitioning',
-      'Validates, batches, and routes time series by a stable key.',
-    ),
-    ArchitectureStep(
-      'Recent raw store',
-      'Keeps high-resolution data for short-term diagnosis.',
-    ),
-    ArchitectureStep(
-      'Rollups and retention tiers',
-      'Stores longer-term aggregates while expiring expensive raw samples.',
+    Scene(
+      id: 'bus-ride-time-report',
+      story:
+          'A bus company\'s report says a ride took 34 minutes on average last month. Adding up the trip records gives 26.',
+      facts: [
+        'Each hour keeps one number, its average ride time.',
+        'Trip records must be deleted after a month, because they name riders.',
+        'A night hour has 5 trips, on long routes. A rush hour has 900.',
+        'The report must give the average over all trips.',
+      ],
+      question: 'What should each hour\'s summary hold?',
+      choices: [
+        Choice(
+          'hour-average-and-median',
+          'The hour\'s average, and its middle ride time.',
+          verdict: Verdict.breaks,
+          result: 'The monthly figure is still too high.',
+          because:
+              'Neither number says how many trips it came from, so 5 night trips still weigh as much as 900.',
+        ),
+        Choice(
+          'keep-every-trip',
+          'Stop summarizing, and keep every trip record.',
+          verdict: Verdict.breaks,
+          result: 'A true average, and riders\' names kept too long.',
+          because:
+              'It gets the number right, but every record names a rider and had to be gone after a month.',
+        ),
+        Choice(
+          'hour-minutes-and-trips',
+          'The total minutes ridden, and the number of trips.',
+          verdict: Verdict.fits,
+          result: 'The monthly figure is right.',
+          because:
+              'Add all the minutes, add all the trips, then divide once. Busy hours count for as many trips as they had.',
+        ),
+      ],
     ),
   ],
-  concepts: [timeSeriesDownsampling, writeHeavyIngestion],
-  scaleTwist:
-      "An incident happened three weeks ago and someone needs to investigate at 15-second granularity, but that raw data was already rolled up and discarded per the retention policy. Do you keep a longer raw-retention tier just for incidents, and how do you decide what's worth that extra storage cost?",
-  tradeoff:
-      'Downsampling makes long-range queries cheaper but is lossy once raw data expires. Longer raw retention improves investigations and raises cost. Downsampling alone does not bound storage; every tier still needs a finite retention policy.',
-  interviewFollowup:
-      'How would you decide the raw-resolution retention window, and would you make it adaptive based on which hosts or services are currently flagged as higher-risk?',
-  status: VerificationStatus.publiclyDocumented,
   sources: [
     Source(
-      'Prometheus documentation, local storage retention',
-      'https://prometheus.io/docs/prometheus/latest/storage/',
+      'Thanos: downsampling, resolution and retention',
+      'https://thanos.io/tip/components/compact.md/',
     ),
     Source(
-      'Thanos documentation, downsampling and retention',
-      'https://thanos.io/tip/components/compact.md/#downsampling-resolution-and-retention',
+      'Prometheus: why precomputed percentiles cannot be averaged',
+      'https://prometheus.io/docs/practices/histograms/',
     ),
-    Source('M3DB engineering blog (Uber)', 'https://www.uber.com/blog/m3/'),
   ],
 );

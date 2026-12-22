@@ -1,76 +1,209 @@
 import '../concepts/architecture.dart';
-import '../concepts/reliability.dart';
-import '../side_quest.dart';
+import '../picture.dart';
+import '../quest.dart';
 
-const abTestExperimentStore = SideQuest(
-  id: 'ab-test-experiment-store',
-  topic: 'ARCHITECTURE',
-  minutes: 4,
-  title: 'Variant A on web, variant B in push. Who owns the bucket?',
-  hook:
-      'Variant A appears on the web. Variant B appears in push.\n\nThe same user received both experiences.\n\nHow do every service and every channel agree on one experiment bucket?',
-  question:
-      'How do you design a system that assigns each user a consistent A/B test variant across every service, without a central stateful lookup on every request?',
-  options: [
-    QuestOption(
-      id: 'independent-random-roll',
-      label:
-          'Each service independently rolls a random number per request to decide the variant.',
-      feedback:
-          "Produces exactly the described bug; the same user gets different, uncoordinated variants across channels, which corrupts the experiment's validity entirely.",
+const abTestExperimentStore = Quest(
+  title: 'More people, halfway through',
+  domain: Domain.releases,
+  level: 3,
+  concept: experimentAssignmentService,
+  related: [featureFlags],
+  scene: Scene(
+    id: 'ab-test-experiment-store',
+    story:
+        'A fitness app is testing a new home screen against the old one. After a week, there are too few people to tell the two apart. The team wants both groups twice as big.',
+    facts: [
+      "Each user's ID gives a fixed number from 0 to 99.",
+      '0 to 9 get the new screen. 10 to 19 are the comparison.',
+      'Everyone else sees the old screen and is not counted.',
+      'There is no time to run the first week again.',
+    ],
+    question: 'How do you make both groups bigger?',
+    choices: [
+      Choice(
+        'widen-in-place',
+        'Widen both: new screen 0 to 19, comparison 20 to 39.',
+        verdict: Verdict.breaks,
+        result: 'Numbers 10 to 19 swap screens mid-test.',
+        because:
+            'They spent week one as the comparison and now count as new screen users. Whatever they do mixes the two.',
+        picture: Holders('Week one, then week two', [
+          Holder('Numbers 0 to 9', ['New screen, then new screen']),
+          Holder('Numbers 10 to 19', [
+            'Comparison, then new screen',
+          ], tone: Tone.bad),
+          Holder('Numbers 20 to 39', ['Not counted, then comparison']),
+        ]),
+      ),
+      Choice(
+        'add-from-outside',
+        'Keep both, and add 20 to 29 to new, 30 to 39 to comparison.',
+        verdict: Verdict.fits,
+        result: 'Twice the people. Nobody swaps groups.',
+        because:
+            'The extra people come from outside the test, the same number to each side. Week one still means what it did.',
+        picture: Holders('Week one, then week two', [
+          Holder('Numbers 0 to 9', ['New screen, both weeks']),
+          Holder('Numbers 10 to 19', ['Comparison, both weeks']),
+          Holder('Numbers 20 to 29', [
+            'Not counted, then new screen',
+          ], tone: Tone.good),
+          Holder('Numbers 30 to 39', [
+            'Not counted, then comparison',
+          ], tone: Tone.good),
+        ]),
+      ),
+      Choice(
+        'reshuffle-keep-data',
+        'Mix everyone into fresh groups, and keep the first week in the report.',
+        verdict: Verdict.breaks,
+        result: 'Old results and new groups no longer match.',
+        because:
+            "Some of last week's users land in the other group. Their two weeks were spent on different screens.",
+      ),
+      Choice(
+        'restart-from-zero',
+        'Mix everyone into fresh groups, delete week one and start over.',
+        verdict: Verdict.costs,
+        result: 'A usable test, with a week thrown away.',
+        because:
+            'Both new groups are mixed the same way, so they compare well. You lose a week you were told you do not have.',
+      ),
+    ],
+  ),
+  takeaway:
+      'Once a person is counted in one group, leave them there. Grow a test only with people not yet in it.',
+  limit:
+      'This needs people outside the test to draw on. If everyone is already counted, a bigger group can only come from the other one.',
+  alternative:
+      'If the change you need must move people, start a new test with freshly mixed groups and count only from then.',
+  why: [
+    Explanation(
+      'Why does it matter if a few people swap?',
+      'The report asks how each screen changes what people do. Someone who used both cannot answer that. And these are not stray cases: all of 10 to 19 move at once.',
     ),
-    QuestOption(
-      id: 'deterministic-hash-bucket',
-      label:
-          'Use one versioned assignment library to hash a canonical subject ID with an experiment-specific salt into fixed buckets.',
-      isCorrect: true,
-      feedback:
-          'Correct. Identical inputs, encoding, hash version, experiment configuration, and targeting rules let every service compute the same assignment locally.',
+    Explanation(
+      'Why add the same number to both groups?',
+      'People who join in week two may behave differently from those in week one. With equal numbers joining each side, both groups carry the same blend.',
     ),
-    QuestOption(
-      id: 'global-db-sync-lookup',
-      label:
-          "Store every user's assignment in a single global database and have every service query it synchronously before rendering anything.",
-      feedback:
-          'Adds a hard synchronous dependency and single point of failure/latency to every single request across every service, just to look up something that could instead be computed locally and deterministically.',
+    Explanation(
+      'Is a fixed number from the ID not enough?',
+      'It keeps a person in place only while the ranges stay put. Move the edges and the same number now means a different screen.',
     ),
   ],
-  answer:
-      'Hash a canonical stable subject ID with an experiment-specific salt into a large fixed bucket range, then map configured bucket intervals to variants. Every evaluator must share the same input encoding, hash implementation, salt, configuration version, and targeting rules. This is deterministic bucketing, not the consistent-hashing ring used to distribute keys among servers.',
-  eli5:
-      'A festival wristband stamped once at the door; whichever stage or vendor you visit afterward, they just read the same stamp on your wrist and treat you consistently, instead of each vendor deciding independently what type of guest you are.',
-  engineering:
-      'A shared library evaluates (canonical_subject_id, experiment_salt, config_version) with a stable cross-language hash and unsigned bucket mapping. Services consume versioned configuration snapshots rather than calling a database per request, and define how anonymous identities merge after login. Assignment and exposure are different: log an exposure only when the user actually receives the variant. If configuration snapshots disagree, metrics should reveal sample-ratio mismatches rather than silently trusting the experiment.',
-  architecture: [
-    ArchitectureStep(
-      'Canonical subject key',
-      'Identifies the same user or device consistently across requests.',
+  twist: Scene(
+    id: 'no-one-left-outside',
+    story:
+        'Another team tests a checkout on everyone: 90% old, 10% new. After a week they want half on each, so the new side fills faster.',
+    facts: [
+      'Numbers 0 to 89 are old now, and 90 to 99 new.',
+      'Every user is already counted.',
+    ],
+    question: 'What gives them a fair test at half and half?',
+    choices: [
+      Choice(
+        'move-and-carry-on',
+        'Move 50 to 89 to the new checkout, and carry on counting.',
+        verdict: Verdict.breaks,
+        result: 'Four in ten users are counted for both.',
+        because:
+            'Their first week was on the old checkout and now sits with the new one. The new group looks partly like the old.',
+      ),
+      Choice(
+        'drop-the-movers',
+        'Move 50 to 89 to the new checkout, but report only people who never changed.',
+        verdict: Verdict.breaks,
+        result: 'Fair, and no faster than before.',
+        because:
+            'The new group you can use is still 90 to 99. The people you moved are exactly the ones you had to drop.',
+      ),
+      Choice(
+        'start-new-test',
+        'Start a new test with fresh numbers, counted from that day.',
+        verdict: Verdict.fits,
+        result: 'Half and half, after giving up one week.',
+        because:
+            'Fresh numbers scatter last week\'s new checkout users evenly over both groups, so neither side leans on them.',
+      ),
+    ],
+  ),
+  reviews: [
+    Scene(
+      id: 'test-renamed-midway',
+      story:
+          'Halfway through a test of a new cart, a developer tidies the test\'s name from "test3" to "new-cart". Next day, the clear lead of the new cart starts to fade.',
+      facts: [
+        "Each shopper's number is worked out from their ID and the test's name.",
+      ],
+      question: 'How should the developer have tidied it?',
+      choices: [
+        Choice(
+          'rename-at-night',
+          'Change the name at night, when few people are shopping.',
+          verdict: Verdict.breaks,
+          result: 'The same mix-up, noticed later.',
+          because:
+              'Shoppers get their new number whenever they next visit. The hour of the change does not protect anyone.',
+        ),
+        Choice(
+          'change-label-only',
+          'Change the label on screen, and keep "test3" in the sum.',
+          verdict: Verdict.fits,
+          result: 'Every shopper stays in their group.',
+          because:
+              'The ID and the name that go into the sum are both unchanged, so every number is too.',
+        ),
+        Choice(
+          'rename-and-copy-split',
+          'Rename it, and set the new name to the same half and half split.',
+          verdict: Verdict.breaks,
+          result: 'Equal groups, holding different people.',
+          because:
+              'The split looks right on the dashboard. A new name gives new numbers, so about half the shoppers change carts.',
+        ),
+      ],
     ),
-    ArchitectureStep(
-      'Deterministic assignment',
-      'Hashes the subject with an experiment salt into a stable allocation bucket.',
-    ),
-    ArchitectureStep(
-      'Exposure logging',
-      'Records when the subject actually encountered the variant.',
-    ),
-    ArchitectureStep(
-      'Outcome analysis',
-      'Joins exposures to metrics while checking sample ratio and guardrails.',
+    Scene(
+      id: 'risky-page-slow-ramp',
+      story:
+          'A ticket seller wants to test a new payment page. It is risky, so it must start with 1 user in 100 and only later reach half.',
+      facts: [
+        'Each user has a fixed number from 0 to 99.',
+        'The report counts people from the first day.',
+      ],
+      question: 'How should the numbers be handed out?',
+      choices: [
+        Choice(
+          'one-line-moving-up',
+          'New grows up from 0, and everyone above is the comparison.',
+          verdict: Verdict.breaks,
+          result: 'Each step moves people into the new page.',
+          because:
+              'They were counted as comparison until that step, so their history ends up on both sides.',
+        ),
+        Choice(
+          'two-ranges-grow',
+          'New grows up from 0, comparison up from 50, in equal steps.',
+          verdict: Verdict.fits,
+          result: 'Small at first, and nobody changes group.',
+          because:
+              'Each side has its own half to grow into. Day one is number 0 against number 50.',
+        ),
+        Choice(
+          'fresh-mix-each-step',
+          'Draw new groups at each step, matching the size wanted then.',
+          verdict: Verdict.breaks,
+          result: 'People flip between the two pages.',
+          because:
+              'Each draw ignores the one before, so someone who paid on the new page yesterday may get the old one today.',
+        ),
+      ],
     ),
   ],
-  concepts: [experimentAssignmentService, idempotency],
-  scaleTwist:
-      "An experiment's traffic allocation changes mid-flight from 10% to 50% treatment. Users already assigned to control must stay in control for statistical validity, but new users need the new split applied. How does deterministic hashing alone handle a live-changing allocation without reshuffling existing users?",
-  tradeoff:
-      'Changing allocation thresholds intentionally reassigns affected buckets. If enrolled users must never move, persist their first assignment or pin them to an immutable experiment version; deterministic hashing alone cannot satisfy that requirement.',
-  interviewFollowup:
-      'How would you extend this system to support mutually exclusive experiments, where a user in experiment A must never also be bucketed into a conflicting experiment B?',
-  status: VerificationStatus.engineeringInference,
   sources: [
     Source(
-      'LaunchDarkly documentation, "Percentage rollouts"',
-      'https://launchdarkly.com/docs/home/releases/percentage-rollouts',
+      'LaunchDarkly, Experiment traffic assignment',
+      'https://launchdarkly.com/docs/home/experimentation/traffic-assignment',
     ),
   ],
 );

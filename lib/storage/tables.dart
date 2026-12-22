@@ -1,45 +1,24 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
 
-class StringListConverter extends TypeConverter<List<String>, String> {
-  const StringListConverter();
+import '../content/quest.dart';
 
-  @override
-  List<String> fromSql(String fromDb) =>
-      (jsonDecode(fromDb) as List).cast<String>();
+/// Every answer ever given. Rows are only added, and progress is worked out
+/// from them.
+@DataClassName('AnswerRow')
+class Answers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get sceneId => text()();
+  TextColumn get choiceId => text()();
 
-  @override
-  String toSql(List<String> value) => jsonEncode(value);
+  /// Kept with the answer, because a quest can be rewritten later.
+  TextColumn get verdict => textEnum<Verdict>()();
+
+  /// Local date, as days since 1970.
+  IntColumn get day => integer()();
+  DateTimeColumn get answeredAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-@DataClassName('UserConceptStateRow')
-class UserConceptStates extends Table {
-  TextColumn get conceptId => text()();
-  IntColumn get correctAnswers => integer().withDefault(const Constant(0))();
-  IntColumn get incorrectAnswers => integer().withDefault(const Constant(0))();
-  DateTimeColumn get firstSeenAt => dateTime().nullable()();
-  DateTimeColumn get lastSeenAt => dateTime().nullable()();
-  DateTimeColumn get nextReviewAt => dateTime().nullable()();
-
-  @override
-  Set<Column> get primaryKey => {conceptId};
-}
-
-@DataClassName('UserSidequestInteractionRow')
-class UserSidequestInteractions extends Table {
-  TextColumn get sidequestId => text()();
-  TextColumn get selectedOptionId => text().nullable()();
-  DateTimeColumn get completedAt => dateTime().nullable()();
-  DateTimeColumn get lastOpenedAt => dateTime().nullable()();
-  IntColumn get reopenCount => integer().withDefault(const Constant(0))();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
-
-  @override
-  Set<Column> get primaryKey => {sidequestId};
-}
-
-/// Small on-device values that are not part of learning history.
+/// Small values that are not part of the learning record.
 @DataClassName('AppSettingRow')
 class AppSettings extends Table {
   TextColumn get key => text()();
@@ -59,56 +38,29 @@ class Bookmarks extends Table {
   Set<Column> get primaryKey => {sidequestId};
 }
 
-@DataClassName('DailyRecommendationRow')
-class DailyRecommendations extends Table {
-  TextColumn get dateKey => text()();
-  IntColumn get position => integer()();
-  TextColumn get sidequestId => text()();
-
-  @override
-  Set<Column> get primaryKey => {dateKey, position};
-}
-
-@DataClassName('InterviewSessionRow')
-class InterviewSessions extends Table {
-  TextColumn get id => text()();
-  TextColumn get topic => text()();
-  DateTimeColumn get startedAt => dateTime().withDefault(currentDateAndTime)();
+/// What someone wrote for one section of a design brief.
+@DataClassName('DesignAnswerRow')
+class DesignAnswers extends Table {
+  TextColumn get briefId => text()();
+  TextColumn get section => text()();
+  TextColumn get content => text()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
-  Set<Column> get primaryKey => {id};
+  Set<Column> get primaryKey => {briefId, section};
 }
 
-@DataClassName('InterviewMessageRow')
-class InterviewMessages extends Table {
-  TextColumn get id => text()();
-  TextColumn get sessionId => text()();
-  IntColumn get step => integer()();
-  TextColumn get content => text()();
-  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+/// How well a section covers one point of its checklist.
+@DataClassName('DesignCheckRow')
+class DesignChecks extends Table {
+  TextColumn get briefId => text()();
+  TextColumn get section => text()();
+  IntColumn get point => integer()();
+  TextColumn get coverage => text()();
+  TextColumn get note => text().nullable()();
 
   @override
-  Set<Column> get primaryKey => {id};
-}
-
-@DataClassName('InterviewReviewRow')
-class InterviewReviews extends Table {
-  TextColumn get sessionId => text()();
-  IntColumn get step => integer()();
-  TextColumn get provider => text()();
-  TextColumn get model => text()();
-  IntColumn get rating => integer()();
-  TextColumn get summary => text()();
-  TextColumn get strengths => text().map(const StringListConverter())();
-  TextColumn get gaps => text().map(const StringListConverter())();
-  TextColumn get incorrectAssumptions =>
-      text().map(const StringListConverter())();
-  TextColumn get followUp => text()();
-  DateTimeColumn get reviewedAt => dateTime().withDefault(currentDateAndTime)();
-
-  @override
-  Set<Column> get primaryKey => {sessionId, step};
+  Set<Column> get primaryKey => {briefId, section, point};
 }
 
 @DataClassName('MentorMessageRow')

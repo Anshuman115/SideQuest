@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../ai/ai_configuration.dart';
+import '../ai/ai_protocol.dart';
+import '../content/quest.dart';
+import '../settings/ai_settings_screen.dart';
+import '../ui/layout.dart';
+import '../ui/theme.dart';
+import 'mentor.dart';
+
+/// Opens questions about [lesson]. [answer] is null when the learner did not
+/// know.
+Future<void> openMentor(BuildContext context, Lesson lesson, Choice? answer) =>
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => MentorScreen(lesson, answer)));
+
+class MentorScreen extends ConsumerStatefulWidget {
+  const MentorScreen(this.lesson, this.answer, {super.key});
+  final Lesson lesson;
+  final Choice? answer;
+
+  @override
+  ConsumerState<MentorScreen> createState() => _MentorScreenState();
+}
+
+class _MentorScreenState extends ConsumerState<MentorScreen> {
+  static const _longestQuestion = 1000;
+  final _question = TextEditingController();
+  bool _isWaiting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask(AiConfiguration configuration) async {
+    setState(() {
+      _isWaiting = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(mentorProvider)
+          .ask(
+            widget.lesson,
+            widget.answer,
+            _question.text.trim(),
+            configuration,
+          );
+      _question.clear();
+    } on AiException catch (error) {
+      _error = error.message;
+    }
+    if (mounted) setState(() => _isWaiting = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final configuration = ref.watch(aiConfigurationProvider).valueOrNull;
+    final messages =
+        ref
+            .watch(mentorTranscriptProvider(widget.lesson.quest.id))
+            .valueOrNull ??
+        const [];
+    final hasKey = configuration?.hasKey ?? false;
+    return Scaffold(
+      appBar: AppBar(titleSpacing: 0, title: const Text('Ask about this')),
+      body: Column(
+        children: [
+          Expanded(
+            child: ReadingWidth(
+              // The newest message stays at the bottom.
+              child: ListView(
+                reverse: messages.isNotEmpty,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                children: [
+                  for (final message in messages.reversed) _Message(message),
+                  if (messages.isEmpty && configuration != null)
+                    Text(
+                      hasKey
+                          ? 'Ask what you still wonder about: a case the story '
+                                'leaves out, or why your choice failed.'
+                          : 'This needs your own key from Gemini or Groq. The '
+                                'rest of the app works without it.',
+                      style: context.text.bodyLarge,
+                    ),
+                ],
+              ),
+            ),
+          ),
+          if (configuration != null && !hasKey)
+            ActionBar(
+              label: 'Add a key',
+              onPressed: () => openAiSettings(context),
+            ),
+          if (configuration != null && hasKey) _input(configuration),
+        ],
+      ),
+    );
+  }
+
+  Widget _input(AiConfiguration configuration) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.colors.line)),
+    ),
+    child: SafeArea(
+      top: false,
+      child: ReadingWidth(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _question,
+                  enabled: !_isWaiting,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: _longestQuestion,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'Your question',
+                    counterText: '',
+                    errorText: _error,
+                  ),
+                ),
+              ),
+              if (_isWaiting)
+                const Padding(
+                  padding: EdgeInsets.all(14),
+                  child: SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: 'Waiting for a reply',
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: 'Send',
+                  padding: const EdgeInsets.all(14),
+                  icon: const Icon(Icons.send_outlined),
+                  onPressed: _question.text.trim().isEmpty
+                      ? null
+                      : () => _ask(configuration),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.message);
+  final MentorMessage message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        Text(
+          message.role == MentorRole.user ? 'You' : 'AI',
+          style: context.text.bodySmall,
+        ),
+        SelectableText(message.content, style: context.text.bodyLarge),
+      ],
+    ),
+  );
+}

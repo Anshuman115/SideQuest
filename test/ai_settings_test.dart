@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sidequest/ai/ai_client.dart';
 import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_provider.dart';
-import 'package:sidequest/ai/ai_settings_screen.dart';
-import 'package:sidequest/ui/widgets.dart';
+import 'package:sidequest/settings/ai_settings_screen.dart';
 
 import 'support.dart';
 
@@ -54,36 +53,36 @@ void main() {
     });
   });
 
-  testWidgets('saving applies the provider, model and key', (tester) async {
+  testWidgets('saving keeps the provider, model and key', (tester) async {
+    useScreenSize(tester, const Size(400, 1600));
     await pumpScreen(
       tester,
       const AiSettingsScreen(),
       database: openTestDatabase(),
+      overrides: [
+        aiClientProvider.overrideWithValue(
+          aiClient((_) async => groqReply('ok')),
+        ),
+      ],
     );
 
     await tester.tap(find.text('Groq'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('GPT-OSS 120B (Recommended)'));
+    await tester.tap(find.text('GPT-OSS 20B'));
+    await tester.enterText(find.byType(TextField), ' groq-key ');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('GPT-OSS 20B').last);
-    await tester.pumpAndSettle();
-    final groqKey = find.descendant(
-      of: find.widgetWithText(Panel, 'Groq API key'),
-      matching: find.byType(TextField),
-    );
-    await scrollTo(tester, groqKey);
-    await tester.enterText(groqKey, ' groq-key ');
-    await scrollTo(tester, find.text('Save AI settings'));
-    await tester.tap(find.text('Save AI settings'));
+    await tester.tap(find.text('Save and check'));
     await tester.pumpAndSettle();
 
-    final inUse = ProviderScope.containerOf(
-      tester.element(find.byType(AiSettingsScreen)),
-    ).read(aiConfigurationProvider);
-    for (final configuration in [inUse, await store.read()]) {
-      expect(configuration.provider, AiProvider.groq);
-      expect(configuration.model.id, 'openai/gpt-oss-20b');
-      expect(configuration.apiKey, 'groq-key');
-    }
+    expect(find.text('Saved. The key works.'), findsOneWidget);
+    final configuration = await store.read();
+    expect(configuration.provider, AiProvider.groq);
+    expect(configuration.model.id, 'openai/gpt-oss-20b');
+    expect(configuration.apiKey, 'groq-key');
+
+    await tester.tap(find.text('Remove key'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).hasKey, isFalse);
+    await closeScreen(tester);
   });
 }

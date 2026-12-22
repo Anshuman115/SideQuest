@@ -1,82 +1,224 @@
-import '../concepts/architecture.dart';
-import '../concepts/distributed_systems.dart';
 import '../concepts/networking.dart';
 import '../concepts/security.dart';
-import '../side_quest.dart';
+import '../picture.dart';
+import '../quest.dart';
 
-const mtlsRotationOutage = SideQuest(
-  id: 'mtls-rotation-outage',
-  topic: 'SECURITY',
-  minutes: 4,
-  title:
-      "At 2am, every service in the mesh starts refusing every other service's connections at once. No deploy happened. What broke?",
-  hook:
-      'Nothing was deployed in the last six hours.\n\nNo config changed.\n\nThen, within the same one-minute window, service-to-service calls across the entire mesh start failing with a TLS handshake error, as if every service simultaneously stopped trusting every other service.',
-  question: 'How do you rotate service certificates without an outage?',
-  options: [
-    QuestOption(
-      id: 'ddos-attack',
-      label:
-          'A DDoS attack against the mesh overwhelmed every service at the same time.',
-      feedback:
-          'A DDoS attack would show up as resource exhaustion and dropped connections under load, not specifically as TLS handshake failures happening in a synchronized window with no preceding traffic spike.',
+const mtlsRotationOutage = Quest(
+  title: 'Changing the root at night',
+  domain: Domain.security,
+  level: 3,
+  concept: mtls,
+  related: [tlsHandshake],
+  scene: Scene(
+    id: 'mtls-rotation-outage',
+    story:
+        "A hospital runs 30 services. When two of them talk, each shows a certificate and checks who signed the other one. All are signed by the hospital's own root certificate, which expires next month. You have to move everyone to a new root.",
+    facts: [
+      'Each service has one certificate and a list of trusted roots. The list can hold two.',
+      'A rollout restarts one service at a time, drops no calls and takes an hour.',
+      'Nurses use the system all night, every night.',
+    ],
+    question: 'How do you change roots without an outage?',
+    choices: [
+      Choice(
+        'swap-in-one-rollout',
+        'In one rollout, give each service a new certificate and only the new root.',
+        verdict: Verdict.breaks,
+        result: 'Updated and waiting services cannot talk.',
+        because:
+            'Each sees a certificate from a root it does not know, and refuses. For most of the hour the hospital is split in two groups.',
+        picture: Holders('Halfway through the rollout', [
+          Holder('Updated service', [
+            'Certificate from the new root',
+            'Trusts only the new root',
+          ], tone: Tone.bad),
+          Holder('Waiting service', [
+            'Certificate from the old root',
+            'Trusts only the old root',
+          ], tone: Tone.bad),
+        ]),
+      ),
+      Choice(
+        'trust-both-first',
+        'Add the new root to every list. Then change certificates. Then remove the old.',
+        verdict: Verdict.fits,
+        result: 'No call fails. It takes three rollouts.',
+        because:
+            'At every moment, whichever certificate a service shows, the service checking it trusts the root behind it. Old and new certificates work side by side.',
+        picture: Holders('Halfway through changing certificates', [
+          Holder('Updated service', [
+            'Certificate from the new root',
+            'Trusts old and new roots',
+          ], tone: Tone.good),
+          Holder('Waiting service', [
+            'Certificate from the old root',
+            'Trusts old and new roots',
+          ], tone: Tone.good),
+        ]),
+      ),
+      Choice(
+        'restart-all-together',
+        'Stop all 30, give each a new certificate and root, then start them together.',
+        verdict: Verdict.breaks,
+        result: 'The whole hospital is down while 30 services start.',
+        because:
+            'Old and new services never meet, so nothing is refused. But nurses are working, and one service that will not start stretches the wait.',
+      ),
+      Choice(
+        'checks-off-overnight',
+        'Turn certificate checks off for a night, swap everything, then turn them on.',
+        verdict: Verdict.costs,
+        result: 'No call fails, and for hours nobody is checked.',
+        because:
+            'Anything that reaches the network can pose as the pharmacy or ask for patient records. You traded an outage for an open door.',
+      ),
+    ],
+  ),
+  takeaway:
+      'Teach everyone to trust the new root before anyone uses it, and remove the old one last.',
+  limit:
+      'This keeps the old root trusted for a while. If its private key has been stolen, that window lets the thief in, and a short outage may be the better deal.',
+  alternative:
+      'If the system may close for maintenance, restarting everything together is one step instead of three, with no mixed state to reason about.',
+  why: [
+    Explanation(
+      "Why does each side need the other's root?",
+      'This is mutual TLS. A normal website shows its certificate and the visitor checks it. Here both sides show one and both check, so a missing root on either end stops the call.',
     ),
-    QuestOption(
-      id: 'cert-rotation-pipeline-failure',
-      label:
-          'A shared intermediate CA or trust bundle expired or rotated without overlap, so every workload certificate chain became invalid at once.',
-      isCorrect: true,
-      feedback:
-          'Exactly. A shared trust anchor can invalidate otherwise healthy leaf certificates simultaneously. Failed leaf renewal usually creates a rolling outage unless their issuance times were synchronized.',
+    Explanation(
+      'Why start a month before the old root expires?',
+      'Three rollouts take time, and one of them may need to pause. Every halfway state in this order still works, so pausing is safe while the old root is valid.',
     ),
-    QuestOption(
-      id: 'control-plane-crash',
-      label:
-          'A brief control-plane restart immediately terminated every already-running sidecar.',
-      feedback:
-          'Sidecars normally continue with last-known configuration and still-valid certificates during a brief restart. A prolonged issuance outage can later cause expiry failures, but it does not immediately terminate sidecars.',
+    Explanation(
+      'Why is this change so easy to get wrong?',
+      'Service certificates are often renewed by software, many times a year. A root lasts for years, so the person replacing it has often never done it before.',
     ),
   ],
-  answer:
-      'A failure beginning across the whole mesh in one narrow window points to shared trust material: an intermediate CA expired, or a trust-bundle rotation removed the old signer before workloads received chains from the new one. Each workload may still hold an unexpired leaf certificate, but peers reject its chain. A leaf-certificate renewal outage is also serious, although staggered leaf expiries usually produce a widening failure wave rather than one simultaneous cliff.',
-  eli5:
-      'Every employee has a valid badge, but every door is told to stop trusting the office that signed those badges. The badges did not all break; their shared chain of trust did.',
-  engineering:
-      'In Istio, the workload agent creates a key and signing request, obtains a signed certificate through istiod, and supplies the key and chain to Envoy through SDS. Safe CA rotation distributes a trust bundle containing old and new roots or intermediates, rotates workload chains, verifies adoption, and only then removes the old trust. Monitor expiry and renewal success for leaf and CA certificates, trust-bundle versions across workloads, CSR error rates, and handshake failure reasons. Alert thresholds should be based on renewal margin and recovery time rather than one hard-coded number.',
-  architecture: [
-    ArchitectureStep(
-      'Certificate authority',
-      'Issues workload identities through a managed root and intermediate chain.',
+  twist: Scene(
+    id: 'when-to-drop-old-root',
+    story:
+        "Every service now trusts both roots. A small agent has written new certificates to all 30 services' disks. No call has failed for a week. Monthly billing, quiet until the 1st, is one of the 30.",
+    facts: [
+      'A service loads its certificate only when it starts.',
+      'A change to the list of trusted roots takes effect at once, with no restart.',
+    ],
+    question: 'What do you check before removing the old root?',
+    choices: [
+      Choice(
+        'week-without-errors',
+        'That no call has failed for a whole week.',
+        verdict: Verdict.breaks,
+        result: 'Billing is refused on the 1st.',
+        because:
+            'Both roots are still trusted, so an old certificate is accepted like a new one. The week would look the same if no service had loaded its new file.',
+        onlyIf: 'billing has not restarted since the new file arrived',
+      ),
+      Choice(
+        'files-on-disk',
+        'That the agent reports the new file on all 30.',
+        verdict: Verdict.breaks,
+        result: 'Services that never restarted are refused.',
+        because:
+            'The agent knows what is on disk. It does not know what a running program loaded months ago.',
+        onlyIf: 'a service has not restarted since the file arrived',
+        picture: Holders('A service that has not restarted', [
+          Holder('On its disk', ['New certificate']),
+          Holder('In its memory', [
+            'Old certificate, still in use',
+          ], tone: Tone.bad),
+        ]),
+      ),
+      Choice(
+        'ask-what-is-loaded',
+        'Which certificate each running service has actually loaded.',
+        verdict: Verdict.fits,
+        result: 'Any service still on the old one shows up.',
+        because:
+            'You see what the other services will see. Restart the ones left behind, check again, and only then remove the old root.',
+      ),
+    ],
+  ),
+  reviews: [
+    Scene(
+      id: 'login-signing-key-change',
+      story:
+          'A login server signs a token for each user. Twelve apps check the signature with a public key they download from the server. The server must start signing with a new key.',
+      facts: [
+        'Each app downloads the key list when it starts, and then once an hour.',
+        'The list can hold several keys, and each token names its key.',
+      ],
+      question: 'How do you switch without turning anyone away?',
+      choices: [
+        Choice(
+          'publish-and-sign-together',
+          'Publish the new key and start signing with it at the same moment.',
+          verdict: Verdict.breaks,
+          result: 'Users with new tokens are turned away.',
+          because:
+              'An app that downloaded the list 20 minutes ago does not have the new key, and will not look again for 40 minutes.',
+        ),
+        Choice(
+          'publish-wait-then-sign',
+          'Publish the new key, wait over an hour, then sign with it.',
+          verdict: Verdict.fits,
+          result: 'Nobody is turned away.',
+          because:
+              'By then every app holds both keys. Keep the old key on the list until the last token it signed has expired.',
+        ),
+        Choice(
+          'ask-teams-to-restart',
+          'Publish it, ask all 12 teams to restart their apps, then sign with it.',
+          verdict: Verdict.costs,
+          result: 'It works once 12 teams have found the time.',
+          because:
+              'Every app has the key before the first new token. But your change now waits on 12 other calendars, when an hour of waiting does the same.',
+        ),
+      ],
     ),
-    ArchitectureStep(
-      'Overlapping trust bundles',
-      'Distribute new trust before old certificates or intermediates expire.',
-    ),
-    ArchitectureStep(
-      'Sidecar certificate delivery',
-      'Refreshes workload certificates and presents the valid chain to the proxy.',
-    ),
-    ArchitectureStep(
-      'Peer verification',
-      'Accepts both trust generations during rotation, then removes the old one.',
+    Scene(
+      id: 'ferry-ticket-signing-key',
+      story:
+          "A ferry company's gate scanners check each ticket's signature with a key stored on the scanner. Scanners get updates only when docked. The company must move to a new signing key.",
+      facts: [
+        'Tickets already sold stay valid for 30 days.',
+        'A scanner can hold two keys.',
+        'Spare scanners can go a week without being docked.',
+      ],
+      question: 'How do you make the change?',
+      choices: [
+        Choice(
+          'replace-key-then-sign',
+          'Replace the old key on scanners as they dock, then sign with the new one.',
+          verdict: Verdict.breaks,
+          result: 'Tickets bought last week are refused at the gate.',
+          because:
+              'They were signed with the old key, and an updated scanner no longer has it. Some still have weeks left on them.',
+        ),
+        Choice(
+          'add-key-then-sign',
+          'Add the new key beside the old, and sign with it once every scanner has both.',
+          verdict: Verdict.fits,
+          result: 'Old and new tickets both scan.',
+          because:
+              'Even the spares have the key before the first new ticket exists. Remove the old key 30 days after the last old ticket was sold.',
+        ),
+        Choice(
+          'sign-now-update-later',
+          'Sign with the new key today, and add it to scanners as they dock.',
+          verdict: Verdict.breaks,
+          result: 'New tickets are refused at some gates.',
+          because:
+              'A scanner learns the key only when docked. A spare brought out this week has never heard of it.',
+          onlyIf:
+              'a passenger reaches a scanner that has not docked since the change',
+        ),
+      ],
     ),
   ],
-  concepts: [mtls, serviceMesh, tlsHandshake, clockSkew],
-  scaleTwist:
-      'The rotation pipeline is fixed and redeployed, but a subset of pods still fail handshakes because their local clock had drifted enough that their new, valid-by-timestamp certificate appears not-yet-valid to peers checking against their own (differently drifted) clock. How does this connect mTLS rotation failures back to clock skew as a root cause?',
-  tradeoff:
-      'Short-lived certificates reduce the useful life of a stolen credential, but require reliable renewal with enough overlap and recovery margin. Longer lifetimes tolerate longer issuer outages but increase exposure after compromise.',
-  interviewFollowup:
-      'How would you design alerting to catch a silently-failing certificate rotation pipeline hours before any certificate actually expires, rather than after the outage starts?',
-  status: VerificationStatus.publiclyDocumented,
   sources: [
     Source(
-      'Istio documentation, "Identity and certificate management"',
-      'https://istio.io/latest/docs/concepts/security/#identity-and-certificate-management',
-    ),
-    Source(
-      'Istio documentation, "Plug in CA Certificates"',
-      'https://istio.io/latest/docs/tasks/security/cert-management/plugin-ca-cert/',
+      'Kubernetes: manual rotation of CA certificates',
+      'https://kubernetes.io/docs/tasks/tls/manual-rotation-of-ca-certificates/',
     ),
   ],
 );

@@ -1,78 +1,221 @@
-import '../concepts/databases.dart';
 import '../concepts/messaging.dart';
 import '../concepts/reliability.dart';
-import '../side_quest.dart';
+import '../concepts/storage.dart';
+import '../picture.dart';
+import '../quest.dart';
 
-const paymentLedgerReconciliationMismatch = SideQuest(
-  id: 'payment-ledger-reconciliation-mismatch',
-  topic: 'RELIABILITY',
-  minutes: 4,
-  title:
-      "Your internal ledger says a customer was charged. The payment processor's report says they weren't. Who is right?",
-  hook:
-      "Both systems believe their own record.\n\nNobody wrote a bug on purpose.\n\nBut somewhere between your webhook handler and the processor's settlement file, one event either got lost or got double-counted; and it involves real money.",
-  question:
-      "How do you design a system to catch and resolve discrepancies between your internal payment ledger and an external payment processor's records?",
-  options: [
-    QuestOption(
-      id: 'trust-internal-only',
-      label:
-          "Trust the internal ledger as the source of truth and ignore the processor's reports.",
-      feedback:
-          "Defeats the entire point; the processor is the system that actually moved the money, so if your internal record disagrees with it, your ledger could be the one that's wrong.",
+const paymentLedgerReconciliationMismatch = Quest(
+  title: 'Where did €900 go?',
+  domain: Domain.payments,
+  level: 2,
+  concept: ledgerReconciliation,
+  related: [atLeastOnceDelivery, appendOnlyLog],
+  scene: Scene(
+    id: 'payment-ledger-reconciliation-mismatch',
+    story:
+        'An online school\'s books show €48,000 of March sales. Only €47,100 reached its bank. Finance asks what the other €900 is, and nobody can say.',
+    facts: [
+      'The payment company takes out its fees and any refunds before paying you.',
+      'It offers a report of every payment, refund and fee, with its ID and bank payout.',
+      'Your books record payments from its notices, and now and then one is missed.',
+    ],
+    question: 'How do you explain the gap, this month and every month?',
+    choices: [
+      Choice(
+        'compare-totals',
+        'Each month, compare total sales in your books with the bank total.',
+        verdict: Verdict.breaks,
+        result: 'The totals differ, and you cannot say why.',
+        because:
+            'Fees, refunds and late-March payments that arrive in April all sit inside one number. A truly missing payment hides among them.',
+        picture: Bars(
+          'March, as two totals',
+          unit: 'euros',
+          bars: [
+            Bar.amount('Books', 48000),
+            Bar.amount('Bank', 47100, tone: Tone.bad),
+          ],
+        ),
+      ),
+      Choice(
+        'fix-notice-code',
+        'Fix the notice handling, so that no payment is missed again.',
+        verdict: Verdict.breaks,
+        result: 'The €900 is still unexplained.',
+        because:
+            'It may help from now on, but says nothing about March. Fees and refunds are not missed payments, so better notice code explains neither.',
+      ),
+      Choice(
+        'copy-report-over',
+        'Each night, replace your payment records with the company\'s report.',
+        verdict: Verdict.breaks,
+        result: 'The numbers agree, and your mistakes are hidden.',
+        because:
+            'A student who paid and got no course now looks like any other row. Nobody can show what the books said before, or why it changed.',
+      ),
+      Choice(
+        'match-line-by-line',
+        'Daily, match books to the report by ID, and payouts to the bank.',
+        verdict: Verdict.fits,
+        result: 'Each euro of the gap gets a reason.',
+        because:
+            'Fees and refunds have their own lines, and late March money shows up in an April payout. That leaves a short list: payments only one side has, and amounts that disagree.',
+        picture: Holders('One day, matched by payment ID', [
+          Holder('Your books', [
+            'P1: €100 paid',
+            'P2: €60 paid',
+            'P3: nothing',
+          ], tone: Tone.bad),
+          Holder('Their report', [
+            'P1: €100, €2 fee',
+            'P2: €60, then refunded',
+            'P3: €40 paid',
+          ]),
+        ]),
+      ),
+    ],
+  ),
+  takeaway:
+      'Match your records against the money\'s own records, line by line, and explain every difference.',
+  limit:
+      'It finds problems after they happen, at best a day later. It does not by itself stop a double charge or a lost notice.',
+  alternative:
+      'If your payment table only feeds a sales chart, and no money or access depends on it, reloading it from the report is enough.',
+  why: [
+    Explanation(
+      'Why not treat their report as the truth?',
+      'It is a strong record of the money, but not of what you promised. A payment it shows and you lack may mean a student is waiting for a course.',
     ),
-    QuestOption(
-      id: 'scheduled-diff-reconciliation',
-      label:
-          'Normalize the same payment lifecycle stages, reconcile stable IDs and monetary fields on a schedule, then route persistent mismatches to an exceptions queue.',
-      isCorrect: true,
-      feedback:
-          'Correct. Matching capture to capture or settlement to settlement avoids false mismatches, while an exception workflow preserves an auditable path for genuine differences.',
+    Explanation(
+      'What do you do with a line that differs?',
+      'Find the cause, then add a new entry that corrects it, with a note. Leave the old one alone. Anyone can then see what you believed, when it changed and why.',
     ),
-    QuestOption(
-      id: 'auto-overwrite-ledger',
-      label:
-          "Automatically overwrite the internal ledger with whatever the processor's report says whenever they disagree.",
-      feedback:
-          'Silently trusting one side without investigation risks masking a real bug (like a lost webhook or a double-processed refund) instead of catching it, and can itself corrupt legitimate internal records.',
+    Explanation(
+      'Why match by ID, not by amount and date?',
+      'Hundreds of students pay the same price for the same course on the same morning. Only the ID says which payment is which.',
+    ),
+    Explanation(
+      'Is this needed if notices rarely get lost?',
+      'Yes. The match is how you learn that they do. It also catches refunds made by hand, disputed charges and your own bugs.',
     ),
   ],
-  answer:
-      'First compare records at the same lifecycle stage: authorization, capture, refund, settlement, and payout are different events. Normalize processor IDs, event type, currency, gross amount, fees, net amount, and accounting date. Allow documented settlement delay before escalating. Persistent missing or unequal records enter an exceptions workflow, and any correction is appended as an auditable ledger entry rather than overwriting history.',
-  eli5:
-      "Balancing your checkbook against your bank statement at month end; most entries line up instantly, but the two or three that don't get circled for you to actually look into, not silently erased to make the totals match.",
-  engineering:
-      'The ledger records each transition separately, such as capture, fee, refund, settlement, and payout. A reconciliation worker ingests a complete processor report, validates its checksum and control totals, and waits for an agreed watermark so late records do not become false exceptions. Matching uses the processor transaction ID plus type, currency, amounts, and time window, including one-to-many cases such as fees or grouped payouts. Automated retries repair transient gaps; unresolved differences keep both records side by side and are resolved through append-only correction entries with an audit trail.',
-  architecture: [
-    ArchitectureStep(
-      'Immutable ledger',
-      'Records balanced internal entries with stable transaction references.',
+  twist: Scene(
+    id: 'differences-nobody-reads',
+    story:
+        'The daily match works. But each morning it lists about 60 differences, and most are gone next day. Staff stopped opening it, and a real problem sat unseen.',
+    facts: [
+      'A payment near midnight reaches the report a day later. A slow notice reaches your books late too.',
+      'Almost every late line finds its pair within two days.',
+      'A real gap can mean a student paid and got nothing.',
+    ],
+    question: 'How do you make the list worth reading?',
+    choices: [
+      Choice(
+        'wait-two-days',
+        'List a line only after two days without a pair.',
+        verdict: Verdict.fits,
+        result: 'A short list of likely problems.',
+        because:
+            'Almost all late lines pair up and never appear. Whatever is left is worth a person\'s time, and a real problem waits two days, not forever.',
+      ),
+      Choice(
+        'hide-small-amounts',
+        'List only differences of €50 or more.',
+        verdict: Verdict.breaks,
+        result: 'Small real problems never show.',
+        because:
+            'A student who paid €40 and got nothing is filtered out, while late payments above €50 still fill the list.',
+        onlyIf: 'a real problem is under €50',
+      ),
+      Choice(
+        'match-monthly',
+        'Run the match once a month instead of daily.',
+        verdict: Verdict.costs,
+        result: 'Less noise, but problems wait weeks.',
+        because:
+            'Most late lines have paired by then. A student who paid and got nothing can wait a month before anyone looks.',
+      ),
+    ],
+  ),
+  reviews: [
+    Scene(
+      id: 'two-extra-transfers',
+      story:
+          'A marketplace pays its sellers by bank transfer. Its database says 1,000 payouts went out in May. The bank statement shows 1,002.',
+      facts: [
+        'Every transfer on the statement carries the reference you sent with it.',
+        'A bank request that timed out may still have been carried out.',
+      ],
+      question: 'What do you do about the extra two?',
+      choices: [
+        Choice(
+          'read-server-logs',
+          'Count the successful transfers in your server logs.',
+          verdict: Verdict.breaks,
+          result: 'The logs also say 1,000.',
+          because:
+              'Logs hold what your code believed happened. A transfer it recorded as failed, after a timeout, is not counted as sent.',
+          onlyIf: 'the extra two looked like failures to your code',
+        ),
+        Choice(
+          'match-statement-lines',
+          'Match each statement line to one payout record by its reference.',
+          verdict: Verdict.fits,
+          result: 'The extra lines are left without a record.',
+          because:
+              'The bank\'s list is made apart from your code, so it can show what your code does not know. The leftovers show who got the extra money.',
+        ),
+        Choice(
+          'one-payout-per-order',
+          'Add a database rule allowing one payout record per order.',
+          verdict: Verdict.breaks,
+          result: 'The two transfers are still not found.',
+          because:
+              'It guards your records from now on. The bank can still receive one request twice while your database holds one row.',
+        ),
+      ],
     ),
-    ArchitectureStep(
-      'Provider settlement feed',
-      'Supplies independent external records and settlement status.',
-    ),
-    ArchitectureStep(
-      'Reconciliation matcher',
-      'Matches by stable keys, amount, currency, and expected timing.',
-    ),
-    ArchitectureStep(
-      'Exception workflow',
-      'Classifies discrepancies and routes safe repair or human investigation.',
+    Scene(
+      id: 'refund-missing-from-march',
+      story:
+          'The daily match finds a €60 refund that a cafe owner made in April on the payment company\'s website. The books still show only the sale.',
+      facts: [
+        'The sale was in March, and March\'s figures are already filed.',
+        'An auditor may ask why any number changed.',
+      ],
+      question: 'How do you correct the books?',
+      choices: [
+        Choice(
+          'edit-the-sale',
+          'Change the March sale from €60 to zero.',
+          verdict: Verdict.breaks,
+          result: 'The filed March total no longer adds up.',
+          because:
+              'The sale did happen. Rewriting it changes a month that was already reported, and hides that money went back.',
+        ),
+        Choice(
+          'delete-the-sale',
+          'Delete the sale, since the customer got the money back.',
+          verdict: Verdict.breaks,
+          result: 'The payment company shows a sale you lack.',
+          because:
+              'The next match finds their sale and refund with nothing on your side. The history of both is gone.',
+        ),
+        Choice(
+          'add-refund-entry',
+          'Add a €60 refund entry that points to the sale.',
+          verdict: Verdict.fits,
+          result: 'Sale and refund both stand.',
+          because:
+              'March stays as filed, the money going back is on record with its date, and both sides now match.',
+        ),
+      ],
     ),
   ],
-  concepts: [
-    ledgerReconciliation,
-    atLeastOnceDelivery,
-    idempotency,
-    acidTransactions,
+  sources: [
+    Source(
+      'Stripe: payout reconciliation report',
+      'https://docs.stripe.com/reports/payout-reconciliation',
+    ),
   ],
-  scaleTwist:
-      "The processor briefly returned a corrupted settlement file that under-reported one day's transactions, and your reconciliation job flagged 40,000 false mismatches overnight, paging the on-call team. How do you make the reconciliation process itself resilient to a bad input file rather than trusting it blindly?",
-  tradeoff:
-      'Longer watermarks reduce false mismatches from settlement delay but postpone detection of real loss. Shorter windows detect problems sooner but require more automated retry and exception triage.',
-  interviewFollowup:
-      "How would you design the reconciliation job to detect that the processor's own settlement file was itself corrupted or incomplete, rather than treating every gap as a ledger bug?",
-  status: VerificationStatus.engineeringInference,
-  sources: [],
 );

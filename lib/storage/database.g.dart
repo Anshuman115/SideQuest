@@ -3,524 +3,70 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $UserConceptStatesTable extends UserConceptStates
-    with TableInfo<$UserConceptStatesTable, UserConceptStateRow> {
+class $AnswersTable extends Answers with TableInfo<$AnswersTable, AnswerRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $UserConceptStatesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _conceptIdMeta = const VerificationMeta(
-    'conceptId',
+  $AnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sceneIdMeta = const VerificationMeta(
+    'sceneId',
   );
   @override
-  late final GeneratedColumn<String> conceptId = GeneratedColumn<String>(
-    'concept_id',
+  late final GeneratedColumn<String> sceneId = GeneratedColumn<String>(
+    'scene_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _correctAnswersMeta = const VerificationMeta(
-    'correctAnswers',
+  static const VerificationMeta _choiceIdMeta = const VerificationMeta(
+    'choiceId',
   );
   @override
-  late final GeneratedColumn<int> correctAnswers = GeneratedColumn<int>(
-    'correct_answers',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _incorrectAnswersMeta = const VerificationMeta(
-    'incorrectAnswers',
-  );
-  @override
-  late final GeneratedColumn<int> incorrectAnswers = GeneratedColumn<int>(
-    'incorrect_answers',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _firstSeenAtMeta = const VerificationMeta(
-    'firstSeenAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> firstSeenAt = GeneratedColumn<DateTime>(
-    'first_seen_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _lastSeenAtMeta = const VerificationMeta(
-    'lastSeenAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastSeenAt = GeneratedColumn<DateTime>(
-    'last_seen_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _nextReviewAtMeta = const VerificationMeta(
-    'nextReviewAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> nextReviewAt = GeneratedColumn<DateTime>(
-    'next_review_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    conceptId,
-    correctAnswers,
-    incorrectAnswers,
-    firstSeenAt,
-    lastSeenAt,
-    nextReviewAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'user_concept_states';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<UserConceptStateRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('concept_id')) {
-      context.handle(
-        _conceptIdMeta,
-        conceptId.isAcceptableOrUnknown(data['concept_id']!, _conceptIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_conceptIdMeta);
-    }
-    if (data.containsKey('correct_answers')) {
-      context.handle(
-        _correctAnswersMeta,
-        correctAnswers.isAcceptableOrUnknown(
-          data['correct_answers']!,
-          _correctAnswersMeta,
-        ),
-      );
-    }
-    if (data.containsKey('incorrect_answers')) {
-      context.handle(
-        _incorrectAnswersMeta,
-        incorrectAnswers.isAcceptableOrUnknown(
-          data['incorrect_answers']!,
-          _incorrectAnswersMeta,
-        ),
-      );
-    }
-    if (data.containsKey('first_seen_at')) {
-      context.handle(
-        _firstSeenAtMeta,
-        firstSeenAt.isAcceptableOrUnknown(
-          data['first_seen_at']!,
-          _firstSeenAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('last_seen_at')) {
-      context.handle(
-        _lastSeenAtMeta,
-        lastSeenAt.isAcceptableOrUnknown(
-          data['last_seen_at']!,
-          _lastSeenAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('next_review_at')) {
-      context.handle(
-        _nextReviewAtMeta,
-        nextReviewAt.isAcceptableOrUnknown(
-          data['next_review_at']!,
-          _nextReviewAtMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {conceptId};
-  @override
-  UserConceptStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return UserConceptStateRow(
-      conceptId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}concept_id'],
-      )!,
-      correctAnswers: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}correct_answers'],
-      )!,
-      incorrectAnswers: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}incorrect_answers'],
-      )!,
-      firstSeenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}first_seen_at'],
-      ),
-      lastSeenAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_seen_at'],
-      ),
-      nextReviewAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}next_review_at'],
-      ),
-    );
-  }
-
-  @override
-  $UserConceptStatesTable createAlias(String alias) {
-    return $UserConceptStatesTable(attachedDatabase, alias);
-  }
-}
-
-class UserConceptStateRow extends DataClass
-    implements Insertable<UserConceptStateRow> {
-  final String conceptId;
-  final int correctAnswers;
-  final int incorrectAnswers;
-  final DateTime? firstSeenAt;
-  final DateTime? lastSeenAt;
-  final DateTime? nextReviewAt;
-  const UserConceptStateRow({
-    required this.conceptId,
-    required this.correctAnswers,
-    required this.incorrectAnswers,
-    this.firstSeenAt,
-    this.lastSeenAt,
-    this.nextReviewAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['concept_id'] = Variable<String>(conceptId);
-    map['correct_answers'] = Variable<int>(correctAnswers);
-    map['incorrect_answers'] = Variable<int>(incorrectAnswers);
-    if (!nullToAbsent || firstSeenAt != null) {
-      map['first_seen_at'] = Variable<DateTime>(firstSeenAt);
-    }
-    if (!nullToAbsent || lastSeenAt != null) {
-      map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
-    }
-    if (!nullToAbsent || nextReviewAt != null) {
-      map['next_review_at'] = Variable<DateTime>(nextReviewAt);
-    }
-    return map;
-  }
-
-  UserConceptStatesCompanion toCompanion(bool nullToAbsent) {
-    return UserConceptStatesCompanion(
-      conceptId: Value(conceptId),
-      correctAnswers: Value(correctAnswers),
-      incorrectAnswers: Value(incorrectAnswers),
-      firstSeenAt: firstSeenAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(firstSeenAt),
-      lastSeenAt: lastSeenAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastSeenAt),
-      nextReviewAt: nextReviewAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(nextReviewAt),
-    );
-  }
-
-  factory UserConceptStateRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return UserConceptStateRow(
-      conceptId: serializer.fromJson<String>(json['conceptId']),
-      correctAnswers: serializer.fromJson<int>(json['correctAnswers']),
-      incorrectAnswers: serializer.fromJson<int>(json['incorrectAnswers']),
-      firstSeenAt: serializer.fromJson<DateTime?>(json['firstSeenAt']),
-      lastSeenAt: serializer.fromJson<DateTime?>(json['lastSeenAt']),
-      nextReviewAt: serializer.fromJson<DateTime?>(json['nextReviewAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'conceptId': serializer.toJson<String>(conceptId),
-      'correctAnswers': serializer.toJson<int>(correctAnswers),
-      'incorrectAnswers': serializer.toJson<int>(incorrectAnswers),
-      'firstSeenAt': serializer.toJson<DateTime?>(firstSeenAt),
-      'lastSeenAt': serializer.toJson<DateTime?>(lastSeenAt),
-      'nextReviewAt': serializer.toJson<DateTime?>(nextReviewAt),
-    };
-  }
-
-  UserConceptStateRow copyWith({
-    String? conceptId,
-    int? correctAnswers,
-    int? incorrectAnswers,
-    Value<DateTime?> firstSeenAt = const Value.absent(),
-    Value<DateTime?> lastSeenAt = const Value.absent(),
-    Value<DateTime?> nextReviewAt = const Value.absent(),
-  }) => UserConceptStateRow(
-    conceptId: conceptId ?? this.conceptId,
-    correctAnswers: correctAnswers ?? this.correctAnswers,
-    incorrectAnswers: incorrectAnswers ?? this.incorrectAnswers,
-    firstSeenAt: firstSeenAt.present ? firstSeenAt.value : this.firstSeenAt,
-    lastSeenAt: lastSeenAt.present ? lastSeenAt.value : this.lastSeenAt,
-    nextReviewAt: nextReviewAt.present ? nextReviewAt.value : this.nextReviewAt,
-  );
-  UserConceptStateRow copyWithCompanion(UserConceptStatesCompanion data) {
-    return UserConceptStateRow(
-      conceptId: data.conceptId.present ? data.conceptId.value : this.conceptId,
-      correctAnswers: data.correctAnswers.present
-          ? data.correctAnswers.value
-          : this.correctAnswers,
-      incorrectAnswers: data.incorrectAnswers.present
-          ? data.incorrectAnswers.value
-          : this.incorrectAnswers,
-      firstSeenAt: data.firstSeenAt.present
-          ? data.firstSeenAt.value
-          : this.firstSeenAt,
-      lastSeenAt: data.lastSeenAt.present
-          ? data.lastSeenAt.value
-          : this.lastSeenAt,
-      nextReviewAt: data.nextReviewAt.present
-          ? data.nextReviewAt.value
-          : this.nextReviewAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('UserConceptStateRow(')
-          ..write('conceptId: $conceptId, ')
-          ..write('correctAnswers: $correctAnswers, ')
-          ..write('incorrectAnswers: $incorrectAnswers, ')
-          ..write('firstSeenAt: $firstSeenAt, ')
-          ..write('lastSeenAt: $lastSeenAt, ')
-          ..write('nextReviewAt: $nextReviewAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    conceptId,
-    correctAnswers,
-    incorrectAnswers,
-    firstSeenAt,
-    lastSeenAt,
-    nextReviewAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is UserConceptStateRow &&
-          other.conceptId == this.conceptId &&
-          other.correctAnswers == this.correctAnswers &&
-          other.incorrectAnswers == this.incorrectAnswers &&
-          other.firstSeenAt == this.firstSeenAt &&
-          other.lastSeenAt == this.lastSeenAt &&
-          other.nextReviewAt == this.nextReviewAt);
-}
-
-class UserConceptStatesCompanion extends UpdateCompanion<UserConceptStateRow> {
-  final Value<String> conceptId;
-  final Value<int> correctAnswers;
-  final Value<int> incorrectAnswers;
-  final Value<DateTime?> firstSeenAt;
-  final Value<DateTime?> lastSeenAt;
-  final Value<DateTime?> nextReviewAt;
-  final Value<int> rowid;
-  const UserConceptStatesCompanion({
-    this.conceptId = const Value.absent(),
-    this.correctAnswers = const Value.absent(),
-    this.incorrectAnswers = const Value.absent(),
-    this.firstSeenAt = const Value.absent(),
-    this.lastSeenAt = const Value.absent(),
-    this.nextReviewAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  UserConceptStatesCompanion.insert({
-    required String conceptId,
-    this.correctAnswers = const Value.absent(),
-    this.incorrectAnswers = const Value.absent(),
-    this.firstSeenAt = const Value.absent(),
-    this.lastSeenAt = const Value.absent(),
-    this.nextReviewAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : conceptId = Value(conceptId);
-  static Insertable<UserConceptStateRow> custom({
-    Expression<String>? conceptId,
-    Expression<int>? correctAnswers,
-    Expression<int>? incorrectAnswers,
-    Expression<DateTime>? firstSeenAt,
-    Expression<DateTime>? lastSeenAt,
-    Expression<DateTime>? nextReviewAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (conceptId != null) 'concept_id': conceptId,
-      if (correctAnswers != null) 'correct_answers': correctAnswers,
-      if (incorrectAnswers != null) 'incorrect_answers': incorrectAnswers,
-      if (firstSeenAt != null) 'first_seen_at': firstSeenAt,
-      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
-      if (nextReviewAt != null) 'next_review_at': nextReviewAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  UserConceptStatesCompanion copyWith({
-    Value<String>? conceptId,
-    Value<int>? correctAnswers,
-    Value<int>? incorrectAnswers,
-    Value<DateTime?>? firstSeenAt,
-    Value<DateTime?>? lastSeenAt,
-    Value<DateTime?>? nextReviewAt,
-    Value<int>? rowid,
-  }) {
-    return UserConceptStatesCompanion(
-      conceptId: conceptId ?? this.conceptId,
-      correctAnswers: correctAnswers ?? this.correctAnswers,
-      incorrectAnswers: incorrectAnswers ?? this.incorrectAnswers,
-      firstSeenAt: firstSeenAt ?? this.firstSeenAt,
-      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
-      nextReviewAt: nextReviewAt ?? this.nextReviewAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (conceptId.present) {
-      map['concept_id'] = Variable<String>(conceptId.value);
-    }
-    if (correctAnswers.present) {
-      map['correct_answers'] = Variable<int>(correctAnswers.value);
-    }
-    if (incorrectAnswers.present) {
-      map['incorrect_answers'] = Variable<int>(incorrectAnswers.value);
-    }
-    if (firstSeenAt.present) {
-      map['first_seen_at'] = Variable<DateTime>(firstSeenAt.value);
-    }
-    if (lastSeenAt.present) {
-      map['last_seen_at'] = Variable<DateTime>(lastSeenAt.value);
-    }
-    if (nextReviewAt.present) {
-      map['next_review_at'] = Variable<DateTime>(nextReviewAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('UserConceptStatesCompanion(')
-          ..write('conceptId: $conceptId, ')
-          ..write('correctAnswers: $correctAnswers, ')
-          ..write('incorrectAnswers: $incorrectAnswers, ')
-          ..write('firstSeenAt: $firstSeenAt, ')
-          ..write('lastSeenAt: $lastSeenAt, ')
-          ..write('nextReviewAt: $nextReviewAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $UserSidequestInteractionsTable extends UserSidequestInteractions
-    with
-        TableInfo<
-          $UserSidequestInteractionsTable,
-          UserSidequestInteractionRow
-        > {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $UserSidequestInteractionsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _sidequestIdMeta = const VerificationMeta(
-    'sidequestId',
-  );
-  @override
-  late final GeneratedColumn<String> sidequestId = GeneratedColumn<String>(
-    'sidequest_id',
+  late final GeneratedColumn<String> choiceId = GeneratedColumn<String>(
+    'choice_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _selectedOptionIdMeta = const VerificationMeta(
-    'selectedOptionId',
-  );
   @override
-  late final GeneratedColumn<String> selectedOptionId = GeneratedColumn<String>(
-    'selected_option_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _completedAtMeta = const VerificationMeta(
-    'completedAt',
-  );
+  late final GeneratedColumnWithTypeConverter<Verdict, String> verdict =
+      GeneratedColumn<String>(
+        'verdict',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Verdict>($AnswersTable.$converterverdict);
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
   @override
-  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
-    'completed_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta(
-    'lastOpenedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
-    'last_opened_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _reopenCountMeta = const VerificationMeta(
-    'reopenCount',
-  );
-  @override
-  late final GeneratedColumn<int> reopenCount = GeneratedColumn<int>(
-    'reopen_count',
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
     aliasedName,
     false,
     type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
+    requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
+  static const VerificationMeta _answeredAtMeta = const VerificationMeta(
+    'answeredAt',
   );
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
+  late final GeneratedColumn<DateTime> answeredAt = GeneratedColumn<DateTime>(
+    'answered_at',
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
@@ -529,379 +75,335 @@ class $UserSidequestInteractionsTable extends UserSidequestInteractions
   );
   @override
   List<GeneratedColumn> get $columns => [
-    sidequestId,
-    selectedOptionId,
-    completedAt,
-    lastOpenedAt,
-    reopenCount,
-    createdAt,
+    id,
+    sceneId,
+    choiceId,
+    verdict,
+    day,
+    answeredAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'user_sidequest_interactions';
+  static const String $name = 'answers';
   @override
   VerificationContext validateIntegrity(
-    Insertable<UserSidequestInteractionRow> instance, {
+    Insertable<AnswerRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('sidequest_id')) {
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('scene_id')) {
       context.handle(
-        _sidequestIdMeta,
-        sidequestId.isAcceptableOrUnknown(
-          data['sidequest_id']!,
-          _sidequestIdMeta,
-        ),
+        _sceneIdMeta,
+        sceneId.isAcceptableOrUnknown(data['scene_id']!, _sceneIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_sidequestIdMeta);
+      context.missing(_sceneIdMeta);
     }
-    if (data.containsKey('selected_option_id')) {
+    if (data.containsKey('choice_id')) {
       context.handle(
-        _selectedOptionIdMeta,
-        selectedOptionId.isAcceptableOrUnknown(
-          data['selected_option_id']!,
-          _selectedOptionIdMeta,
-        ),
+        _choiceIdMeta,
+        choiceId.isAcceptableOrUnknown(data['choice_id']!, _choiceIdMeta),
       );
+    } else if (isInserting) {
+      context.missing(_choiceIdMeta);
     }
-    if (data.containsKey('completed_at')) {
+    if (data.containsKey('day')) {
       context.handle(
-        _completedAtMeta,
-        completedAt.isAcceptableOrUnknown(
-          data['completed_at']!,
-          _completedAtMeta,
-        ),
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
       );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
     }
-    if (data.containsKey('last_opened_at')) {
+    if (data.containsKey('answered_at')) {
       context.handle(
-        _lastOpenedAtMeta,
-        lastOpenedAt.isAcceptableOrUnknown(
-          data['last_opened_at']!,
-          _lastOpenedAtMeta,
-        ),
-      );
-    }
-    if (data.containsKey('reopen_count')) {
-      context.handle(
-        _reopenCountMeta,
-        reopenCount.isAcceptableOrUnknown(
-          data['reopen_count']!,
-          _reopenCountMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+        _answeredAtMeta,
+        answeredAt.isAcceptableOrUnknown(data['answered_at']!, _answeredAtMeta),
       );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {sidequestId};
+  Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  UserSidequestInteractionRow map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
+  AnswerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return UserSidequestInteractionRow(
-      sidequestId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sidequest_id'],
-      )!,
-      selectedOptionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}selected_option_id'],
-      ),
-      completedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}completed_at'],
-      ),
-      lastOpenedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_opened_at'],
-      ),
-      reopenCount: attachedDatabase.typeMapping.read(
+    return AnswerRow(
+      id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}reopen_count'],
+        data['${effectivePrefix}id'],
       )!,
-      createdAt: attachedDatabase.typeMapping.read(
+      sceneId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scene_id'],
+      )!,
+      choiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}choice_id'],
+      )!,
+      verdict: $AnswersTable.$converterverdict.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}verdict'],
+        )!,
+      ),
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      answeredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
+        data['${effectivePrefix}answered_at'],
       )!,
     );
   }
 
   @override
-  $UserSidequestInteractionsTable createAlias(String alias) {
-    return $UserSidequestInteractionsTable(attachedDatabase, alias);
+  $AnswersTable createAlias(String alias) {
+    return $AnswersTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<Verdict, String, String> $converterverdict =
+      const EnumNameConverter<Verdict>(Verdict.values);
 }
 
-class UserSidequestInteractionRow extends DataClass
-    implements Insertable<UserSidequestInteractionRow> {
-  final String sidequestId;
-  final String? selectedOptionId;
-  final DateTime? completedAt;
-  final DateTime? lastOpenedAt;
-  final int reopenCount;
-  final DateTime createdAt;
-  const UserSidequestInteractionRow({
-    required this.sidequestId,
-    this.selectedOptionId,
-    this.completedAt,
-    this.lastOpenedAt,
-    required this.reopenCount,
-    required this.createdAt,
+class AnswerRow extends DataClass implements Insertable<AnswerRow> {
+  final int id;
+  final String sceneId;
+  final String choiceId;
+
+  /// Kept with the answer, because a quest can be rewritten later.
+  final Verdict verdict;
+
+  /// Local date, as days since 1970.
+  final int day;
+  final DateTime answeredAt;
+  const AnswerRow({
+    required this.id,
+    required this.sceneId,
+    required this.choiceId,
+    required this.verdict,
+    required this.day,
+    required this.answeredAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['sidequest_id'] = Variable<String>(sidequestId);
-    if (!nullToAbsent || selectedOptionId != null) {
-      map['selected_option_id'] = Variable<String>(selectedOptionId);
+    map['id'] = Variable<int>(id);
+    map['scene_id'] = Variable<String>(sceneId);
+    map['choice_id'] = Variable<String>(choiceId);
+    {
+      map['verdict'] = Variable<String>(
+        $AnswersTable.$converterverdict.toSql(verdict),
+      );
     }
-    if (!nullToAbsent || completedAt != null) {
-      map['completed_at'] = Variable<DateTime>(completedAt);
-    }
-    if (!nullToAbsent || lastOpenedAt != null) {
-      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt);
-    }
-    map['reopen_count'] = Variable<int>(reopenCount);
-    map['created_at'] = Variable<DateTime>(createdAt);
+    map['day'] = Variable<int>(day);
+    map['answered_at'] = Variable<DateTime>(answeredAt);
     return map;
   }
 
-  UserSidequestInteractionsCompanion toCompanion(bool nullToAbsent) {
-    return UserSidequestInteractionsCompanion(
-      sidequestId: Value(sidequestId),
-      selectedOptionId: selectedOptionId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(selectedOptionId),
-      completedAt: completedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(completedAt),
-      lastOpenedAt: lastOpenedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastOpenedAt),
-      reopenCount: Value(reopenCount),
-      createdAt: Value(createdAt),
+  AnswersCompanion toCompanion(bool nullToAbsent) {
+    return AnswersCompanion(
+      id: Value(id),
+      sceneId: Value(sceneId),
+      choiceId: Value(choiceId),
+      verdict: Value(verdict),
+      day: Value(day),
+      answeredAt: Value(answeredAt),
     );
   }
 
-  factory UserSidequestInteractionRow.fromJson(
+  factory AnswerRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return UserSidequestInteractionRow(
-      sidequestId: serializer.fromJson<String>(json['sidequestId']),
-      selectedOptionId: serializer.fromJson<String?>(json['selectedOptionId']),
-      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
-      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
-      reopenCount: serializer.fromJson<int>(json['reopenCount']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    return AnswerRow(
+      id: serializer.fromJson<int>(json['id']),
+      sceneId: serializer.fromJson<String>(json['sceneId']),
+      choiceId: serializer.fromJson<String>(json['choiceId']),
+      verdict: $AnswersTable.$converterverdict.fromJson(
+        serializer.fromJson<String>(json['verdict']),
+      ),
+      day: serializer.fromJson<int>(json['day']),
+      answeredAt: serializer.fromJson<DateTime>(json['answeredAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'sidequestId': serializer.toJson<String>(sidequestId),
-      'selectedOptionId': serializer.toJson<String?>(selectedOptionId),
-      'completedAt': serializer.toJson<DateTime?>(completedAt),
-      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
-      'reopenCount': serializer.toJson<int>(reopenCount),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'id': serializer.toJson<int>(id),
+      'sceneId': serializer.toJson<String>(sceneId),
+      'choiceId': serializer.toJson<String>(choiceId),
+      'verdict': serializer.toJson<String>(
+        $AnswersTable.$converterverdict.toJson(verdict),
+      ),
+      'day': serializer.toJson<int>(day),
+      'answeredAt': serializer.toJson<DateTime>(answeredAt),
     };
   }
 
-  UserSidequestInteractionRow copyWith({
-    String? sidequestId,
-    Value<String?> selectedOptionId = const Value.absent(),
-    Value<DateTime?> completedAt = const Value.absent(),
-    Value<DateTime?> lastOpenedAt = const Value.absent(),
-    int? reopenCount,
-    DateTime? createdAt,
-  }) => UserSidequestInteractionRow(
-    sidequestId: sidequestId ?? this.sidequestId,
-    selectedOptionId: selectedOptionId.present
-        ? selectedOptionId.value
-        : this.selectedOptionId,
-    completedAt: completedAt.present ? completedAt.value : this.completedAt,
-    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
-    reopenCount: reopenCount ?? this.reopenCount,
-    createdAt: createdAt ?? this.createdAt,
+  AnswerRow copyWith({
+    int? id,
+    String? sceneId,
+    String? choiceId,
+    Verdict? verdict,
+    int? day,
+    DateTime? answeredAt,
+  }) => AnswerRow(
+    id: id ?? this.id,
+    sceneId: sceneId ?? this.sceneId,
+    choiceId: choiceId ?? this.choiceId,
+    verdict: verdict ?? this.verdict,
+    day: day ?? this.day,
+    answeredAt: answeredAt ?? this.answeredAt,
   );
-  UserSidequestInteractionRow copyWithCompanion(
-    UserSidequestInteractionsCompanion data,
-  ) {
-    return UserSidequestInteractionRow(
-      sidequestId: data.sidequestId.present
-          ? data.sidequestId.value
-          : this.sidequestId,
-      selectedOptionId: data.selectedOptionId.present
-          ? data.selectedOptionId.value
-          : this.selectedOptionId,
-      completedAt: data.completedAt.present
-          ? data.completedAt.value
-          : this.completedAt,
-      lastOpenedAt: data.lastOpenedAt.present
-          ? data.lastOpenedAt.value
-          : this.lastOpenedAt,
-      reopenCount: data.reopenCount.present
-          ? data.reopenCount.value
-          : this.reopenCount,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+  AnswerRow copyWithCompanion(AnswersCompanion data) {
+    return AnswerRow(
+      id: data.id.present ? data.id.value : this.id,
+      sceneId: data.sceneId.present ? data.sceneId.value : this.sceneId,
+      choiceId: data.choiceId.present ? data.choiceId.value : this.choiceId,
+      verdict: data.verdict.present ? data.verdict.value : this.verdict,
+      day: data.day.present ? data.day.value : this.day,
+      answeredAt: data.answeredAt.present
+          ? data.answeredAt.value
+          : this.answeredAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('UserSidequestInteractionRow(')
-          ..write('sidequestId: $sidequestId, ')
-          ..write('selectedOptionId: $selectedOptionId, ')
-          ..write('completedAt: $completedAt, ')
-          ..write('lastOpenedAt: $lastOpenedAt, ')
-          ..write('reopenCount: $reopenCount, ')
-          ..write('createdAt: $createdAt')
+    return (StringBuffer('AnswerRow(')
+          ..write('id: $id, ')
+          ..write('sceneId: $sceneId, ')
+          ..write('choiceId: $choiceId, ')
+          ..write('verdict: $verdict, ')
+          ..write('day: $day, ')
+          ..write('answeredAt: $answeredAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    sidequestId,
-    selectedOptionId,
-    completedAt,
-    lastOpenedAt,
-    reopenCount,
-    createdAt,
-  );
+  int get hashCode =>
+      Object.hash(id, sceneId, choiceId, verdict, day, answeredAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is UserSidequestInteractionRow &&
-          other.sidequestId == this.sidequestId &&
-          other.selectedOptionId == this.selectedOptionId &&
-          other.completedAt == this.completedAt &&
-          other.lastOpenedAt == this.lastOpenedAt &&
-          other.reopenCount == this.reopenCount &&
-          other.createdAt == this.createdAt);
+      (other is AnswerRow &&
+          other.id == this.id &&
+          other.sceneId == this.sceneId &&
+          other.choiceId == this.choiceId &&
+          other.verdict == this.verdict &&
+          other.day == this.day &&
+          other.answeredAt == this.answeredAt);
 }
 
-class UserSidequestInteractionsCompanion
-    extends UpdateCompanion<UserSidequestInteractionRow> {
-  final Value<String> sidequestId;
-  final Value<String?> selectedOptionId;
-  final Value<DateTime?> completedAt;
-  final Value<DateTime?> lastOpenedAt;
-  final Value<int> reopenCount;
-  final Value<DateTime> createdAt;
-  final Value<int> rowid;
-  const UserSidequestInteractionsCompanion({
-    this.sidequestId = const Value.absent(),
-    this.selectedOptionId = const Value.absent(),
-    this.completedAt = const Value.absent(),
-    this.lastOpenedAt = const Value.absent(),
-    this.reopenCount = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
+class AnswersCompanion extends UpdateCompanion<AnswerRow> {
+  final Value<int> id;
+  final Value<String> sceneId;
+  final Value<String> choiceId;
+  final Value<Verdict> verdict;
+  final Value<int> day;
+  final Value<DateTime> answeredAt;
+  const AnswersCompanion({
+    this.id = const Value.absent(),
+    this.sceneId = const Value.absent(),
+    this.choiceId = const Value.absent(),
+    this.verdict = const Value.absent(),
+    this.day = const Value.absent(),
+    this.answeredAt = const Value.absent(),
   });
-  UserSidequestInteractionsCompanion.insert({
-    required String sidequestId,
-    this.selectedOptionId = const Value.absent(),
-    this.completedAt = const Value.absent(),
-    this.lastOpenedAt = const Value.absent(),
-    this.reopenCount = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : sidequestId = Value(sidequestId);
-  static Insertable<UserSidequestInteractionRow> custom({
-    Expression<String>? sidequestId,
-    Expression<String>? selectedOptionId,
-    Expression<DateTime>? completedAt,
-    Expression<DateTime>? lastOpenedAt,
-    Expression<int>? reopenCount,
-    Expression<DateTime>? createdAt,
-    Expression<int>? rowid,
+  AnswersCompanion.insert({
+    this.id = const Value.absent(),
+    required String sceneId,
+    required String choiceId,
+    required Verdict verdict,
+    required int day,
+    this.answeredAt = const Value.absent(),
+  }) : sceneId = Value(sceneId),
+       choiceId = Value(choiceId),
+       verdict = Value(verdict),
+       day = Value(day);
+  static Insertable<AnswerRow> custom({
+    Expression<int>? id,
+    Expression<String>? sceneId,
+    Expression<String>? choiceId,
+    Expression<String>? verdict,
+    Expression<int>? day,
+    Expression<DateTime>? answeredAt,
   }) {
     return RawValuesInsertable({
-      if (sidequestId != null) 'sidequest_id': sidequestId,
-      if (selectedOptionId != null) 'selected_option_id': selectedOptionId,
-      if (completedAt != null) 'completed_at': completedAt,
-      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
-      if (reopenCount != null) 'reopen_count': reopenCount,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
+      if (id != null) 'id': id,
+      if (sceneId != null) 'scene_id': sceneId,
+      if (choiceId != null) 'choice_id': choiceId,
+      if (verdict != null) 'verdict': verdict,
+      if (day != null) 'day': day,
+      if (answeredAt != null) 'answered_at': answeredAt,
     });
   }
 
-  UserSidequestInteractionsCompanion copyWith({
-    Value<String>? sidequestId,
-    Value<String?>? selectedOptionId,
-    Value<DateTime?>? completedAt,
-    Value<DateTime?>? lastOpenedAt,
-    Value<int>? reopenCount,
-    Value<DateTime>? createdAt,
-    Value<int>? rowid,
+  AnswersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? sceneId,
+    Value<String>? choiceId,
+    Value<Verdict>? verdict,
+    Value<int>? day,
+    Value<DateTime>? answeredAt,
   }) {
-    return UserSidequestInteractionsCompanion(
-      sidequestId: sidequestId ?? this.sidequestId,
-      selectedOptionId: selectedOptionId ?? this.selectedOptionId,
-      completedAt: completedAt ?? this.completedAt,
-      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
-      reopenCount: reopenCount ?? this.reopenCount,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
+    return AnswersCompanion(
+      id: id ?? this.id,
+      sceneId: sceneId ?? this.sceneId,
+      choiceId: choiceId ?? this.choiceId,
+      verdict: verdict ?? this.verdict,
+      day: day ?? this.day,
+      answeredAt: answeredAt ?? this.answeredAt,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (sidequestId.present) {
-      map['sidequest_id'] = Variable<String>(sidequestId.value);
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
     }
-    if (selectedOptionId.present) {
-      map['selected_option_id'] = Variable<String>(selectedOptionId.value);
+    if (sceneId.present) {
+      map['scene_id'] = Variable<String>(sceneId.value);
     }
-    if (completedAt.present) {
-      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    if (choiceId.present) {
+      map['choice_id'] = Variable<String>(choiceId.value);
     }
-    if (lastOpenedAt.present) {
-      map['last_opened_at'] = Variable<DateTime>(lastOpenedAt.value);
+    if (verdict.present) {
+      map['verdict'] = Variable<String>(
+        $AnswersTable.$converterverdict.toSql(verdict.value),
+      );
     }
-    if (reopenCount.present) {
-      map['reopen_count'] = Variable<int>(reopenCount.value);
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
+    if (answeredAt.present) {
+      map['answered_at'] = Variable<DateTime>(answeredAt.value);
     }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('UserSidequestInteractionsCompanion(')
-          ..write('sidequestId: $sidequestId, ')
-          ..write('selectedOptionId: $selectedOptionId, ')
-          ..write('completedAt: $completedAt, ')
-          ..write('lastOpenedAt: $lastOpenedAt, ')
-          ..write('reopenCount: $reopenCount, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('rowid: $rowid')
+    return (StringBuffer('AnswersCompanion(')
+          ..write('id: $id, ')
+          ..write('sceneId: $sceneId, ')
+          ..write('choiceId: $choiceId, ')
+          ..write('verdict: $verdict, ')
+          ..write('day: $day, ')
+          ..write('answeredAt: $answeredAt')
           ..write(')'))
         .toString();
   }
@@ -1388,317 +890,44 @@ class BookmarksCompanion extends UpdateCompanion<BookmarkRow> {
   }
 }
 
-class $DailyRecommendationsTable extends DailyRecommendations
-    with TableInfo<$DailyRecommendationsTable, DailyRecommendationRow> {
+class $DesignAnswersTable extends DesignAnswers
+    with TableInfo<$DesignAnswersTable, DesignAnswerRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $DailyRecommendationsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _dateKeyMeta = const VerificationMeta(
-    'dateKey',
+  $DesignAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _briefIdMeta = const VerificationMeta(
+    'briefId',
   );
   @override
-  late final GeneratedColumn<String> dateKey = GeneratedColumn<String>(
-    'date_key',
+  late final GeneratedColumn<String> briefId = GeneratedColumn<String>(
+    'brief_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _positionMeta = const VerificationMeta(
-    'position',
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
   );
   @override
-  late final GeneratedColumn<int> position = GeneratedColumn<int>(
-    'position',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _sidequestIdMeta = const VerificationMeta(
-    'sidequestId',
-  );
-  @override
-  late final GeneratedColumn<String> sidequestId = GeneratedColumn<String>(
-    'sidequest_id',
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  @override
-  List<GeneratedColumn> get $columns => [dateKey, position, sidequestId];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'daily_recommendations';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<DailyRecommendationRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('date_key')) {
-      context.handle(
-        _dateKeyMeta,
-        dateKey.isAcceptableOrUnknown(data['date_key']!, _dateKeyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dateKeyMeta);
-    }
-    if (data.containsKey('position')) {
-      context.handle(
-        _positionMeta,
-        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_positionMeta);
-    }
-    if (data.containsKey('sidequest_id')) {
-      context.handle(
-        _sidequestIdMeta,
-        sidequestId.isAcceptableOrUnknown(
-          data['sidequest_id']!,
-          _sidequestIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_sidequestIdMeta);
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {dateKey, position};
-  @override
-  DailyRecommendationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return DailyRecommendationRow(
-      dateKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}date_key'],
-      )!,
-      position: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}position'],
-      )!,
-      sidequestId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sidequest_id'],
-      )!,
-    );
-  }
-
-  @override
-  $DailyRecommendationsTable createAlias(String alias) {
-    return $DailyRecommendationsTable(attachedDatabase, alias);
-  }
-}
-
-class DailyRecommendationRow extends DataClass
-    implements Insertable<DailyRecommendationRow> {
-  final String dateKey;
-  final int position;
-  final String sidequestId;
-  const DailyRecommendationRow({
-    required this.dateKey,
-    required this.position,
-    required this.sidequestId,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['date_key'] = Variable<String>(dateKey);
-    map['position'] = Variable<int>(position);
-    map['sidequest_id'] = Variable<String>(sidequestId);
-    return map;
-  }
-
-  DailyRecommendationsCompanion toCompanion(bool nullToAbsent) {
-    return DailyRecommendationsCompanion(
-      dateKey: Value(dateKey),
-      position: Value(position),
-      sidequestId: Value(sidequestId),
-    );
-  }
-
-  factory DailyRecommendationRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return DailyRecommendationRow(
-      dateKey: serializer.fromJson<String>(json['dateKey']),
-      position: serializer.fromJson<int>(json['position']),
-      sidequestId: serializer.fromJson<String>(json['sidequestId']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'dateKey': serializer.toJson<String>(dateKey),
-      'position': serializer.toJson<int>(position),
-      'sidequestId': serializer.toJson<String>(sidequestId),
-    };
-  }
-
-  DailyRecommendationRow copyWith({
-    String? dateKey,
-    int? position,
-    String? sidequestId,
-  }) => DailyRecommendationRow(
-    dateKey: dateKey ?? this.dateKey,
-    position: position ?? this.position,
-    sidequestId: sidequestId ?? this.sidequestId,
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
   );
-  DailyRecommendationRow copyWithCompanion(DailyRecommendationsCompanion data) {
-    return DailyRecommendationRow(
-      dateKey: data.dateKey.present ? data.dateKey.value : this.dateKey,
-      position: data.position.present ? data.position.value : this.position,
-      sidequestId: data.sidequestId.present
-          ? data.sidequestId.value
-          : this.sidequestId,
-    );
-  }
-
   @override
-  String toString() {
-    return (StringBuffer('DailyRecommendationRow(')
-          ..write('dateKey: $dateKey, ')
-          ..write('position: $position, ')
-          ..write('sidequestId: $sidequestId')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(dateKey, position, sidequestId);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is DailyRecommendationRow &&
-          other.dateKey == this.dateKey &&
-          other.position == this.position &&
-          other.sidequestId == this.sidequestId);
-}
-
-class DailyRecommendationsCompanion
-    extends UpdateCompanion<DailyRecommendationRow> {
-  final Value<String> dateKey;
-  final Value<int> position;
-  final Value<String> sidequestId;
-  final Value<int> rowid;
-  const DailyRecommendationsCompanion({
-    this.dateKey = const Value.absent(),
-    this.position = const Value.absent(),
-    this.sidequestId = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  DailyRecommendationsCompanion.insert({
-    required String dateKey,
-    required int position,
-    required String sidequestId,
-    this.rowid = const Value.absent(),
-  }) : dateKey = Value(dateKey),
-       position = Value(position),
-       sidequestId = Value(sidequestId);
-  static Insertable<DailyRecommendationRow> custom({
-    Expression<String>? dateKey,
-    Expression<int>? position,
-    Expression<String>? sidequestId,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (dateKey != null) 'date_key': dateKey,
-      if (position != null) 'position': position,
-      if (sidequestId != null) 'sidequest_id': sidequestId,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  DailyRecommendationsCompanion copyWith({
-    Value<String>? dateKey,
-    Value<int>? position,
-    Value<String>? sidequestId,
-    Value<int>? rowid,
-  }) {
-    return DailyRecommendationsCompanion(
-      dateKey: dateKey ?? this.dateKey,
-      position: position ?? this.position,
-      sidequestId: sidequestId ?? this.sidequestId,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (dateKey.present) {
-      map['date_key'] = Variable<String>(dateKey.value);
-    }
-    if (position.present) {
-      map['position'] = Variable<int>(position.value);
-    }
-    if (sidequestId.present) {
-      map['sidequest_id'] = Variable<String>(sidequestId.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DailyRecommendationsCompanion(')
-          ..write('dateKey: $dateKey, ')
-          ..write('position: $position, ')
-          ..write('sidequestId: $sidequestId, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $InterviewSessionsTable extends InterviewSessions
-    with TableInfo<$InterviewSessionsTable, InterviewSessionRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $InterviewSessionsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-  );
-  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
-  @override
-  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
-    'topic',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta(
-    'startedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
-    'started_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
@@ -1713,37 +942,42 @@ class $InterviewSessionsTable extends InterviewSessions
     defaultValue: currentDateAndTime,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, topic, startedAt, updatedAt];
+  List<GeneratedColumn> get $columns => [briefId, section, content, updatedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'interview_sessions';
+  static const String $name = 'design_answers';
   @override
   VerificationContext validateIntegrity(
-    Insertable<InterviewSessionRow> instance, {
+    Insertable<DesignAnswerRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('topic')) {
+    if (data.containsKey('brief_id')) {
       context.handle(
-        _topicMeta,
-        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+        _briefIdMeta,
+        briefId.isAcceptableOrUnknown(data['brief_id']!, _briefIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_topicMeta);
+      context.missing(_briefIdMeta);
     }
-    if (data.containsKey('started_at')) {
+    if (data.containsKey('section')) {
       context.handle(
-        _startedAtMeta,
-        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
       );
+    } else if (isInserting) {
+      context.missing(_sectionMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
     }
     if (data.containsKey('updated_at')) {
       context.handle(
@@ -1755,22 +989,22 @@ class $InterviewSessionsTable extends InterviewSessions
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {briefId, section};
   @override
-  InterviewSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  DesignAnswerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return InterviewSessionRow(
-      id: attachedDatabase.typeMapping.read(
+    return DesignAnswerRow(
+      briefId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}id'],
+        data['${effectivePrefix}brief_id'],
       )!,
-      topic: attachedDatabase.typeMapping.read(
+      section: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}topic'],
+        data['${effectivePrefix}section'],
       )!,
-      startedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}started_at'],
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
       )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1780,51 +1014,50 @@ class $InterviewSessionsTable extends InterviewSessions
   }
 
   @override
-  $InterviewSessionsTable createAlias(String alias) {
-    return $InterviewSessionsTable(attachedDatabase, alias);
+  $DesignAnswersTable createAlias(String alias) {
+    return $DesignAnswersTable(attachedDatabase, alias);
   }
 }
 
-class InterviewSessionRow extends DataClass
-    implements Insertable<InterviewSessionRow> {
-  final String id;
-  final String topic;
-  final DateTime startedAt;
+class DesignAnswerRow extends DataClass implements Insertable<DesignAnswerRow> {
+  final String briefId;
+  final String section;
+  final String content;
   final DateTime updatedAt;
-  const InterviewSessionRow({
-    required this.id,
-    required this.topic,
-    required this.startedAt,
+  const DesignAnswerRow({
+    required this.briefId,
+    required this.section,
+    required this.content,
     required this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['topic'] = Variable<String>(topic);
-    map['started_at'] = Variable<DateTime>(startedAt);
+    map['brief_id'] = Variable<String>(briefId);
+    map['section'] = Variable<String>(section);
+    map['content'] = Variable<String>(content);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
   }
 
-  InterviewSessionsCompanion toCompanion(bool nullToAbsent) {
-    return InterviewSessionsCompanion(
-      id: Value(id),
-      topic: Value(topic),
-      startedAt: Value(startedAt),
+  DesignAnswersCompanion toCompanion(bool nullToAbsent) {
+    return DesignAnswersCompanion(
+      briefId: Value(briefId),
+      section: Value(section),
+      content: Value(content),
       updatedAt: Value(updatedAt),
     );
   }
 
-  factory InterviewSessionRow.fromJson(
+  factory DesignAnswerRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return InterviewSessionRow(
-      id: serializer.fromJson<String>(json['id']),
-      topic: serializer.fromJson<String>(json['topic']),
-      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+    return DesignAnswerRow(
+      briefId: serializer.fromJson<String>(json['briefId']),
+      section: serializer.fromJson<String>(json['section']),
+      content: serializer.fromJson<String>(json['content']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -1832,104 +1065,105 @@ class InterviewSessionRow extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'topic': serializer.toJson<String>(topic),
-      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'briefId': serializer.toJson<String>(briefId),
+      'section': serializer.toJson<String>(section),
+      'content': serializer.toJson<String>(content),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
 
-  InterviewSessionRow copyWith({
-    String? id,
-    String? topic,
-    DateTime? startedAt,
+  DesignAnswerRow copyWith({
+    String? briefId,
+    String? section,
+    String? content,
     DateTime? updatedAt,
-  }) => InterviewSessionRow(
-    id: id ?? this.id,
-    topic: topic ?? this.topic,
-    startedAt: startedAt ?? this.startedAt,
+  }) => DesignAnswerRow(
+    briefId: briefId ?? this.briefId,
+    section: section ?? this.section,
+    content: content ?? this.content,
     updatedAt: updatedAt ?? this.updatedAt,
   );
-  InterviewSessionRow copyWithCompanion(InterviewSessionsCompanion data) {
-    return InterviewSessionRow(
-      id: data.id.present ? data.id.value : this.id,
-      topic: data.topic.present ? data.topic.value : this.topic,
-      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+  DesignAnswerRow copyWithCompanion(DesignAnswersCompanion data) {
+    return DesignAnswerRow(
+      briefId: data.briefId.present ? data.briefId.value : this.briefId,
+      section: data.section.present ? data.section.value : this.section,
+      content: data.content.present ? data.content.value : this.content,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('InterviewSessionRow(')
-          ..write('id: $id, ')
-          ..write('topic: $topic, ')
-          ..write('startedAt: $startedAt, ')
+    return (StringBuffer('DesignAnswerRow(')
+          ..write('briefId: $briefId, ')
+          ..write('section: $section, ')
+          ..write('content: $content, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, topic, startedAt, updatedAt);
+  int get hashCode => Object.hash(briefId, section, content, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is InterviewSessionRow &&
-          other.id == this.id &&
-          other.topic == this.topic &&
-          other.startedAt == this.startedAt &&
+      (other is DesignAnswerRow &&
+          other.briefId == this.briefId &&
+          other.section == this.section &&
+          other.content == this.content &&
           other.updatedAt == this.updatedAt);
 }
 
-class InterviewSessionsCompanion extends UpdateCompanion<InterviewSessionRow> {
-  final Value<String> id;
-  final Value<String> topic;
-  final Value<DateTime> startedAt;
+class DesignAnswersCompanion extends UpdateCompanion<DesignAnswerRow> {
+  final Value<String> briefId;
+  final Value<String> section;
+  final Value<String> content;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
-  const InterviewSessionsCompanion({
-    this.id = const Value.absent(),
-    this.topic = const Value.absent(),
-    this.startedAt = const Value.absent(),
+  const DesignAnswersCompanion({
+    this.briefId = const Value.absent(),
+    this.section = const Value.absent(),
+    this.content = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  InterviewSessionsCompanion.insert({
-    required String id,
-    required String topic,
-    this.startedAt = const Value.absent(),
+  DesignAnswersCompanion.insert({
+    required String briefId,
+    required String section,
+    required String content,
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       topic = Value(topic);
-  static Insertable<InterviewSessionRow> custom({
-    Expression<String>? id,
-    Expression<String>? topic,
-    Expression<DateTime>? startedAt,
+  }) : briefId = Value(briefId),
+       section = Value(section),
+       content = Value(content);
+  static Insertable<DesignAnswerRow> custom({
+    Expression<String>? briefId,
+    Expression<String>? section,
+    Expression<String>? content,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (topic != null) 'topic': topic,
-      if (startedAt != null) 'started_at': startedAt,
+      if (briefId != null) 'brief_id': briefId,
+      if (section != null) 'section': section,
+      if (content != null) 'content': content,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  InterviewSessionsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? topic,
-    Value<DateTime>? startedAt,
+  DesignAnswersCompanion copyWith({
+    Value<String>? briefId,
+    Value<String>? section,
+    Value<String>? content,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
   }) {
-    return InterviewSessionsCompanion(
-      id: id ?? this.id,
-      topic: topic ?? this.topic,
-      startedAt: startedAt ?? this.startedAt,
+    return DesignAnswersCompanion(
+      briefId: briefId ?? this.briefId,
+      section: section ?? this.section,
+      content: content ?? this.content,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1938,14 +1172,14 @@ class InterviewSessionsCompanion extends UpdateCompanion<InterviewSessionRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
+    if (briefId.present) {
+      map['brief_id'] = Variable<String>(briefId.value);
     }
-    if (topic.present) {
-      map['topic'] = Variable<String>(topic.value);
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
     }
-    if (startedAt.present) {
-      map['started_at'] = Variable<DateTime>(startedAt.value);
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
@@ -1958,10 +1192,10 @@ class InterviewSessionsCompanion extends UpdateCompanion<InterviewSessionRow> {
 
   @override
   String toString() {
-    return (StringBuffer('InterviewSessionsCompanion(')
-          ..write('id: $id, ')
-          ..write('topic: $topic, ')
-          ..write('startedAt: $startedAt, ')
+    return (StringBuffer('DesignAnswersCompanion(')
+          ..write('briefId: $briefId, ')
+          ..write('section: $section, ')
+          ..write('content: $content, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1969,323 +1203,326 @@ class InterviewSessionsCompanion extends UpdateCompanion<InterviewSessionRow> {
   }
 }
 
-class $InterviewMessagesTable extends InterviewMessages
-    with TableInfo<$InterviewMessagesTable, InterviewMessageRow> {
+class $DesignChecksTable extends DesignChecks
+    with TableInfo<$DesignChecksTable, DesignCheckRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $InterviewMessagesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  $DesignChecksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _briefIdMeta = const VerificationMeta(
+    'briefId',
+  );
   @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
+  late final GeneratedColumn<String> briefId = GeneratedColumn<String>(
+    'brief_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
-    'sessionId',
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
   );
   @override
-  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
-    'session_id',
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _stepMeta = const VerificationMeta('step');
+  static const VerificationMeta _pointMeta = const VerificationMeta('point');
   @override
-  late final GeneratedColumn<int> step = GeneratedColumn<int>(
-    'step',
+  late final GeneratedColumn<int> point = GeneratedColumn<int>(
+    'point',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _contentMeta = const VerificationMeta(
-    'content',
+  static const VerificationMeta _coverageMeta = const VerificationMeta(
+    'coverage',
   );
   @override
-  late final GeneratedColumn<String> content = GeneratedColumn<String>(
-    'content',
+  late final GeneratedColumn<String> coverage = GeneratedColumn<String>(
+    'coverage',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
     aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
   );
   @override
   List<GeneratedColumn> get $columns => [
-    id,
-    sessionId,
-    step,
-    content,
-    createdAt,
+    briefId,
+    section,
+    point,
+    coverage,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'interview_messages';
+  static const String $name = 'design_checks';
   @override
   VerificationContext validateIntegrity(
-    Insertable<InterviewMessageRow> instance, {
+    Insertable<DesignCheckRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('session_id')) {
+    if (data.containsKey('brief_id')) {
       context.handle(
-        _sessionIdMeta,
-        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+        _briefIdMeta,
+        briefId.isAcceptableOrUnknown(data['brief_id']!, _briefIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_sessionIdMeta);
+      context.missing(_briefIdMeta);
     }
-    if (data.containsKey('step')) {
+    if (data.containsKey('section')) {
       context.handle(
-        _stepMeta,
-        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
       );
     } else if (isInserting) {
-      context.missing(_stepMeta);
+      context.missing(_sectionMeta);
     }
-    if (data.containsKey('content')) {
+    if (data.containsKey('point')) {
       context.handle(
-        _contentMeta,
-        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+        _pointMeta,
+        point.isAcceptableOrUnknown(data['point']!, _pointMeta),
       );
     } else if (isInserting) {
-      context.missing(_contentMeta);
+      context.missing(_pointMeta);
     }
-    if (data.containsKey('created_at')) {
+    if (data.containsKey('coverage')) {
       context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+        _coverageMeta,
+        coverage.isAcceptableOrUnknown(data['coverage']!, _coverageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_coverageMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
     return context;
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {briefId, section, point};
   @override
-  InterviewMessageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+  DesignCheckRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return InterviewMessageRow(
-      id: attachedDatabase.typeMapping.read(
+    return DesignCheckRow(
+      briefId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}id'],
+        data['${effectivePrefix}brief_id'],
       )!,
-      sessionId: attachedDatabase.typeMapping.read(
+      section: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}session_id'],
+        data['${effectivePrefix}section'],
       )!,
-      step: attachedDatabase.typeMapping.read(
+      point: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}step'],
+        data['${effectivePrefix}point'],
       )!,
-      content: attachedDatabase.typeMapping.read(
+      coverage: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}content'],
+        data['${effectivePrefix}coverage'],
       )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
   @override
-  $InterviewMessagesTable createAlias(String alias) {
-    return $InterviewMessagesTable(attachedDatabase, alias);
+  $DesignChecksTable createAlias(String alias) {
+    return $DesignChecksTable(attachedDatabase, alias);
   }
 }
 
-class InterviewMessageRow extends DataClass
-    implements Insertable<InterviewMessageRow> {
-  final String id;
-  final String sessionId;
-  final int step;
-  final String content;
-  final DateTime createdAt;
-  const InterviewMessageRow({
-    required this.id,
-    required this.sessionId,
-    required this.step,
-    required this.content,
-    required this.createdAt,
+class DesignCheckRow extends DataClass implements Insertable<DesignCheckRow> {
+  final String briefId;
+  final String section;
+  final int point;
+  final String coverage;
+  final String? note;
+  const DesignCheckRow({
+    required this.briefId,
+    required this.section,
+    required this.point,
+    required this.coverage,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['session_id'] = Variable<String>(sessionId);
-    map['step'] = Variable<int>(step);
-    map['content'] = Variable<String>(content);
-    map['created_at'] = Variable<DateTime>(createdAt);
+    map['brief_id'] = Variable<String>(briefId);
+    map['section'] = Variable<String>(section);
+    map['point'] = Variable<int>(point);
+    map['coverage'] = Variable<String>(coverage);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
-  InterviewMessagesCompanion toCompanion(bool nullToAbsent) {
-    return InterviewMessagesCompanion(
-      id: Value(id),
-      sessionId: Value(sessionId),
-      step: Value(step),
-      content: Value(content),
-      createdAt: Value(createdAt),
+  DesignChecksCompanion toCompanion(bool nullToAbsent) {
+    return DesignChecksCompanion(
+      briefId: Value(briefId),
+      section: Value(section),
+      point: Value(point),
+      coverage: Value(coverage),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
-  factory InterviewMessageRow.fromJson(
+  factory DesignCheckRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return InterviewMessageRow(
-      id: serializer.fromJson<String>(json['id']),
-      sessionId: serializer.fromJson<String>(json['sessionId']),
-      step: serializer.fromJson<int>(json['step']),
-      content: serializer.fromJson<String>(json['content']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    return DesignCheckRow(
+      briefId: serializer.fromJson<String>(json['briefId']),
+      section: serializer.fromJson<String>(json['section']),
+      point: serializer.fromJson<int>(json['point']),
+      coverage: serializer.fromJson<String>(json['coverage']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'sessionId': serializer.toJson<String>(sessionId),
-      'step': serializer.toJson<int>(step),
-      'content': serializer.toJson<String>(content),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'briefId': serializer.toJson<String>(briefId),
+      'section': serializer.toJson<String>(section),
+      'point': serializer.toJson<int>(point),
+      'coverage': serializer.toJson<String>(coverage),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
-  InterviewMessageRow copyWith({
-    String? id,
-    String? sessionId,
-    int? step,
-    String? content,
-    DateTime? createdAt,
-  }) => InterviewMessageRow(
-    id: id ?? this.id,
-    sessionId: sessionId ?? this.sessionId,
-    step: step ?? this.step,
-    content: content ?? this.content,
-    createdAt: createdAt ?? this.createdAt,
+  DesignCheckRow copyWith({
+    String? briefId,
+    String? section,
+    int? point,
+    String? coverage,
+    Value<String?> note = const Value.absent(),
+  }) => DesignCheckRow(
+    briefId: briefId ?? this.briefId,
+    section: section ?? this.section,
+    point: point ?? this.point,
+    coverage: coverage ?? this.coverage,
+    note: note.present ? note.value : this.note,
   );
-  InterviewMessageRow copyWithCompanion(InterviewMessagesCompanion data) {
-    return InterviewMessageRow(
-      id: data.id.present ? data.id.value : this.id,
-      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
-      step: data.step.present ? data.step.value : this.step,
-      content: data.content.present ? data.content.value : this.content,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+  DesignCheckRow copyWithCompanion(DesignChecksCompanion data) {
+    return DesignCheckRow(
+      briefId: data.briefId.present ? data.briefId.value : this.briefId,
+      section: data.section.present ? data.section.value : this.section,
+      point: data.point.present ? data.point.value : this.point,
+      coverage: data.coverage.present ? data.coverage.value : this.coverage,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('InterviewMessageRow(')
-          ..write('id: $id, ')
-          ..write('sessionId: $sessionId, ')
-          ..write('step: $step, ')
-          ..write('content: $content, ')
-          ..write('createdAt: $createdAt')
+    return (StringBuffer('DesignCheckRow(')
+          ..write('briefId: $briefId, ')
+          ..write('section: $section, ')
+          ..write('point: $point, ')
+          ..write('coverage: $coverage, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sessionId, step, content, createdAt);
+  int get hashCode => Object.hash(briefId, section, point, coverage, note);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is InterviewMessageRow &&
-          other.id == this.id &&
-          other.sessionId == this.sessionId &&
-          other.step == this.step &&
-          other.content == this.content &&
-          other.createdAt == this.createdAt);
+      (other is DesignCheckRow &&
+          other.briefId == this.briefId &&
+          other.section == this.section &&
+          other.point == this.point &&
+          other.coverage == this.coverage &&
+          other.note == this.note);
 }
 
-class InterviewMessagesCompanion extends UpdateCompanion<InterviewMessageRow> {
-  final Value<String> id;
-  final Value<String> sessionId;
-  final Value<int> step;
-  final Value<String> content;
-  final Value<DateTime> createdAt;
+class DesignChecksCompanion extends UpdateCompanion<DesignCheckRow> {
+  final Value<String> briefId;
+  final Value<String> section;
+  final Value<int> point;
+  final Value<String> coverage;
+  final Value<String?> note;
   final Value<int> rowid;
-  const InterviewMessagesCompanion({
-    this.id = const Value.absent(),
-    this.sessionId = const Value.absent(),
-    this.step = const Value.absent(),
-    this.content = const Value.absent(),
-    this.createdAt = const Value.absent(),
+  const DesignChecksCompanion({
+    this.briefId = const Value.absent(),
+    this.section = const Value.absent(),
+    this.point = const Value.absent(),
+    this.coverage = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  InterviewMessagesCompanion.insert({
-    required String id,
-    required String sessionId,
-    required int step,
-    required String content,
-    this.createdAt = const Value.absent(),
+  DesignChecksCompanion.insert({
+    required String briefId,
+    required String section,
+    required int point,
+    required String coverage,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       sessionId = Value(sessionId),
-       step = Value(step),
-       content = Value(content);
-  static Insertable<InterviewMessageRow> custom({
-    Expression<String>? id,
-    Expression<String>? sessionId,
-    Expression<int>? step,
-    Expression<String>? content,
-    Expression<DateTime>? createdAt,
+  }) : briefId = Value(briefId),
+       section = Value(section),
+       point = Value(point),
+       coverage = Value(coverage);
+  static Insertable<DesignCheckRow> custom({
+    Expression<String>? briefId,
+    Expression<String>? section,
+    Expression<int>? point,
+    Expression<String>? coverage,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (sessionId != null) 'session_id': sessionId,
-      if (step != null) 'step': step,
-      if (content != null) 'content': content,
-      if (createdAt != null) 'created_at': createdAt,
+      if (briefId != null) 'brief_id': briefId,
+      if (section != null) 'section': section,
+      if (point != null) 'point': point,
+      if (coverage != null) 'coverage': coverage,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  InterviewMessagesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? sessionId,
-    Value<int>? step,
-    Value<String>? content,
-    Value<DateTime>? createdAt,
+  DesignChecksCompanion copyWith({
+    Value<String>? briefId,
+    Value<String>? section,
+    Value<int>? point,
+    Value<String>? coverage,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
-    return InterviewMessagesCompanion(
-      id: id ?? this.id,
-      sessionId: sessionId ?? this.sessionId,
-      step: step ?? this.step,
-      content: content ?? this.content,
-      createdAt: createdAt ?? this.createdAt,
+    return DesignChecksCompanion(
+      briefId: briefId ?? this.briefId,
+      section: section ?? this.section,
+      point: point ?? this.point,
+      coverage: coverage ?? this.coverage,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2293,20 +1530,20 @@ class InterviewMessagesCompanion extends UpdateCompanion<InterviewMessageRow> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
+    if (briefId.present) {
+      map['brief_id'] = Variable<String>(briefId.value);
     }
-    if (sessionId.present) {
-      map['session_id'] = Variable<String>(sessionId.value);
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
     }
-    if (step.present) {
-      map['step'] = Variable<int>(step.value);
+    if (point.present) {
+      map['point'] = Variable<int>(point.value);
     }
-    if (content.present) {
-      map['content'] = Variable<String>(content.value);
+    if (coverage.present) {
+      map['coverage'] = Variable<String>(coverage.value);
     }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -2316,685 +1553,12 @@ class InterviewMessagesCompanion extends UpdateCompanion<InterviewMessageRow> {
 
   @override
   String toString() {
-    return (StringBuffer('InterviewMessagesCompanion(')
-          ..write('id: $id, ')
-          ..write('sessionId: $sessionId, ')
-          ..write('step: $step, ')
-          ..write('content: $content, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $InterviewReviewsTable extends InterviewReviews
-    with TableInfo<$InterviewReviewsTable, InterviewReviewRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $InterviewReviewsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
-    'sessionId',
-  );
-  @override
-  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
-    'session_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _stepMeta = const VerificationMeta('step');
-  @override
-  late final GeneratedColumn<int> step = GeneratedColumn<int>(
-    'step',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _providerMeta = const VerificationMeta(
-    'provider',
-  );
-  @override
-  late final GeneratedColumn<String> provider = GeneratedColumn<String>(
-    'provider',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _modelMeta = const VerificationMeta('model');
-  @override
-  late final GeneratedColumn<String> model = GeneratedColumn<String>(
-    'model',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
-  @override
-  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
-    'rating',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _summaryMeta = const VerificationMeta(
-    'summary',
-  );
-  @override
-  late final GeneratedColumn<String> summary = GeneratedColumn<String>(
-    'summary',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String> strengths =
-      GeneratedColumn<String>(
-        'strengths',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<List<String>>($InterviewReviewsTable.$converterstrengths);
-  @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String> gaps =
-      GeneratedColumn<String>(
-        'gaps',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<List<String>>($InterviewReviewsTable.$convertergaps);
-  @override
-  late final GeneratedColumnWithTypeConverter<List<String>, String>
-  incorrectAssumptions =
-      GeneratedColumn<String>(
-        'incorrect_assumptions',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<List<String>>(
-        $InterviewReviewsTable.$converterincorrectAssumptions,
-      );
-  static const VerificationMeta _followUpMeta = const VerificationMeta(
-    'followUp',
-  );
-  @override
-  late final GeneratedColumn<String> followUp = GeneratedColumn<String>(
-    'follow_up',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
-    'reviewedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
-    'reviewed_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    sessionId,
-    step,
-    provider,
-    model,
-    rating,
-    summary,
-    strengths,
-    gaps,
-    incorrectAssumptions,
-    followUp,
-    reviewedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'interview_reviews';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<InterviewReviewRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('session_id')) {
-      context.handle(
-        _sessionIdMeta,
-        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_sessionIdMeta);
-    }
-    if (data.containsKey('step')) {
-      context.handle(
-        _stepMeta,
-        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_stepMeta);
-    }
-    if (data.containsKey('provider')) {
-      context.handle(
-        _providerMeta,
-        provider.isAcceptableOrUnknown(data['provider']!, _providerMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_providerMeta);
-    }
-    if (data.containsKey('model')) {
-      context.handle(
-        _modelMeta,
-        model.isAcceptableOrUnknown(data['model']!, _modelMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_modelMeta);
-    }
-    if (data.containsKey('rating')) {
-      context.handle(
-        _ratingMeta,
-        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_ratingMeta);
-    }
-    if (data.containsKey('summary')) {
-      context.handle(
-        _summaryMeta,
-        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_summaryMeta);
-    }
-    if (data.containsKey('follow_up')) {
-      context.handle(
-        _followUpMeta,
-        followUp.isAcceptableOrUnknown(data['follow_up']!, _followUpMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_followUpMeta);
-    }
-    if (data.containsKey('reviewed_at')) {
-      context.handle(
-        _reviewedAtMeta,
-        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {sessionId, step};
-  @override
-  InterviewReviewRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return InterviewReviewRow(
-      sessionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}session_id'],
-      )!,
-      step: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}step'],
-      )!,
-      provider: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}provider'],
-      )!,
-      model: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}model'],
-      )!,
-      rating: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rating'],
-      )!,
-      summary: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}summary'],
-      )!,
-      strengths: $InterviewReviewsTable.$converterstrengths.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}strengths'],
-        )!,
-      ),
-      gaps: $InterviewReviewsTable.$convertergaps.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}gaps'],
-        )!,
-      ),
-      incorrectAssumptions: $InterviewReviewsTable
-          .$converterincorrectAssumptions
-          .fromSql(
-            attachedDatabase.typeMapping.read(
-              DriftSqlType.string,
-              data['${effectivePrefix}incorrect_assumptions'],
-            )!,
-          ),
-      followUp: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}follow_up'],
-      )!,
-      reviewedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}reviewed_at'],
-      )!,
-    );
-  }
-
-  @override
-  $InterviewReviewsTable createAlias(String alias) {
-    return $InterviewReviewsTable(attachedDatabase, alias);
-  }
-
-  static TypeConverter<List<String>, String> $converterstrengths =
-      const StringListConverter();
-  static TypeConverter<List<String>, String> $convertergaps =
-      const StringListConverter();
-  static TypeConverter<List<String>, String> $converterincorrectAssumptions =
-      const StringListConverter();
-}
-
-class InterviewReviewRow extends DataClass
-    implements Insertable<InterviewReviewRow> {
-  final String sessionId;
-  final int step;
-  final String provider;
-  final String model;
-  final int rating;
-  final String summary;
-  final List<String> strengths;
-  final List<String> gaps;
-  final List<String> incorrectAssumptions;
-  final String followUp;
-  final DateTime reviewedAt;
-  const InterviewReviewRow({
-    required this.sessionId,
-    required this.step,
-    required this.provider,
-    required this.model,
-    required this.rating,
-    required this.summary,
-    required this.strengths,
-    required this.gaps,
-    required this.incorrectAssumptions,
-    required this.followUp,
-    required this.reviewedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['session_id'] = Variable<String>(sessionId);
-    map['step'] = Variable<int>(step);
-    map['provider'] = Variable<String>(provider);
-    map['model'] = Variable<String>(model);
-    map['rating'] = Variable<int>(rating);
-    map['summary'] = Variable<String>(summary);
-    {
-      map['strengths'] = Variable<String>(
-        $InterviewReviewsTable.$converterstrengths.toSql(strengths),
-      );
-    }
-    {
-      map['gaps'] = Variable<String>(
-        $InterviewReviewsTable.$convertergaps.toSql(gaps),
-      );
-    }
-    {
-      map['incorrect_assumptions'] = Variable<String>(
-        $InterviewReviewsTable.$converterincorrectAssumptions.toSql(
-          incorrectAssumptions,
-        ),
-      );
-    }
-    map['follow_up'] = Variable<String>(followUp);
-    map['reviewed_at'] = Variable<DateTime>(reviewedAt);
-    return map;
-  }
-
-  InterviewReviewsCompanion toCompanion(bool nullToAbsent) {
-    return InterviewReviewsCompanion(
-      sessionId: Value(sessionId),
-      step: Value(step),
-      provider: Value(provider),
-      model: Value(model),
-      rating: Value(rating),
-      summary: Value(summary),
-      strengths: Value(strengths),
-      gaps: Value(gaps),
-      incorrectAssumptions: Value(incorrectAssumptions),
-      followUp: Value(followUp),
-      reviewedAt: Value(reviewedAt),
-    );
-  }
-
-  factory InterviewReviewRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return InterviewReviewRow(
-      sessionId: serializer.fromJson<String>(json['sessionId']),
-      step: serializer.fromJson<int>(json['step']),
-      provider: serializer.fromJson<String>(json['provider']),
-      model: serializer.fromJson<String>(json['model']),
-      rating: serializer.fromJson<int>(json['rating']),
-      summary: serializer.fromJson<String>(json['summary']),
-      strengths: serializer.fromJson<List<String>>(json['strengths']),
-      gaps: serializer.fromJson<List<String>>(json['gaps']),
-      incorrectAssumptions: serializer.fromJson<List<String>>(
-        json['incorrectAssumptions'],
-      ),
-      followUp: serializer.fromJson<String>(json['followUp']),
-      reviewedAt: serializer.fromJson<DateTime>(json['reviewedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'sessionId': serializer.toJson<String>(sessionId),
-      'step': serializer.toJson<int>(step),
-      'provider': serializer.toJson<String>(provider),
-      'model': serializer.toJson<String>(model),
-      'rating': serializer.toJson<int>(rating),
-      'summary': serializer.toJson<String>(summary),
-      'strengths': serializer.toJson<List<String>>(strengths),
-      'gaps': serializer.toJson<List<String>>(gaps),
-      'incorrectAssumptions': serializer.toJson<List<String>>(
-        incorrectAssumptions,
-      ),
-      'followUp': serializer.toJson<String>(followUp),
-      'reviewedAt': serializer.toJson<DateTime>(reviewedAt),
-    };
-  }
-
-  InterviewReviewRow copyWith({
-    String? sessionId,
-    int? step,
-    String? provider,
-    String? model,
-    int? rating,
-    String? summary,
-    List<String>? strengths,
-    List<String>? gaps,
-    List<String>? incorrectAssumptions,
-    String? followUp,
-    DateTime? reviewedAt,
-  }) => InterviewReviewRow(
-    sessionId: sessionId ?? this.sessionId,
-    step: step ?? this.step,
-    provider: provider ?? this.provider,
-    model: model ?? this.model,
-    rating: rating ?? this.rating,
-    summary: summary ?? this.summary,
-    strengths: strengths ?? this.strengths,
-    gaps: gaps ?? this.gaps,
-    incorrectAssumptions: incorrectAssumptions ?? this.incorrectAssumptions,
-    followUp: followUp ?? this.followUp,
-    reviewedAt: reviewedAt ?? this.reviewedAt,
-  );
-  InterviewReviewRow copyWithCompanion(InterviewReviewsCompanion data) {
-    return InterviewReviewRow(
-      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
-      step: data.step.present ? data.step.value : this.step,
-      provider: data.provider.present ? data.provider.value : this.provider,
-      model: data.model.present ? data.model.value : this.model,
-      rating: data.rating.present ? data.rating.value : this.rating,
-      summary: data.summary.present ? data.summary.value : this.summary,
-      strengths: data.strengths.present ? data.strengths.value : this.strengths,
-      gaps: data.gaps.present ? data.gaps.value : this.gaps,
-      incorrectAssumptions: data.incorrectAssumptions.present
-          ? data.incorrectAssumptions.value
-          : this.incorrectAssumptions,
-      followUp: data.followUp.present ? data.followUp.value : this.followUp,
-      reviewedAt: data.reviewedAt.present
-          ? data.reviewedAt.value
-          : this.reviewedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('InterviewReviewRow(')
-          ..write('sessionId: $sessionId, ')
-          ..write('step: $step, ')
-          ..write('provider: $provider, ')
-          ..write('model: $model, ')
-          ..write('rating: $rating, ')
-          ..write('summary: $summary, ')
-          ..write('strengths: $strengths, ')
-          ..write('gaps: $gaps, ')
-          ..write('incorrectAssumptions: $incorrectAssumptions, ')
-          ..write('followUp: $followUp, ')
-          ..write('reviewedAt: $reviewedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    sessionId,
-    step,
-    provider,
-    model,
-    rating,
-    summary,
-    strengths,
-    gaps,
-    incorrectAssumptions,
-    followUp,
-    reviewedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is InterviewReviewRow &&
-          other.sessionId == this.sessionId &&
-          other.step == this.step &&
-          other.provider == this.provider &&
-          other.model == this.model &&
-          other.rating == this.rating &&
-          other.summary == this.summary &&
-          other.strengths == this.strengths &&
-          other.gaps == this.gaps &&
-          other.incorrectAssumptions == this.incorrectAssumptions &&
-          other.followUp == this.followUp &&
-          other.reviewedAt == this.reviewedAt);
-}
-
-class InterviewReviewsCompanion extends UpdateCompanion<InterviewReviewRow> {
-  final Value<String> sessionId;
-  final Value<int> step;
-  final Value<String> provider;
-  final Value<String> model;
-  final Value<int> rating;
-  final Value<String> summary;
-  final Value<List<String>> strengths;
-  final Value<List<String>> gaps;
-  final Value<List<String>> incorrectAssumptions;
-  final Value<String> followUp;
-  final Value<DateTime> reviewedAt;
-  final Value<int> rowid;
-  const InterviewReviewsCompanion({
-    this.sessionId = const Value.absent(),
-    this.step = const Value.absent(),
-    this.provider = const Value.absent(),
-    this.model = const Value.absent(),
-    this.rating = const Value.absent(),
-    this.summary = const Value.absent(),
-    this.strengths = const Value.absent(),
-    this.gaps = const Value.absent(),
-    this.incorrectAssumptions = const Value.absent(),
-    this.followUp = const Value.absent(),
-    this.reviewedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  InterviewReviewsCompanion.insert({
-    required String sessionId,
-    required int step,
-    required String provider,
-    required String model,
-    required int rating,
-    required String summary,
-    required List<String> strengths,
-    required List<String> gaps,
-    required List<String> incorrectAssumptions,
-    required String followUp,
-    this.reviewedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : sessionId = Value(sessionId),
-       step = Value(step),
-       provider = Value(provider),
-       model = Value(model),
-       rating = Value(rating),
-       summary = Value(summary),
-       strengths = Value(strengths),
-       gaps = Value(gaps),
-       incorrectAssumptions = Value(incorrectAssumptions),
-       followUp = Value(followUp);
-  static Insertable<InterviewReviewRow> custom({
-    Expression<String>? sessionId,
-    Expression<int>? step,
-    Expression<String>? provider,
-    Expression<String>? model,
-    Expression<int>? rating,
-    Expression<String>? summary,
-    Expression<String>? strengths,
-    Expression<String>? gaps,
-    Expression<String>? incorrectAssumptions,
-    Expression<String>? followUp,
-    Expression<DateTime>? reviewedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (sessionId != null) 'session_id': sessionId,
-      if (step != null) 'step': step,
-      if (provider != null) 'provider': provider,
-      if (model != null) 'model': model,
-      if (rating != null) 'rating': rating,
-      if (summary != null) 'summary': summary,
-      if (strengths != null) 'strengths': strengths,
-      if (gaps != null) 'gaps': gaps,
-      if (incorrectAssumptions != null)
-        'incorrect_assumptions': incorrectAssumptions,
-      if (followUp != null) 'follow_up': followUp,
-      if (reviewedAt != null) 'reviewed_at': reviewedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  InterviewReviewsCompanion copyWith({
-    Value<String>? sessionId,
-    Value<int>? step,
-    Value<String>? provider,
-    Value<String>? model,
-    Value<int>? rating,
-    Value<String>? summary,
-    Value<List<String>>? strengths,
-    Value<List<String>>? gaps,
-    Value<List<String>>? incorrectAssumptions,
-    Value<String>? followUp,
-    Value<DateTime>? reviewedAt,
-    Value<int>? rowid,
-  }) {
-    return InterviewReviewsCompanion(
-      sessionId: sessionId ?? this.sessionId,
-      step: step ?? this.step,
-      provider: provider ?? this.provider,
-      model: model ?? this.model,
-      rating: rating ?? this.rating,
-      summary: summary ?? this.summary,
-      strengths: strengths ?? this.strengths,
-      gaps: gaps ?? this.gaps,
-      incorrectAssumptions: incorrectAssumptions ?? this.incorrectAssumptions,
-      followUp: followUp ?? this.followUp,
-      reviewedAt: reviewedAt ?? this.reviewedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (sessionId.present) {
-      map['session_id'] = Variable<String>(sessionId.value);
-    }
-    if (step.present) {
-      map['step'] = Variable<int>(step.value);
-    }
-    if (provider.present) {
-      map['provider'] = Variable<String>(provider.value);
-    }
-    if (model.present) {
-      map['model'] = Variable<String>(model.value);
-    }
-    if (rating.present) {
-      map['rating'] = Variable<int>(rating.value);
-    }
-    if (summary.present) {
-      map['summary'] = Variable<String>(summary.value);
-    }
-    if (strengths.present) {
-      map['strengths'] = Variable<String>(
-        $InterviewReviewsTable.$converterstrengths.toSql(strengths.value),
-      );
-    }
-    if (gaps.present) {
-      map['gaps'] = Variable<String>(
-        $InterviewReviewsTable.$convertergaps.toSql(gaps.value),
-      );
-    }
-    if (incorrectAssumptions.present) {
-      map['incorrect_assumptions'] = Variable<String>(
-        $InterviewReviewsTable.$converterincorrectAssumptions.toSql(
-          incorrectAssumptions.value,
-        ),
-      );
-    }
-    if (followUp.present) {
-      map['follow_up'] = Variable<String>(followUp.value);
-    }
-    if (reviewedAt.present) {
-      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('InterviewReviewsCompanion(')
-          ..write('sessionId: $sessionId, ')
-          ..write('step: $step, ')
-          ..write('provider: $provider, ')
-          ..write('model: $model, ')
-          ..write('rating: $rating, ')
-          ..write('summary: $summary, ')
-          ..write('strengths: $strengths, ')
-          ..write('gaps: $gaps, ')
-          ..write('incorrectAssumptions: $incorrectAssumptions, ')
-          ..write('followUp: $followUp, ')
-          ..write('reviewedAt: $reviewedAt, ')
+    return (StringBuffer('DesignChecksCompanion(')
+          ..write('briefId: $briefId, ')
+          ..write('section: $section, ')
+          ..write('point: $point, ')
+          ..write('coverage: $coverage, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3368,251 +1932,216 @@ class MentorMessagesCompanion extends UpdateCompanion<MentorMessageRow> {
 abstract class _$SideQuestDatabase extends GeneratedDatabase {
   _$SideQuestDatabase(QueryExecutor e) : super(e);
   $SideQuestDatabaseManager get managers => $SideQuestDatabaseManager(this);
-  late final $UserConceptStatesTable userConceptStates =
-      $UserConceptStatesTable(this);
-  late final $UserSidequestInteractionsTable userSidequestInteractions =
-      $UserSidequestInteractionsTable(this);
+  late final $AnswersTable answers = $AnswersTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $BookmarksTable bookmarks = $BookmarksTable(this);
-  late final $DailyRecommendationsTable dailyRecommendations =
-      $DailyRecommendationsTable(this);
-  late final $InterviewSessionsTable interviewSessions =
-      $InterviewSessionsTable(this);
-  late final $InterviewMessagesTable interviewMessages =
-      $InterviewMessagesTable(this);
-  late final $InterviewReviewsTable interviewReviews = $InterviewReviewsTable(
-    this,
-  );
+  late final $DesignAnswersTable designAnswers = $DesignAnswersTable(this);
+  late final $DesignChecksTable designChecks = $DesignChecksTable(this);
   late final $MentorMessagesTable mentorMessages = $MentorMessagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    userConceptStates,
-    userSidequestInteractions,
+    answers,
     appSettings,
     bookmarks,
-    dailyRecommendations,
-    interviewSessions,
-    interviewMessages,
-    interviewReviews,
+    designAnswers,
+    designChecks,
     mentorMessages,
   ];
 }
 
-typedef $$UserConceptStatesTableCreateCompanionBuilder =
-    UserConceptStatesCompanion Function({
-      required String conceptId,
-      Value<int> correctAnswers,
-      Value<int> incorrectAnswers,
-      Value<DateTime?> firstSeenAt,
-      Value<DateTime?> lastSeenAt,
-      Value<DateTime?> nextReviewAt,
-      Value<int> rowid,
+typedef $$AnswersTableCreateCompanionBuilder =
+    AnswersCompanion Function({
+      Value<int> id,
+      required String sceneId,
+      required String choiceId,
+      required Verdict verdict,
+      required int day,
+      Value<DateTime> answeredAt,
     });
-typedef $$UserConceptStatesTableUpdateCompanionBuilder =
-    UserConceptStatesCompanion Function({
-      Value<String> conceptId,
-      Value<int> correctAnswers,
-      Value<int> incorrectAnswers,
-      Value<DateTime?> firstSeenAt,
-      Value<DateTime?> lastSeenAt,
-      Value<DateTime?> nextReviewAt,
-      Value<int> rowid,
+typedef $$AnswersTableUpdateCompanionBuilder =
+    AnswersCompanion Function({
+      Value<int> id,
+      Value<String> sceneId,
+      Value<String> choiceId,
+      Value<Verdict> verdict,
+      Value<int> day,
+      Value<DateTime> answeredAt,
     });
 
-class $$UserConceptStatesTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $UserConceptStatesTable> {
-  $$UserConceptStatesTableFilterComposer({
+class $$AnswersTableFilterComposer
+    extends Composer<_$SideQuestDatabase, $AnswersTable> {
+  $$AnswersTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get conceptId => $composableBuilder(
-    column: $table.conceptId,
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get correctAnswers => $composableBuilder(
-    column: $table.correctAnswers,
+  ColumnFilters<String> get sceneId => $composableBuilder(
+    column: $table.sceneId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get incorrectAnswers => $composableBuilder(
-    column: $table.incorrectAnswers,
+  ColumnFilters<String> get choiceId => $composableBuilder(
+    column: $table.choiceId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get firstSeenAt => $composableBuilder(
-    column: $table.firstSeenAt,
+  ColumnWithTypeConverterFilters<Verdict, Verdict, String> get verdict =>
+      $composableBuilder(
+        column: $table.verdict,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get lastSeenAt => $composableBuilder(
-    column: $table.lastSeenAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get nextReviewAt => $composableBuilder(
-    column: $table.nextReviewAt,
+  ColumnFilters<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$UserConceptStatesTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $UserConceptStatesTable> {
-  $$UserConceptStatesTableOrderingComposer({
+class $$AnswersTableOrderingComposer
+    extends Composer<_$SideQuestDatabase, $AnswersTable> {
+  $$AnswersTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get conceptId => $composableBuilder(
-    column: $table.conceptId,
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get correctAnswers => $composableBuilder(
-    column: $table.correctAnswers,
+  ColumnOrderings<String> get sceneId => $composableBuilder(
+    column: $table.sceneId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get incorrectAnswers => $composableBuilder(
-    column: $table.incorrectAnswers,
+  ColumnOrderings<String> get choiceId => $composableBuilder(
+    column: $table.choiceId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get firstSeenAt => $composableBuilder(
-    column: $table.firstSeenAt,
+  ColumnOrderings<String> get verdict => $composableBuilder(
+    column: $table.verdict,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get lastSeenAt => $composableBuilder(
-    column: $table.lastSeenAt,
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get nextReviewAt => $composableBuilder(
-    column: $table.nextReviewAt,
+  ColumnOrderings<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$UserConceptStatesTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $UserConceptStatesTable> {
-  $$UserConceptStatesTableAnnotationComposer({
+class $$AnswersTableAnnotationComposer
+    extends Composer<_$SideQuestDatabase, $AnswersTable> {
+  $$AnswersTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get conceptId =>
-      $composableBuilder(column: $table.conceptId, builder: (column) => column);
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get correctAnswers => $composableBuilder(
-    column: $table.correctAnswers,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get sceneId =>
+      $composableBuilder(column: $table.sceneId, builder: (column) => column);
 
-  GeneratedColumn<int> get incorrectAnswers => $composableBuilder(
-    column: $table.incorrectAnswers,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get choiceId =>
+      $composableBuilder(column: $table.choiceId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get firstSeenAt => $composableBuilder(
-    column: $table.firstSeenAt,
-    builder: (column) => column,
-  );
+  GeneratedColumnWithTypeConverter<Verdict, String> get verdict =>
+      $composableBuilder(column: $table.verdict, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get lastSeenAt => $composableBuilder(
-    column: $table.lastSeenAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get nextReviewAt => $composableBuilder(
-    column: $table.nextReviewAt,
+  GeneratedColumn<DateTime> get answeredAt => $composableBuilder(
+    column: $table.answeredAt,
     builder: (column) => column,
   );
 }
 
-class $$UserConceptStatesTableTableManager
+class $$AnswersTableTableManager
     extends
         RootTableManager<
           _$SideQuestDatabase,
-          $UserConceptStatesTable,
-          UserConceptStateRow,
-          $$UserConceptStatesTableFilterComposer,
-          $$UserConceptStatesTableOrderingComposer,
-          $$UserConceptStatesTableAnnotationComposer,
-          $$UserConceptStatesTableCreateCompanionBuilder,
-          $$UserConceptStatesTableUpdateCompanionBuilder,
+          $AnswersTable,
+          AnswerRow,
+          $$AnswersTableFilterComposer,
+          $$AnswersTableOrderingComposer,
+          $$AnswersTableAnnotationComposer,
+          $$AnswersTableCreateCompanionBuilder,
+          $$AnswersTableUpdateCompanionBuilder,
           (
-            UserConceptStateRow,
-            BaseReferences<
-              _$SideQuestDatabase,
-              $UserConceptStatesTable,
-              UserConceptStateRow
-            >,
+            AnswerRow,
+            BaseReferences<_$SideQuestDatabase, $AnswersTable, AnswerRow>,
           ),
-          UserConceptStateRow,
+          AnswerRow,
           PrefetchHooks Function()
         > {
-  $$UserConceptStatesTableTableManager(
-    _$SideQuestDatabase db,
-    $UserConceptStatesTable table,
-  ) : super(
+  $$AnswersTableTableManager(_$SideQuestDatabase db, $AnswersTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$UserConceptStatesTableFilterComposer($db: db, $table: table),
+              $$AnswersTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$UserConceptStatesTableOrderingComposer($db: db, $table: table),
+              $$AnswersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$UserConceptStatesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$AnswersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> conceptId = const Value.absent(),
-                Value<int> correctAnswers = const Value.absent(),
-                Value<int> incorrectAnswers = const Value.absent(),
-                Value<DateTime?> firstSeenAt = const Value.absent(),
-                Value<DateTime?> lastSeenAt = const Value.absent(),
-                Value<DateTime?> nextReviewAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UserConceptStatesCompanion(
-                conceptId: conceptId,
-                correctAnswers: correctAnswers,
-                incorrectAnswers: incorrectAnswers,
-                firstSeenAt: firstSeenAt,
-                lastSeenAt: lastSeenAt,
-                nextReviewAt: nextReviewAt,
-                rowid: rowid,
+                Value<int> id = const Value.absent(),
+                Value<String> sceneId = const Value.absent(),
+                Value<String> choiceId = const Value.absent(),
+                Value<Verdict> verdict = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<DateTime> answeredAt = const Value.absent(),
+              }) => AnswersCompanion(
+                id: id,
+                sceneId: sceneId,
+                choiceId: choiceId,
+                verdict: verdict,
+                day: day,
+                answeredAt: answeredAt,
               ),
           createCompanionCallback:
               ({
-                required String conceptId,
-                Value<int> correctAnswers = const Value.absent(),
-                Value<int> incorrectAnswers = const Value.absent(),
-                Value<DateTime?> firstSeenAt = const Value.absent(),
-                Value<DateTime?> lastSeenAt = const Value.absent(),
-                Value<DateTime?> nextReviewAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UserConceptStatesCompanion.insert(
-                conceptId: conceptId,
-                correctAnswers: correctAnswers,
-                incorrectAnswers: incorrectAnswers,
-                firstSeenAt: firstSeenAt,
-                lastSeenAt: lastSeenAt,
-                nextReviewAt: nextReviewAt,
-                rowid: rowid,
+                Value<int> id = const Value.absent(),
+                required String sceneId,
+                required String choiceId,
+                required Verdict verdict,
+                required int day,
+                Value<DateTime> answeredAt = const Value.absent(),
+              }) => AnswersCompanion.insert(
+                id: id,
+                sceneId: sceneId,
+                choiceId: choiceId,
+                verdict: verdict,
+                day: day,
+                answeredAt: answeredAt,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -3622,273 +2151,21 @@ class $$UserConceptStatesTableTableManager
       );
 }
 
-typedef $$UserConceptStatesTableProcessedTableManager =
+typedef $$AnswersTableProcessedTableManager =
     ProcessedTableManager<
       _$SideQuestDatabase,
-      $UserConceptStatesTable,
-      UserConceptStateRow,
-      $$UserConceptStatesTableFilterComposer,
-      $$UserConceptStatesTableOrderingComposer,
-      $$UserConceptStatesTableAnnotationComposer,
-      $$UserConceptStatesTableCreateCompanionBuilder,
-      $$UserConceptStatesTableUpdateCompanionBuilder,
+      $AnswersTable,
+      AnswerRow,
+      $$AnswersTableFilterComposer,
+      $$AnswersTableOrderingComposer,
+      $$AnswersTableAnnotationComposer,
+      $$AnswersTableCreateCompanionBuilder,
+      $$AnswersTableUpdateCompanionBuilder,
       (
-        UserConceptStateRow,
-        BaseReferences<
-          _$SideQuestDatabase,
-          $UserConceptStatesTable,
-          UserConceptStateRow
-        >,
+        AnswerRow,
+        BaseReferences<_$SideQuestDatabase, $AnswersTable, AnswerRow>,
       ),
-      UserConceptStateRow,
-      PrefetchHooks Function()
-    >;
-typedef $$UserSidequestInteractionsTableCreateCompanionBuilder =
-    UserSidequestInteractionsCompanion Function({
-      required String sidequestId,
-      Value<String?> selectedOptionId,
-      Value<DateTime?> completedAt,
-      Value<DateTime?> lastOpenedAt,
-      Value<int> reopenCount,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-typedef $$UserSidequestInteractionsTableUpdateCompanionBuilder =
-    UserSidequestInteractionsCompanion Function({
-      Value<String> sidequestId,
-      Value<String?> selectedOptionId,
-      Value<DateTime?> completedAt,
-      Value<DateTime?> lastOpenedAt,
-      Value<int> reopenCount,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-
-class $$UserSidequestInteractionsTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $UserSidequestInteractionsTable> {
-  $$UserSidequestInteractionsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get selectedOptionId => $composableBuilder(
-    column: $table.selectedOptionId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get completedAt => $composableBuilder(
-    column: $table.completedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get reopenCount => $composableBuilder(
-    column: $table.reopenCount,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$UserSidequestInteractionsTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $UserSidequestInteractionsTable> {
-  $$UserSidequestInteractionsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get selectedOptionId => $composableBuilder(
-    column: $table.selectedOptionId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
-    column: $table.completedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get reopenCount => $composableBuilder(
-    column: $table.reopenCount,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$UserSidequestInteractionsTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $UserSidequestInteractionsTable> {
-  $$UserSidequestInteractionsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get selectedOptionId => $composableBuilder(
-    column: $table.selectedOptionId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
-    column: $table.completedAt,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get reopenCount => $composableBuilder(
-    column: $table.reopenCount,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-}
-
-class $$UserSidequestInteractionsTableTableManager
-    extends
-        RootTableManager<
-          _$SideQuestDatabase,
-          $UserSidequestInteractionsTable,
-          UserSidequestInteractionRow,
-          $$UserSidequestInteractionsTableFilterComposer,
-          $$UserSidequestInteractionsTableOrderingComposer,
-          $$UserSidequestInteractionsTableAnnotationComposer,
-          $$UserSidequestInteractionsTableCreateCompanionBuilder,
-          $$UserSidequestInteractionsTableUpdateCompanionBuilder,
-          (
-            UserSidequestInteractionRow,
-            BaseReferences<
-              _$SideQuestDatabase,
-              $UserSidequestInteractionsTable,
-              UserSidequestInteractionRow
-            >,
-          ),
-          UserSidequestInteractionRow,
-          PrefetchHooks Function()
-        > {
-  $$UserSidequestInteractionsTableTableManager(
-    _$SideQuestDatabase db,
-    $UserSidequestInteractionsTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$UserSidequestInteractionsTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
-          createOrderingComposer: () =>
-              $$UserSidequestInteractionsTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$UserSidequestInteractionsTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> sidequestId = const Value.absent(),
-                Value<String?> selectedOptionId = const Value.absent(),
-                Value<DateTime?> completedAt = const Value.absent(),
-                Value<DateTime?> lastOpenedAt = const Value.absent(),
-                Value<int> reopenCount = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UserSidequestInteractionsCompanion(
-                sidequestId: sidequestId,
-                selectedOptionId: selectedOptionId,
-                completedAt: completedAt,
-                lastOpenedAt: lastOpenedAt,
-                reopenCount: reopenCount,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String sidequestId,
-                Value<String?> selectedOptionId = const Value.absent(),
-                Value<DateTime?> completedAt = const Value.absent(),
-                Value<DateTime?> lastOpenedAt = const Value.absent(),
-                Value<int> reopenCount = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => UserSidequestInteractionsCompanion.insert(
-                sidequestId: sidequestId,
-                selectedOptionId: selectedOptionId,
-                completedAt: completedAt,
-                lastOpenedAt: lastOpenedAt,
-                reopenCount: reopenCount,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$UserSidequestInteractionsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$SideQuestDatabase,
-      $UserSidequestInteractionsTable,
-      UserSidequestInteractionRow,
-      $$UserSidequestInteractionsTableFilterComposer,
-      $$UserSidequestInteractionsTableOrderingComposer,
-      $$UserSidequestInteractionsTableAnnotationComposer,
-      $$UserSidequestInteractionsTableCreateCompanionBuilder,
-      $$UserSidequestInteractionsTableUpdateCompanionBuilder,
-      (
-        UserSidequestInteractionRow,
-        BaseReferences<
-          _$SideQuestDatabase,
-          $UserSidequestInteractionsTable,
-          UserSidequestInteractionRow
-        >,
-      ),
-      UserSidequestInteractionRow,
+      AnswerRow,
       PrefetchHooks Function()
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
@@ -4204,224 +2481,44 @@ typedef $$BookmarksTableProcessedTableManager =
       BookmarkRow,
       PrefetchHooks Function()
     >;
-typedef $$DailyRecommendationsTableCreateCompanionBuilder =
-    DailyRecommendationsCompanion Function({
-      required String dateKey,
-      required int position,
-      required String sidequestId,
-      Value<int> rowid,
-    });
-typedef $$DailyRecommendationsTableUpdateCompanionBuilder =
-    DailyRecommendationsCompanion Function({
-      Value<String> dateKey,
-      Value<int> position,
-      Value<String> sidequestId,
-      Value<int> rowid,
-    });
-
-class $$DailyRecommendationsTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $DailyRecommendationsTable> {
-  $$DailyRecommendationsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get dateKey => $composableBuilder(
-    column: $table.dateKey,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$DailyRecommendationsTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $DailyRecommendationsTable> {
-  $$DailyRecommendationsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get dateKey => $composableBuilder(
-    column: $table.dateKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$DailyRecommendationsTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $DailyRecommendationsTable> {
-  $$DailyRecommendationsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get dateKey =>
-      $composableBuilder(column: $table.dateKey, builder: (column) => column);
-
-  GeneratedColumn<int> get position =>
-      $composableBuilder(column: $table.position, builder: (column) => column);
-
-  GeneratedColumn<String> get sidequestId => $composableBuilder(
-    column: $table.sidequestId,
-    builder: (column) => column,
-  );
-}
-
-class $$DailyRecommendationsTableTableManager
-    extends
-        RootTableManager<
-          _$SideQuestDatabase,
-          $DailyRecommendationsTable,
-          DailyRecommendationRow,
-          $$DailyRecommendationsTableFilterComposer,
-          $$DailyRecommendationsTableOrderingComposer,
-          $$DailyRecommendationsTableAnnotationComposer,
-          $$DailyRecommendationsTableCreateCompanionBuilder,
-          $$DailyRecommendationsTableUpdateCompanionBuilder,
-          (
-            DailyRecommendationRow,
-            BaseReferences<
-              _$SideQuestDatabase,
-              $DailyRecommendationsTable,
-              DailyRecommendationRow
-            >,
-          ),
-          DailyRecommendationRow,
-          PrefetchHooks Function()
-        > {
-  $$DailyRecommendationsTableTableManager(
-    _$SideQuestDatabase db,
-    $DailyRecommendationsTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$DailyRecommendationsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DailyRecommendationsTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$DailyRecommendationsTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> dateKey = const Value.absent(),
-                Value<int> position = const Value.absent(),
-                Value<String> sidequestId = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => DailyRecommendationsCompanion(
-                dateKey: dateKey,
-                position: position,
-                sidequestId: sidequestId,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String dateKey,
-                required int position,
-                required String sidequestId,
-                Value<int> rowid = const Value.absent(),
-              }) => DailyRecommendationsCompanion.insert(
-                dateKey: dateKey,
-                position: position,
-                sidequestId: sidequestId,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$DailyRecommendationsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$SideQuestDatabase,
-      $DailyRecommendationsTable,
-      DailyRecommendationRow,
-      $$DailyRecommendationsTableFilterComposer,
-      $$DailyRecommendationsTableOrderingComposer,
-      $$DailyRecommendationsTableAnnotationComposer,
-      $$DailyRecommendationsTableCreateCompanionBuilder,
-      $$DailyRecommendationsTableUpdateCompanionBuilder,
-      (
-        DailyRecommendationRow,
-        BaseReferences<
-          _$SideQuestDatabase,
-          $DailyRecommendationsTable,
-          DailyRecommendationRow
-        >,
-      ),
-      DailyRecommendationRow,
-      PrefetchHooks Function()
-    >;
-typedef $$InterviewSessionsTableCreateCompanionBuilder =
-    InterviewSessionsCompanion Function({
-      required String id,
-      required String topic,
-      Value<DateTime> startedAt,
+typedef $$DesignAnswersTableCreateCompanionBuilder =
+    DesignAnswersCompanion Function({
+      required String briefId,
+      required String section,
+      required String content,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
-typedef $$InterviewSessionsTableUpdateCompanionBuilder =
-    InterviewSessionsCompanion Function({
-      Value<String> id,
-      Value<String> topic,
-      Value<DateTime> startedAt,
+typedef $$DesignAnswersTableUpdateCompanionBuilder =
+    DesignAnswersCompanion Function({
+      Value<String> briefId,
+      Value<String> section,
+      Value<String> content,
       Value<DateTime> updatedAt,
       Value<int> rowid,
     });
 
-class $$InterviewSessionsTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $InterviewSessionsTable> {
-  $$InterviewSessionsTableFilterComposer({
+class $$DesignAnswersTableFilterComposer
+    extends Composer<_$SideQuestDatabase, $DesignAnswersTable> {
+  $$DesignAnswersTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<String> get briefId => $composableBuilder(
+    column: $table.briefId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get topic => $composableBuilder(
-    column: $table.topic,
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4431,27 +2528,27 @@ class $$InterviewSessionsTableFilterComposer
   );
 }
 
-class $$InterviewSessionsTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $InterviewSessionsTable> {
-  $$InterviewSessionsTableOrderingComposer({
+class $$DesignAnswersTableOrderingComposer
+    extends Composer<_$SideQuestDatabase, $DesignAnswersTable> {
+  $$DesignAnswersTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnOrderings<String> get briefId => $composableBuilder(
+    column: $table.briefId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get topic => $composableBuilder(
-    column: $table.topic,
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -4461,305 +2558,89 @@ class $$InterviewSessionsTableOrderingComposer
   );
 }
 
-class $$InterviewSessionsTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $InterviewSessionsTable> {
-  $$InterviewSessionsTableAnnotationComposer({
+class $$DesignAnswersTableAnnotationComposer
+    extends Composer<_$SideQuestDatabase, $DesignAnswersTable> {
+  $$DesignAnswersTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get briefId =>
+      $composableBuilder(column: $table.briefId, builder: (column) => column);
 
-  GeneratedColumn<String> get topic =>
-      $composableBuilder(column: $table.topic, builder: (column) => column);
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$InterviewSessionsTableTableManager
+class $$DesignAnswersTableTableManager
     extends
         RootTableManager<
           _$SideQuestDatabase,
-          $InterviewSessionsTable,
-          InterviewSessionRow,
-          $$InterviewSessionsTableFilterComposer,
-          $$InterviewSessionsTableOrderingComposer,
-          $$InterviewSessionsTableAnnotationComposer,
-          $$InterviewSessionsTableCreateCompanionBuilder,
-          $$InterviewSessionsTableUpdateCompanionBuilder,
+          $DesignAnswersTable,
+          DesignAnswerRow,
+          $$DesignAnswersTableFilterComposer,
+          $$DesignAnswersTableOrderingComposer,
+          $$DesignAnswersTableAnnotationComposer,
+          $$DesignAnswersTableCreateCompanionBuilder,
+          $$DesignAnswersTableUpdateCompanionBuilder,
           (
-            InterviewSessionRow,
+            DesignAnswerRow,
             BaseReferences<
               _$SideQuestDatabase,
-              $InterviewSessionsTable,
-              InterviewSessionRow
+              $DesignAnswersTable,
+              DesignAnswerRow
             >,
           ),
-          InterviewSessionRow,
+          DesignAnswerRow,
           PrefetchHooks Function()
         > {
-  $$InterviewSessionsTableTableManager(
+  $$DesignAnswersTableTableManager(
     _$SideQuestDatabase db,
-    $InterviewSessionsTable table,
+    $DesignAnswersTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$InterviewSessionsTableFilterComposer($db: db, $table: table),
+              $$DesignAnswersTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$InterviewSessionsTableOrderingComposer($db: db, $table: table),
+              $$DesignAnswersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$InterviewSessionsTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+              $$DesignAnswersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> id = const Value.absent(),
-                Value<String> topic = const Value.absent(),
-                Value<DateTime> startedAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => InterviewSessionsCompanion(
-                id: id,
-                topic: topic,
-                startedAt: startedAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String topic,
-                Value<DateTime> startedAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => InterviewSessionsCompanion.insert(
-                id: id,
-                topic: topic,
-                startedAt: startedAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$InterviewSessionsTableProcessedTableManager =
-    ProcessedTableManager<
-      _$SideQuestDatabase,
-      $InterviewSessionsTable,
-      InterviewSessionRow,
-      $$InterviewSessionsTableFilterComposer,
-      $$InterviewSessionsTableOrderingComposer,
-      $$InterviewSessionsTableAnnotationComposer,
-      $$InterviewSessionsTableCreateCompanionBuilder,
-      $$InterviewSessionsTableUpdateCompanionBuilder,
-      (
-        InterviewSessionRow,
-        BaseReferences<
-          _$SideQuestDatabase,
-          $InterviewSessionsTable,
-          InterviewSessionRow
-        >,
-      ),
-      InterviewSessionRow,
-      PrefetchHooks Function()
-    >;
-typedef $$InterviewMessagesTableCreateCompanionBuilder =
-    InterviewMessagesCompanion Function({
-      required String id,
-      required String sessionId,
-      required int step,
-      required String content,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-typedef $$InterviewMessagesTableUpdateCompanionBuilder =
-    InterviewMessagesCompanion Function({
-      Value<String> id,
-      Value<String> sessionId,
-      Value<int> step,
-      Value<String> content,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-
-class $$InterviewMessagesTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $InterviewMessagesTable> {
-  $$InterviewMessagesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get content => $composableBuilder(
-    column: $table.content,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$InterviewMessagesTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $InterviewMessagesTable> {
-  $$InterviewMessagesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get content => $composableBuilder(
-    column: $table.content,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$InterviewMessagesTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $InterviewMessagesTable> {
-  $$InterviewMessagesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => column);
-
-  GeneratedColumn<int> get step =>
-      $composableBuilder(column: $table.step, builder: (column) => column);
-
-  GeneratedColumn<String> get content =>
-      $composableBuilder(column: $table.content, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-}
-
-class $$InterviewMessagesTableTableManager
-    extends
-        RootTableManager<
-          _$SideQuestDatabase,
-          $InterviewMessagesTable,
-          InterviewMessageRow,
-          $$InterviewMessagesTableFilterComposer,
-          $$InterviewMessagesTableOrderingComposer,
-          $$InterviewMessagesTableAnnotationComposer,
-          $$InterviewMessagesTableCreateCompanionBuilder,
-          $$InterviewMessagesTableUpdateCompanionBuilder,
-          (
-            InterviewMessageRow,
-            BaseReferences<
-              _$SideQuestDatabase,
-              $InterviewMessagesTable,
-              InterviewMessageRow
-            >,
-          ),
-          InterviewMessageRow,
-          PrefetchHooks Function()
-        > {
-  $$InterviewMessagesTableTableManager(
-    _$SideQuestDatabase db,
-    $InterviewMessagesTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$InterviewMessagesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$InterviewMessagesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$InterviewMessagesTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> sessionId = const Value.absent(),
-                Value<int> step = const Value.absent(),
+                Value<String> briefId = const Value.absent(),
+                Value<String> section = const Value.absent(),
                 Value<String> content = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => InterviewMessagesCompanion(
-                id: id,
-                sessionId: sessionId,
-                step: step,
+              }) => DesignAnswersCompanion(
+                briefId: briefId,
+                section: section,
                 content: content,
-                createdAt: createdAt,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String id,
-                required String sessionId,
-                required int step,
+                required String briefId,
+                required String section,
                 required String content,
-                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => InterviewMessagesCompanion.insert(
-                id: id,
-                sessionId: sessionId,
-                step: step,
+              }) => DesignAnswersCompanion.insert(
+                briefId: briefId,
+                section: section,
                 content: content,
-                createdAt: createdAt,
+                updatedAt: updatedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4770,328 +2651,206 @@ class $$InterviewMessagesTableTableManager
       );
 }
 
-typedef $$InterviewMessagesTableProcessedTableManager =
+typedef $$DesignAnswersTableProcessedTableManager =
     ProcessedTableManager<
       _$SideQuestDatabase,
-      $InterviewMessagesTable,
-      InterviewMessageRow,
-      $$InterviewMessagesTableFilterComposer,
-      $$InterviewMessagesTableOrderingComposer,
-      $$InterviewMessagesTableAnnotationComposer,
-      $$InterviewMessagesTableCreateCompanionBuilder,
-      $$InterviewMessagesTableUpdateCompanionBuilder,
+      $DesignAnswersTable,
+      DesignAnswerRow,
+      $$DesignAnswersTableFilterComposer,
+      $$DesignAnswersTableOrderingComposer,
+      $$DesignAnswersTableAnnotationComposer,
+      $$DesignAnswersTableCreateCompanionBuilder,
+      $$DesignAnswersTableUpdateCompanionBuilder,
       (
-        InterviewMessageRow,
+        DesignAnswerRow,
         BaseReferences<
           _$SideQuestDatabase,
-          $InterviewMessagesTable,
-          InterviewMessageRow
+          $DesignAnswersTable,
+          DesignAnswerRow
         >,
       ),
-      InterviewMessageRow,
+      DesignAnswerRow,
       PrefetchHooks Function()
     >;
-typedef $$InterviewReviewsTableCreateCompanionBuilder =
-    InterviewReviewsCompanion Function({
-      required String sessionId,
-      required int step,
-      required String provider,
-      required String model,
-      required int rating,
-      required String summary,
-      required List<String> strengths,
-      required List<String> gaps,
-      required List<String> incorrectAssumptions,
-      required String followUp,
-      Value<DateTime> reviewedAt,
+typedef $$DesignChecksTableCreateCompanionBuilder =
+    DesignChecksCompanion Function({
+      required String briefId,
+      required String section,
+      required int point,
+      required String coverage,
+      Value<String?> note,
       Value<int> rowid,
     });
-typedef $$InterviewReviewsTableUpdateCompanionBuilder =
-    InterviewReviewsCompanion Function({
-      Value<String> sessionId,
-      Value<int> step,
-      Value<String> provider,
-      Value<String> model,
-      Value<int> rating,
-      Value<String> summary,
-      Value<List<String>> strengths,
-      Value<List<String>> gaps,
-      Value<List<String>> incorrectAssumptions,
-      Value<String> followUp,
-      Value<DateTime> reviewedAt,
+typedef $$DesignChecksTableUpdateCompanionBuilder =
+    DesignChecksCompanion Function({
+      Value<String> briefId,
+      Value<String> section,
+      Value<int> point,
+      Value<String> coverage,
+      Value<String?> note,
       Value<int> rowid,
     });
 
-class $$InterviewReviewsTableFilterComposer
-    extends Composer<_$SideQuestDatabase, $InterviewReviewsTable> {
-  $$InterviewReviewsTableFilterComposer({
+class $$DesignChecksTableFilterComposer
+    extends Composer<_$SideQuestDatabase, $DesignChecksTable> {
+  $$DesignChecksTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
+  ColumnFilters<String> get briefId => $composableBuilder(
+    column: $table.briefId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get step => $composableBuilder(
-    column: $table.step,
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get provider => $composableBuilder(
-    column: $table.provider,
+  ColumnFilters<int> get point => $composableBuilder(
+    column: $table.point,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get model => $composableBuilder(
-    column: $table.model,
+  ColumnFilters<String> get coverage => $composableBuilder(
+    column: $table.coverage,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get rating => $composableBuilder(
-    column: $table.rating,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get summary => $composableBuilder(
-    column: $table.summary,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
-  get strengths => $composableBuilder(
-    column: $table.strengths,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get gaps =>
-      $composableBuilder(
-        column: $table.gaps,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
-  ColumnWithTypeConverterFilters<List<String>, List<String>, String>
-  get incorrectAssumptions => $composableBuilder(
-    column: $table.incorrectAssumptions,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<String> get followUp => $composableBuilder(
-    column: $table.followUp,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 }
 
-class $$InterviewReviewsTableOrderingComposer
-    extends Composer<_$SideQuestDatabase, $InterviewReviewsTable> {
-  $$InterviewReviewsTableOrderingComposer({
+class $$DesignChecksTableOrderingComposer
+    extends Composer<_$SideQuestDatabase, $DesignChecksTable> {
+  $$DesignChecksTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
+  ColumnOrderings<String> get briefId => $composableBuilder(
+    column: $table.briefId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get step => $composableBuilder(
-    column: $table.step,
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get provider => $composableBuilder(
-    column: $table.provider,
+  ColumnOrderings<int> get point => $composableBuilder(
+    column: $table.point,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get model => $composableBuilder(
-    column: $table.model,
+  ColumnOrderings<String> get coverage => $composableBuilder(
+    column: $table.coverage,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get rating => $composableBuilder(
-    column: $table.rating,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get summary => $composableBuilder(
-    column: $table.summary,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get strengths => $composableBuilder(
-    column: $table.strengths,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get gaps => $composableBuilder(
-    column: $table.gaps,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get incorrectAssumptions => $composableBuilder(
-    column: $table.incorrectAssumptions,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get followUp => $composableBuilder(
-    column: $table.followUp,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
 }
 
-class $$InterviewReviewsTableAnnotationComposer
-    extends Composer<_$SideQuestDatabase, $InterviewReviewsTable> {
-  $$InterviewReviewsTableAnnotationComposer({
+class $$DesignChecksTableAnnotationComposer
+    extends Composer<_$SideQuestDatabase, $DesignChecksTable> {
+  $$DesignChecksTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+  GeneratedColumn<String> get briefId =>
+      $composableBuilder(column: $table.briefId, builder: (column) => column);
 
-  GeneratedColumn<int> get step =>
-      $composableBuilder(column: $table.step, builder: (column) => column);
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
 
-  GeneratedColumn<String> get provider =>
-      $composableBuilder(column: $table.provider, builder: (column) => column);
+  GeneratedColumn<int> get point =>
+      $composableBuilder(column: $table.point, builder: (column) => column);
 
-  GeneratedColumn<String> get model =>
-      $composableBuilder(column: $table.model, builder: (column) => column);
+  GeneratedColumn<String> get coverage =>
+      $composableBuilder(column: $table.coverage, builder: (column) => column);
 
-  GeneratedColumn<int> get rating =>
-      $composableBuilder(column: $table.rating, builder: (column) => column);
-
-  GeneratedColumn<String> get summary =>
-      $composableBuilder(column: $table.summary, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<List<String>, String> get strengths =>
-      $composableBuilder(column: $table.strengths, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<List<String>, String> get gaps =>
-      $composableBuilder(column: $table.gaps, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<List<String>, String>
-  get incorrectAssumptions => $composableBuilder(
-    column: $table.incorrectAssumptions,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get followUp =>
-      $composableBuilder(column: $table.followUp, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 }
 
-class $$InterviewReviewsTableTableManager
+class $$DesignChecksTableTableManager
     extends
         RootTableManager<
           _$SideQuestDatabase,
-          $InterviewReviewsTable,
-          InterviewReviewRow,
-          $$InterviewReviewsTableFilterComposer,
-          $$InterviewReviewsTableOrderingComposer,
-          $$InterviewReviewsTableAnnotationComposer,
-          $$InterviewReviewsTableCreateCompanionBuilder,
-          $$InterviewReviewsTableUpdateCompanionBuilder,
+          $DesignChecksTable,
+          DesignCheckRow,
+          $$DesignChecksTableFilterComposer,
+          $$DesignChecksTableOrderingComposer,
+          $$DesignChecksTableAnnotationComposer,
+          $$DesignChecksTableCreateCompanionBuilder,
+          $$DesignChecksTableUpdateCompanionBuilder,
           (
-            InterviewReviewRow,
+            DesignCheckRow,
             BaseReferences<
               _$SideQuestDatabase,
-              $InterviewReviewsTable,
-              InterviewReviewRow
+              $DesignChecksTable,
+              DesignCheckRow
             >,
           ),
-          InterviewReviewRow,
+          DesignCheckRow,
           PrefetchHooks Function()
         > {
-  $$InterviewReviewsTableTableManager(
+  $$DesignChecksTableTableManager(
     _$SideQuestDatabase db,
-    $InterviewReviewsTable table,
+    $DesignChecksTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$InterviewReviewsTableFilterComposer($db: db, $table: table),
+              $$DesignChecksTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$InterviewReviewsTableOrderingComposer($db: db, $table: table),
+              $$DesignChecksTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$InterviewReviewsTableAnnotationComposer($db: db, $table: table),
+              $$DesignChecksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> sessionId = const Value.absent(),
-                Value<int> step = const Value.absent(),
-                Value<String> provider = const Value.absent(),
-                Value<String> model = const Value.absent(),
-                Value<int> rating = const Value.absent(),
-                Value<String> summary = const Value.absent(),
-                Value<List<String>> strengths = const Value.absent(),
-                Value<List<String>> gaps = const Value.absent(),
-                Value<List<String>> incorrectAssumptions = const Value.absent(),
-                Value<String> followUp = const Value.absent(),
-                Value<DateTime> reviewedAt = const Value.absent(),
+                Value<String> briefId = const Value.absent(),
+                Value<String> section = const Value.absent(),
+                Value<int> point = const Value.absent(),
+                Value<String> coverage = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => InterviewReviewsCompanion(
-                sessionId: sessionId,
-                step: step,
-                provider: provider,
-                model: model,
-                rating: rating,
-                summary: summary,
-                strengths: strengths,
-                gaps: gaps,
-                incorrectAssumptions: incorrectAssumptions,
-                followUp: followUp,
-                reviewedAt: reviewedAt,
+              }) => DesignChecksCompanion(
+                briefId: briefId,
+                section: section,
+                point: point,
+                coverage: coverage,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                required String sessionId,
-                required int step,
-                required String provider,
-                required String model,
-                required int rating,
-                required String summary,
-                required List<String> strengths,
-                required List<String> gaps,
-                required List<String> incorrectAssumptions,
-                required String followUp,
-                Value<DateTime> reviewedAt = const Value.absent(),
+                required String briefId,
+                required String section,
+                required int point,
+                required String coverage,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => InterviewReviewsCompanion.insert(
-                sessionId: sessionId,
-                step: step,
-                provider: provider,
-                model: model,
-                rating: rating,
-                summary: summary,
-                strengths: strengths,
-                gaps: gaps,
-                incorrectAssumptions: incorrectAssumptions,
-                followUp: followUp,
-                reviewedAt: reviewedAt,
+              }) => DesignChecksCompanion.insert(
+                briefId: briefId,
+                section: section,
+                point: point,
+                coverage: coverage,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5102,25 +2861,21 @@ class $$InterviewReviewsTableTableManager
       );
 }
 
-typedef $$InterviewReviewsTableProcessedTableManager =
+typedef $$DesignChecksTableProcessedTableManager =
     ProcessedTableManager<
       _$SideQuestDatabase,
-      $InterviewReviewsTable,
-      InterviewReviewRow,
-      $$InterviewReviewsTableFilterComposer,
-      $$InterviewReviewsTableOrderingComposer,
-      $$InterviewReviewsTableAnnotationComposer,
-      $$InterviewReviewsTableCreateCompanionBuilder,
-      $$InterviewReviewsTableUpdateCompanionBuilder,
+      $DesignChecksTable,
+      DesignCheckRow,
+      $$DesignChecksTableFilterComposer,
+      $$DesignChecksTableOrderingComposer,
+      $$DesignChecksTableAnnotationComposer,
+      $$DesignChecksTableCreateCompanionBuilder,
+      $$DesignChecksTableUpdateCompanionBuilder,
       (
-        InterviewReviewRow,
-        BaseReferences<
-          _$SideQuestDatabase,
-          $InterviewReviewsTable,
-          InterviewReviewRow
-        >,
+        DesignCheckRow,
+        BaseReferences<_$SideQuestDatabase, $DesignChecksTable, DesignCheckRow>,
       ),
-      InterviewReviewRow,
+      DesignCheckRow,
       PrefetchHooks Function()
     >;
 typedef $$MentorMessagesTableCreateCompanionBuilder =
@@ -5339,25 +3094,16 @@ typedef $$MentorMessagesTableProcessedTableManager =
 class $SideQuestDatabaseManager {
   final _$SideQuestDatabase _db;
   $SideQuestDatabaseManager(this._db);
-  $$UserConceptStatesTableTableManager get userConceptStates =>
-      $$UserConceptStatesTableTableManager(_db, _db.userConceptStates);
-  $$UserSidequestInteractionsTableTableManager get userSidequestInteractions =>
-      $$UserSidequestInteractionsTableTableManager(
-        _db,
-        _db.userSidequestInteractions,
-      );
+  $$AnswersTableTableManager get answers =>
+      $$AnswersTableTableManager(_db, _db.answers);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$BookmarksTableTableManager get bookmarks =>
       $$BookmarksTableTableManager(_db, _db.bookmarks);
-  $$DailyRecommendationsTableTableManager get dailyRecommendations =>
-      $$DailyRecommendationsTableTableManager(_db, _db.dailyRecommendations);
-  $$InterviewSessionsTableTableManager get interviewSessions =>
-      $$InterviewSessionsTableTableManager(_db, _db.interviewSessions);
-  $$InterviewMessagesTableTableManager get interviewMessages =>
-      $$InterviewMessagesTableTableManager(_db, _db.interviewMessages);
-  $$InterviewReviewsTableTableManager get interviewReviews =>
-      $$InterviewReviewsTableTableManager(_db, _db.interviewReviews);
+  $$DesignAnswersTableTableManager get designAnswers =>
+      $$DesignAnswersTableTableManager(_db, _db.designAnswers);
+  $$DesignChecksTableTableManager get designChecks =>
+      $$DesignChecksTableTableManager(_db, _db.designChecks);
   $$MentorMessagesTableTableManager get mentorMessages =>
       $$MentorMessagesTableTableManager(_db, _db.mentorMessages);
 }

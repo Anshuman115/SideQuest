@@ -17,34 +17,32 @@ enum AiProvider {
   gemini(
     label: 'Gemini',
     keyPage: 'https://aistudio.google.com/apikey',
-    keyHint: 'Create a personal key in Google AI Studio.',
     models: [
       AiModel(
         id: 'gemini-3.6-flash',
         label: 'Gemini 3.6 Flash',
-        description: 'Best feedback quality and the recommended default.',
+        description: 'Gives the most careful answers.',
       ),
       AiModel(
         id: 'gemini-3.5-flash-lite',
         label: 'Gemini 3.5 Flash-Lite',
-        description: 'Faster and more economical for routine practice.',
+        description: 'Faster, and uses less of your quota.',
       ),
     ],
   ),
   groq(
     label: 'Groq',
     keyPage: 'https://console.groq.com/keys',
-    keyHint: 'Create a personal key in Groq Console.',
     models: [
       AiModel(
         id: 'openai/gpt-oss-120b',
         label: 'GPT-OSS 120B',
-        description: 'Best feedback quality and the recommended default.',
+        description: 'Gives the most careful answers.',
       ),
       AiModel(
         id: 'openai/gpt-oss-20b',
         label: 'GPT-OSS 20B',
-        description: 'Faster and more economical with structured feedback.',
+        description: 'Faster, and uses less of your quota.',
       ),
     ],
   );
@@ -52,13 +50,11 @@ enum AiProvider {
   const AiProvider({
     required this.label,
     required this.keyPage,
-    required this.keyHint,
     required this.models,
   });
 
   final String label;
   final String keyPage;
-  final String keyHint;
 
   /// Only stable models that support structured output. The first is the
   /// default.

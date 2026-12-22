@@ -3,224 +3,120 @@ import '../concept.dart';
 const databaseReplication = Concept(
   id: 'database-replication',
   name: 'Database replication',
-  category: ConceptCategory.databases,
-  definition:
-      'Copying data from a primary database to one or more replicas to improve read capacity and durability.',
-  eli5Definition:
-      'Keeping a photocopy of an important ledger in another room, so if the original office burns down or gets busy, the copy can help.',
-  technicalDefinition:
-      'Replication can be synchronous (replica acknowledges before commit, stronger durability, higher write latency) or asynchronous (primary commits immediately, replica may lag), and physical (WAL shipping) or logical (row-level changes). Read replicas offload read traffic; failover promotes a replica to primary when the original fails.',
-  whyItExists: [
-    'A single database node is a single point of failure',
-    'Read-heavy workloads need more read capacity than one primary can serve',
-    'Geographic replicas reduce read latency for distant users',
-  ],
-  examples: [
-    'Postgres streaming replication with a hot standby',
-    "Amazon Aurora's storage-layer replication across availability zones",
-  ],
-  whenNotToUse:
-      'Do not treat replicas as backups or as a substitute for recovery testing. Replication can copy corruption and accidental deletes immediately.',
-  tools: ['Aurora read replicas', 'DynamoDB Global Tables'],
-  color: 0xFF69E3C5,
+  summary:
+      'Keep copies of a database on other machines, so reads can be shared and a copy can take over if the main one dies.',
+  how:
+      'One machine, the primary, takes the writes and sends each change to the replicas. It can wait for a replica to confirm before reporting success, which is slower but safer. Or it can reply at once. Then a crash may lose the last second of orders.',
+  avoid:
+      'A replica is not a backup. If someone deletes a table on the primary, the replicas delete it too.',
 );
 
 const databaseSharding = Concept(
   id: 'database-sharding',
   name: 'Database sharding',
-  category: ConceptCategory.databases,
-  definition:
-      "Splitting a database's data across multiple independent nodes, each holding a subset of the rows.",
-  eli5Definition:
-      'Instead of one giant filing cabinet, you use ten smaller cabinets, each holding files for a different range of last names.',
-  technicalDefinition:
-      'Sharding partitions data by a shard key (hash-based, range-based, or directory-based) so each shard is a self-contained database handling only its slice; cross-shard joins and transactions become expensive or impossible, pushing applications toward denormalization or a scatter-gather query layer.',
-  whyItExists: [
-    'A single database instance has finite CPU, memory, and disk I/O',
-    'Sharding lets write throughput scale roughly linearly with shard count',
-    "Isolates tenants or regions so one shard's load doesn't affect another",
-  ],
-  examples: [
-    'Instagram sharding Postgres by user ID range',
-    "MongoDB's built-in sharded clusters with a config server",
-  ],
-  whenNotToUse:
-      "Avoid sharding before you've exhausted vertical scaling and read replicas; it permanently complicates queries, joins, and migrations.",
-  tools: ['DynamoDB partition keys', 'Vitess'],
-  color: 0xFFFFD166,
+  summary:
+      'Split the rows of one database across several machines, so each machine stores and serves only part of the data.',
+  how:
+      "A column called the shard key decides where each row lives. A shop app with four shards might place rows by customer ID. One customer's orders then come from one machine. A report across all customers has to ask all four and combine the answers.",
+  avoid:
+      'Try indexes, a bigger machine and read replicas first. Sharding makes joins, transactions across shards and schema changes much harder, and it is painful to undo.',
 );
 
 const databaseIndexing = Concept(
   id: 'database-indexing',
   name: 'Database indexing',
-  category: ConceptCategory.databases,
-  definition:
-      'A separate data structure that lets a database find rows matching a query without scanning the whole table.',
-  eli5Definition:
-      'Like the index at the back of a textbook; you look up a term once instead of reading every page.',
-  technicalDefinition:
-      'A B-tree index (the default in Postgres/MySQL) keeps keys sorted so lookups, range scans, and ordering are O(log n); a hash index gives O(1) equality lookups but no range scans; a GIN/inverted index supports full-text or array containment search. Every index speeds reads but adds write overhead and storage.',
-  whyItExists: [
-    'Full table scans are O(n) and unusable at scale',
-    'Composite indexes support common multi-column WHERE/ORDER BY patterns',
-    "Specialized indexes enable search features SQL can't do natively",
-  ],
-  examples: [
-    'A B-tree index on users.email for login lookups',
-    "Elasticsearch's inverted index powering autocomplete and full-text search",
-  ],
-  whenNotToUse:
-      'Indexing every column slows down writes and bloats storage; index only columns actually used in WHERE, JOIN, or ORDER BY clauses.',
-  tools: ['PostgreSQL indexes', 'OpenSearch indexes'],
-  color: 0xFFEF6461,
+  summary:
+      'A sorted lookup structure that lets a database find matching rows without reading the whole table.',
+  how:
+      'It works like the index at the back of a book. Most indexes are B-trees, which keep values in order. An index on phone number can find one customer among ten million in a few page reads. The same order also helps range searches and sorting.',
+  avoid:
+      'Each index takes disk space and slows inserts and some updates. It may not help when a query matches a large share of the table.',
 );
 
 const acidTransactions = Concept(
   id: 'acid-transactions',
   name: 'ACID transactions',
-  category: ConceptCategory.databases,
-  definition:
-      "A set of guarantees (atomicity, consistency, isolation, durability) that a database transaction either fully happens or fully doesn't, and looks consistent to concurrent readers.",
-  eli5Definition:
-      'Transferring money between two bank accounts either moves the full amount to both sides or does not happen at all; never half-done.',
-  technicalDefinition:
-      'Atomicity uses write-ahead logging or MVCC to roll back partial writes; isolation levels (read committed, repeatable read, serializable) trade consistency guarantees for concurrency using locks or multi-version snapshots; durability requires the WAL to be fsynced before commit acknowledgement.',
-  whyItExists: [
-    'Financial and inventory systems cannot tolerate partial writes',
-    "Concurrent transactions need isolation guarantees to avoid corrupting each other's reads",
-    'Durability guarantees survive a crash right after commit',
-  ],
-  examples: [
-    'Postgres wrapping a fund transfer in BEGIN/COMMIT with serializable isolation',
-    "MySQL InnoDB's row-level locking for concurrent order processing",
-  ],
-  whenNotToUse:
-      'Cross-service distributed transactions rarely use true ACID (2PC) because it blocks under partition; sagas or eventual consistency are preferred at scale.',
-  tools: ['Aurora PostgreSQL', 'DynamoDB transactions'],
-  color: 0xFF8AC6D1,
+  summary:
+      'A group of database changes that all happen or none happen, and that stay saved once the database says they are done.',
+  how:
+      'Moving ₹500 takes two writes, one to take it and one to add it. In a transaction, a crash between them undoes the first. Constraints must still hold at the end. The isolation level sets how much concurrent transactions can see and disturb each other.',
+  avoid:
+      'It covers only what is inside one database transaction, not an email or a bank call. Common default isolation levels still allow some races.',
 );
 
 const readReplicaLag = Concept(
   id: 'read-replica-lag',
   name: 'Read replica lag',
-  category: ConceptCategory.databases,
-  definition:
-      'The delay between a write committing on the primary database and that write becoming visible on a read replica.',
-  eli5Definition:
-      "Like a newspaper printed centrally but taking a few minutes to reach every newsstand; reading the newsstand copy right after the presses ran can show yesterday's version.",
-  technicalDefinition:
-      'Asynchronous replication means replicas apply the WAL/binlog stream after the primary commits, so replicas can lag by milliseconds to minutes under load; applications reading their own writes from a replica can see stale or missing data unless they read from the primary immediately after writing.',
-  whyItExists: [
-    'Asynchronous replication trades consistency for lower write latency',
-    'Read replicas can fall behind under heavy write load or network issues',
-    'User-visible bugs often trace to replica lag, not data loss',
-  ],
-  examples: [
-    "A user posting a comment and refreshing to a replica that hasn't caught up yet",
-    'Monitoring replication lag in seconds as a key database health metric',
-  ],
-  whenNotToUse:
-      'Do not route read-after-write flows to an asynchronous replica unless stale results are acceptable or the client can pin those reads to the writer.',
-  tools: ['Aurora reader endpoint', 'RDS read replicas'],
-  color: 0xFFB8B8FF,
+  summary:
+      'A read copy of the database can be behind the main one, so a fresh change may seem to be missing.',
+  how:
+      'The primary saves a change and replies before the replica has applied it. The gap is often milliseconds but can grow to minutes under load. A patient books a slot, the next page reads from the replica, and the booking is not there yet.',
+  avoid:
+      'When a user must see their own change at once, do not read it from a replica that may be behind. Read from the primary.',
 );
 
 const geospatialIndexing = Concept(
   id: 'geospatial-indexing',
   name: 'Geospatial indexing',
-  category: ConceptCategory.databases,
-  definition:
-      'A data structure that groups nearby locations so "find things near me" queries avoid scanning every record on Earth.',
-  eli5Definition:
-      'Like organizing a map into labeled grid squares so you only search the squares near you, not the whole atlas.',
-  technicalDefinition:
-      'Geospatial indexes encode 2D coordinates into a form that preserves locality for fast range queries, commonly via geohashing (interleaving lat/lng bits into a string prefix), quadtrees (recursive spatial subdivision), or S2 cells (spherical hierarchical cells used by Google and Uber). A nearest-neighbor query expands outward from the querying cell rather than scanning the full dataset.',
-  whyItExists: [
-    'Naive distance calculation against every row does not scale past a small dataset',
-    'Location data updates constantly (moving drivers, riders), so the index must support fast writes too',
-    'Ride-hailing and delivery matching need sub-second proximity search over millions of moving points',
-  ],
-  examples: [
-    "Uber's H3 hexagonal grid system for driver-rider matching",
-    'MongoDB geospatial 2dsphere indexes for "restaurants near me" queries',
-  ],
-  whenNotToUse:
-      'Do not use one fixed cell size for every query. Dense cities and sparse regions often need different resolution or adaptive search expansion.',
-
-  color: 0xFF9DD8FF,
+  summary:
+      'An index that keeps places close on the map easy to find together, so nearby searches skip most of the world.',
+  how:
+      'The map is cut into cells, using schemes such as geohash, quadtrees or S2. A search for cafes near you reads your cell and the cells around it, then measures the real distance to each result. A six character geohash cell is about 1.2 km wide.',
+  avoid:
+      'One cell size rarely fits both a crowded city and open country. Points just across a cell edge are missed unless you search the neighbouring cells.',
 );
 
 const optimisticConcurrencyControl = Concept(
   id: 'optimistic-concurrency-control',
   name: 'Optimistic concurrency control',
-  category: ConceptCategory.databases,
-  definition:
-      'Letting concurrent operations proceed without locking, then checking a version number at commit time and rejecting the loser.',
-  eli5Definition:
-      'Two people editing the same wiki page grab a "version number" when they start; whoever saves second gets told "this changed, please retry" instead of silently overwriting.',
-  technicalDefinition:
-      'Optimistic concurrency control (OCC) attaches a version column or ETag to a row; a write includes a WHERE version = expected clause (compare-and-swap), and if zero rows match, the transaction aborts and the caller retries with fresh data. It avoids the throughput cost of pessimistic row locks under low contention but requires the caller to implement retry logic and can starve under high contention.',
-  whyItExists: [
-    'Pessimistic locks serialize access and hurt throughput when conflicts are actually rare',
-    'Inventory and booking systems need a cheap way to detect "someone else got there first"',
-    'Version-based CAS pushes conflict handling to the application layer where retry policy fits the business logic',
-  ],
-  examples: [
-    'DynamoDB conditional writes using a version attribute',
-    'Postgres SELECT ... FOR UPDATE alternatives using a version column and UPDATE ... WHERE version = \$1',
-  ],
-  whenNotToUse:
-      'Poor fit under heavy write contention on the same row, where most transactions would repeatedly abort and retry, starving throughput.',
-  tools: ['Aurora version columns', 'DynamoDB condition expressions'],
-  color: 0xFFC6F66A,
+  summary:
+      'Let people write without waiting, and refuse a write if what it depends on has changed.',
+  how:
+      'The write carries its own check. You read version 7 of a page, and your update says to change it only if it is still version 7. If someone saved first, no row matches, and you read again. The check can also be a plain rule, such as "only if stock is left".',
+  avoid:
+      "When many writers hit the same row, such as one concert's seat count, most attempts fail and retry. A lock or a single queue works better there.",
 );
 
 const bloomFilter = Concept(
   id: 'bloom-filter',
   name: 'Bloom filter',
-  category: ConceptCategory.databases,
-  definition:
-      'A compact probabilistic structure that can say "definitely not present" or "maybe present" for a key, without storing the key itself.',
-  eli5Definition:
-      'A bouncer with a rough mental list of banned names; if the name is not on it, they are sure, but if it seems familiar, they double-check the real list.',
-  technicalDefinition:
-      'A Bloom filter is a bit array set by k independent hash functions per inserted key; a lookup checks all k positions and returns "possibly present" if all are set, or "definitely absent" if any is unset, with a tunable false-positive rate and zero false negatives. LSM-tree databases like Cassandra and RocksDB attach a Bloom filter per SSTable to skip disk reads for keys that certainly are not in that file.',
-  whyItExists: [
-    'Checking every on-disk file for a key would waste I/O on files that never contained it',
-    'A full index of every key is far larger than a compact probabilistic bit array',
-    'A small false-positive rate is an acceptable tradeoff for a large reduction in wasted lookups',
-  ],
-  examples: [
-    "Cassandra's per-SSTable Bloom filters skipping reads for absent keys",
-    "Chrome's Safe Browsing using a Bloom filter to check URLs against a malware list locally",
-  ],
-  whenNotToUse:
-      'Not useful when you need to enumerate members or guarantee zero false positives, such as validating unique usernames at signup.',
-
-  color: 0xFFBBA6FF,
+  summary:
+      'A small memory structure that answers whether a key is definitely absent or possibly present.',
+  how:
+      'Adding a key sets a few bits chosen by hashing it. To look up a key, check those bits. If any is zero, the key was never added. At about 10 bits per key, roughly 1 in 100 absent keys still looks present.',
+  avoid:
+      'It cannot confirm that a key exists or list the keys. A basic one cannot remove keys, and it fills up if you add far more than you planned.',
 );
 
-const approximateCounting = Concept(
-  id: 'approximate-counting',
-  name: 'Approximate counting',
-  category: ConceptCategory.databases,
-  definition:
-      'Trading a small, bounded amount of accuracy for a huge reduction in storage and compute when counting very large or very high-cardinality sets.',
-  eli5Definition:
-      'A stadium usher who estimates the crowd by counting a few sections and multiplying, instead of counting every single seat.',
-  technicalDefinition:
-      'Structures like HyperLogLog estimate the cardinality of a set (e.g. unique visitors) using a small fixed amount of memory and a well-understood error bound (typically under 2%), by tracking the maximum number of leading zeros seen across hashed inputs bucketed into registers. This scales to billions of counted items with kilobytes of memory, versus a naive set that would need one entry per unique item.',
-  whyItExists: [
-    'Exact unique counts over billions of events require memory proportional to the number of distinct items',
-    'Most analytics use cases (unique visitors, unique clickers) tolerate small, bounded error',
-    'Mergeable approximate structures let counts be computed per shard and combined without re-scanning raw data',
-  ],
-  examples: [
-    'Redis PFCOUNT/PFADD implementing HyperLogLog for unique visitor counts',
-    "Google BigQuery's APPROX_COUNT_DISTINCT for fast cardinality estimates over huge tables",
-  ],
-  whenNotToUse:
-      'Wrong choice when the count feeds a legal, financial, or billing decision where exact figures are required.',
-  tools: ['HyperLogLog', 'BigQuery approximate aggregates'],
-  color: 0xFF69E3C5,
+const cursorPagination = Concept(
+  id: 'cursor-pagination',
+  name: 'Cursor pagination',
+  summary:
+      'Fetch the next page by asking for items after the last one you saw, not by skipping a number of rows.',
+  how:
+      'The app remembers the last item, say a post from 10:42 with ID 981. It asks for the next 20 older than that pair. With a matching index, page 500 costs about the same as page 1. New posts at the top do not shift the pages.',
+  avoid:
+      'It cannot jump straight to page 50. The sort order needs a unique tie breaker, and items whose sort value changes can still be repeated or missed.',
+);
+
+const idGeneration = Concept(
+  id: 'id-generation',
+  name: 'Unique ID generation',
+  summary:
+      'Give every new record a unique ID, even when many machines create records at the same moment.',
+  how:
+      'One database can count upward. Many machines can use random UUIDs, or build IDs from time, a machine number and a counter. A Snowflake style ID has room for 4,096 IDs per millisecond on each machine, and newer IDs are roughly larger.',
+  avoid:
+      'Time based IDs do not give an exact order across machines, and they reveal when a record was made. A hard to guess ID is not access control.',
+);
+
+const prefixSearch = Concept(
+  id: 'prefix-search',
+  name: 'Prefix search',
+  summary:
+      'Find everything that starts with the letters typed so far, such as station names while someone is still typing.',
+  how:
+      'Keep the names in sorted order, in a database index or a tree of letters called a trie. All names starting with "ban" sit together, so the search jumps to the first and reads on. Popular results can be ranked and stored ahead of time.',
+  avoid:
+      'It does not handle typos or match words in the middle of a name. Those need fuzzy or full text search.',
 );

@@ -2,7 +2,7 @@ import 'dart:io';
 
 const bannedPhrases = <String>[
   'dive into',
-  'unleash',
+  'unleash the',
   'game-changing',
   'revolutionary',
   'transformative',

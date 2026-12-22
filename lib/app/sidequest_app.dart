@@ -1,37 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../ui/palette.dart';
+import '../progress/progress_repository.dart';
+import '../reminders/reminder.dart';
+import '../settings/theme_setting.dart';
+import '../ui/theme.dart';
 import 'home_screen.dart';
 
-class SideQuestApp extends StatelessWidget {
+class SideQuestApp extends ConsumerStatefulWidget {
   const SideQuestApp({super.key});
+
+  @override
+  ConsumerState<SideQuestApp> createState() => _SideQuestAppState();
+}
+
+class _SideQuestAppState extends ConsumerState<SideQuestApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The app can stay open past midnight.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.invalidate(todayProvider),
+    );
+    ref.listenManual(
+      learningRecordProvider,
+      (_, _) => ref.read(reminderProvider.notifier).refresh(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'SideQuest',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Palette.lime,
-        brightness: Brightness.dark,
-        surface: Palette.surface,
-      ),
-      scaffoldBackgroundColor: Palette.background,
-      fontFamily: 'Arial',
-      textTheme: const TextTheme(
-        displaySmall: TextStyle(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -1.3,
-        ),
-        headlineMedium: TextStyle(
-          fontWeight: FontWeight.w800,
-          letterSpacing: -1,
-        ),
-        titleLarge: TextStyle(fontWeight: FontWeight.w800),
-        bodyLarge: TextStyle(height: 1.45),
-      ),
-    ),
+    theme: appTheme(Brightness.light),
+    darkTheme: appTheme(Brightness.dark),
+    themeMode: ref.watch(themeModeProvider),
     home: const HomeScreen(),
   );
 }

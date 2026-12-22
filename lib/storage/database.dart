@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../content/quest.dart';
 import 'connection.dart';
 import 'tables.dart';
+import 'upgrade_to_9.dart';
 
 part 'database.g.dart';
 
@@ -16,14 +18,11 @@ final databaseProvider = Provider<SideQuestDatabase>((ref) {
 /// `lib/content`.
 @DriftDatabase(
   tables: [
-    UserConceptStates,
-    UserSidequestInteractions,
+    Answers,
     AppSettings,
     Bookmarks,
-    DailyRecommendations,
-    InterviewSessions,
-    InterviewMessages,
-    InterviewReviews,
+    DesignAnswers,
+    DesignChecks,
     MentorMessages,
   ],
 )
@@ -32,51 +31,28 @@ class SideQuestDatabase extends _$SideQuestDatabase {
   SideQuestDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) async {
-      if (from < 2) {
-        await m.addColumn(
-          userSidequestInteractions,
-          userSidequestInteractions.lastOpenedAt,
-        );
-        await m.addColumn(
-          userSidequestInteractions,
-          userSidequestInteractions.reopenCount,
-        );
-      }
-      if (from < 3) await m.createTable(dailyRecommendations);
-      if (from < 4) {
-        await m.createTable(interviewSessions);
-        await m.createTable(interviewMessages);
-      }
-      if (from < 5) await m.createTable(mentorMessages);
-      if (from < 6) await m.createTable(interviewReviews);
-      if (from < 7) await m.createTable(appSettings);
-      if (from < 8) await _dropCuratedContent(m);
-    },
+    onUpgrade: (m, from, to) => transaction(() => upgradeTo9(this, m, from)),
   );
 
-  /// One transaction, because a column that is already gone would make a
-  /// second attempt fail.
-  Future<void> _dropCuratedContent(Migrator m) => transaction(() async {
-    for (final table in const [
-      'concepts',
-      'concept_relationships',
-      'sidequests',
-      'sidequest_options',
-      'sidequest_concepts',
-    ]) {
-      await m.deleteTable(table);
-    }
-    for (final derivedColumn in const [
-      'exposure_count',
-      'mastery_score',
-      'confidence_score',
-    ]) {
-      await m.dropColumn(userConceptStates, derivedColumn);
-    }
-  });
+  Future<String?> setting(String key) async {
+    final row = await (select(
+      appSettings,
+    )..where((tbl) => tbl.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  /// A null [value] removes the setting.
+  Future<void> saveSetting(String key, String? value) => value == null
+      ? (delete(appSettings)..where((tbl) => tbl.key.equals(key))).go()
+      : into(appSettings).insertOnConflictUpdate(
+          AppSettingsCompanion.insert(
+            key: key,
+            value: value,
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
 }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../feed/feed_screen.dart';
-import '../history/history_screen.dart';
-import '../ideas/ideas_screen.dart';
-import '../saved/saved_screen.dart';
+import '../explore/explore_screen.dart';
+import '../notebook/notebook_screen.dart';
+import '../today/today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,48 +12,43 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _tabs = [
-    (
-      screen: FeedScreen(),
-      label: 'Discover',
-      icon: Icons.explore_outlined,
-      selectedIcon: Icons.explore,
-    ),
-    (
-      screen: IdeasScreen(),
-      label: 'Ideas',
-      icon: Icons.hub_outlined,
-      selectedIcon: Icons.hub,
-    ),
-    (
-      screen: HistoryScreen(),
-      label: 'History',
-      icon: Icons.history_outlined,
-      selectedIcon: Icons.history,
-    ),
-    (
-      screen: SavedScreen(),
-      label: 'Saved',
-      icon: Icons.bookmark_outline,
-      selectedIcon: Icons.bookmark,
-    ),
-  ];
-  int selected = 0;
+  static const _tabs = [TodayScreen(), ExploreScreen(), NotebookScreen()];
+  int _selected = 0;
+
+  void _open(int tab) => setState(() => _selected = tab);
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: _tabs[selected].screen),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: selected,
-      onDestinationSelected: (value) => setState(() => selected = value),
-      destinations: [
-        for (final tab in _tabs)
-          NavigationDestination(
-            icon: Icon(tab.icon),
-            selectedIcon: Icon(tab.selectedIcon),
-            label: tab.label,
+  Widget build(BuildContext context) => PopScope(
+    canPop: _selected == 0,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _open(0);
+    },
+    child: Scaffold(
+      body: _tabs[_selected],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Theme.of(context).dividerColor),
           ),
-      ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _selected,
+          onDestinationSelected: _open,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.today_outlined),
+              selectedIcon: Icon(Icons.today),
+              label: 'Today',
+            ),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book),
+              label: 'Notebook',
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

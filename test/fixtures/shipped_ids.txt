@@ -1,334 +1,78 @@
-concept acid-transactions
-concept api-gateway
-concept api-versioning
-concept append-only-log
-concept approximate-counting
-concept at-least-once-delivery
-concept back-of-envelope-estimation
-concept batch-window-aggregation
-concept bloom-filter
-concept blue-green-deployment
-concept bulkhead-pattern
-concept cache-aside
-concept cache-stampede
-concept canary-release
-concept cap-theorem
-concept cdn
-concept change-data-capture
-concept chaos-engineering
-concept circuit-breaker
-concept client-side-prediction
-concept clock-skew
-concept cold-start-latency
-concept connection-pool-exhaustion
-concept consensus-algorithms
-concept consistency-models
-concept consistent-hashing
-concept container-orchestration
-concept content-moderation-pipeline
-concept crdt-conflict-resolution
-concept cron-scheduling-service
-concept database-indexing
-concept database-replication
-concept database-sharding
-concept ddos-protection
-concept dead-letter-queue
-concept derived-thumbnail-generation
-concept dispatch-matching-algorithm
-concept distributed-lock
-concept distributed-tracing
-concept dns-resolution
-concept encryption-at-rest
-concept event-driven-architecture
-concept exactly-once-semantics
-concept experiment-assignment-service
-concept fan-out-on-read
-concept fan-out-on-write
-concept feature-flags
-concept fencing-token
-concept game-state-authority
-concept geospatial-indexing
-concept gossip-protocol
-concept graceful-degradation
-concept graphql-n-plus-one
-concept grpc
-concept health-checks
-concept horizontal-scaling
-concept hot-partition
-concept idempotency
-concept jwt-tokens
-concept kafka
-concept latency-vs-throughput
-concept ledger-reconciliation
-concept load-balancing
-concept log-aggregation-pipeline
-concept lsm-tree
-concept memory-pressure-eviction
-concept message-queue
-concept microservices
-concept mtls
-concept multi-region-active-active
-concept oauth2-authorization
-concept object-storage
-concept optimistic-concurrency-control
-concept quorum-reads-writes
-concept raft-leader-election
-concept rate-limiting
-concept read-receipt-fan-out
-concept read-replica-lag
-concept recommendation-serving-layer
-concept reservation-hold-pattern
-concept retries-and-backoff
-concept saga-pattern
-concept sealed-bid-auction
-concept service-discovery
-concept service-mesh
-concept sidecar-proxy
-concept slis-and-slos
-concept split-brain
-concept structured-logging
-concept surge-pricing-calculation
-concept sync-conflict-detection
-concept tcp-vs-udp
-concept thundering-herd
-concept time-series-downsampling
-concept tls-handshake
-concept two-phase-commit
-concept vector-clocks
-concept vector-clocks-conflict-resolution
-concept websocket-protocol
-concept write-ahead-log
-concept write-heavy-ingestion
-concept write-through-cache
-option ab-test-experiment-store/deterministic-hash-bucket
-option ab-test-experiment-store/global-db-sync-lookup
-option ab-test-experiment-store/independent-random-roll
-option ad-auction-latency-budget/fixed-price-no-auction
-option ad-auction-latency-budget/parallel-fanout-timeout
-option ad-auction-latency-budget/wait-for-all-bidders
-option api-versioning-mobile-break/additive-not-breaking
-option api-versioning-mobile-break/load-test-more
-option api-versioning-mobile-break/user-should-update
-option blue-green-schema-break/green-warmup-connections
-option blue-green-schema-break/lb-mixed-traffic
-option blue-green-schema-break/shared-db-migration
-option cache-cluster-resize/consistent-hashing-ring
-option cache-cluster-resize/modulo-hashing-cold
-option cache-cluster-resize/re-cache-all-keys
-option canary-release-regression/corrupted-data-injection
-option canary-release-regression/faster-hardware
-option canary-release-regression/real-traffic-diversity
-option cap-theorem-checkout/both-consistency-availability
-option cap-theorem-checkout/cap-only-nosql
-option cap-theorem-checkout/cp-vs-ap-choice
-option cdc-search-index-sync/cdc-tails-wal
-option cdc-search-index-sync/dual-writes
-option cdc-search-index-sync/nightly-batch-export
-option cdn-video-thumbnails/cdn-edge-replication
-option cdn-video-thumbnails/device-stores-all
-option cdn-video-thumbnails/served-from-origin
-option celebrity-post/connection-pool
-option celebrity-post/hot-partition-stampede
-option celebrity-post/nothing-breaks
-option chaos-engineering-spof/cannot-happen
-option chaos-engineering-spof/experiment-caused-it
-option chaos-engineering-spof/shared-hidden-dependency
-option chat-presence-status/poll-db-frequently
-option chat-presence-status/presence-on-message-only
-option chat-presence-status/websocket-connection-state
-option chat-read-receipts-at-scale/disable-above-threshold
-option chat-read-receipts-at-scale/high-water-mark-cursor
-option chat-read-receipts-at-scale/per-message-per-reader-rows
-option click-analytics-write-heavy-ingestion/append-log-async-aggregate
-option click-analytics-write-heavy-ingestion/buffer-until-page-exit
-option click-analytics-write-heavy-ingestion/direct-counter-increment
-option clock-skew-lock-ttl/clock-disagreement
-option clock-skew-lock-ttl/lock-service-bug
-option clock-skew-lock-ttl/network-speed
-option cold-start-serverless-latency/cold-start-explanation
-option cold-start-serverless-latency/deliberate-throttle
-option cold-start-serverless-latency/payload-size
-option concert-seat-lock/distributed-lock-or-conditional-update
-option concert-seat-lock/lb-routes-same-server
-option concert-seat-lock/silent-first-commit
-option connection-pool-exhaustion-spike/dns-timeout
-option connection-pool-exhaustion-spike/lb-dropping
-option connection-pool-exhaustion-spike/pool-cap-exhausted
-option content-moderation-upload-pipeline/reports-only-no-automation
-option content-moderation-upload-pipeline/sync-full-ml-classify
-option content-moderation-upload-pipeline/tiered-sync-async
-option database-leader-crash/human-confirms-leader
-option database-leader-crash/raft-majority-vote
-option database-leader-crash/self-declares-leader
-option distributed-cron-exactly-once-illusion/lock-plus-idempotent
-option distributed-cron-exactly-once-illusion/single-instance-only
-option distributed-cron-exactly-once-illusion/three-independent-schedulers
-option distributed-trace-latency-spike/add-cpu-everywhere
-option distributed-trace-latency-spike/manual-timestamp-correlation
-option distributed-trace-latency-spike/shared-trace-id-spans
-option dropbox-sync-conflict/block-until-online
-option dropbox-sync-conflict/last-writer-silent
-option dropbox-sync-conflict/revision-conflict-copy
-option feature-flag-inconsistent-ux/corrupted-cache
-option feature-flag-inconsistent-ux/db-inconsistent
-option feature-flag-inconsistent-ux/deterministic-bucketing
-option flash-sale-inventory-oversell/atomic-conditional-decrement
-option flash-sale-inventory-oversell/random-delay-spread
-option flash-sale-inventory-oversell/read-then-write-race
-option gossip-protocol-membership/elected-poller
-option gossip-protocol-membership/full-mesh-heartbeat
-option gossip-protocol-membership/gossip-random-peers
-option graphql-n-plus-one-scale/parsing-overhead
-option graphql-n-plus-one-scale/per-resolver-n-plus-one
-option graphql-n-plus-one-scale/smaller-hardware
-option grpc-vs-rest-internal/always-grpc
-option grpc-vs-rest-internal/never-matters
-option grpc-vs-rest-internal/volume-justifies-grpc
-option image-thumbnail-pipeline-scale/client-side-resize-only
-option image-thumbnail-pipeline-scale/pregenerate-derived-assets
-option image-thumbnail-pipeline-scale/resize-every-request
-option instagram-explore-fanout/db-merge-fast-enough
-option instagram-explore-fanout/local-cache-forever
-option instagram-explore-fanout/precomputed-at-write
-option load-balancer-choice/l4-vs-l7-visibility
-option load-balancer-choice/l7-skips-handshake
-option load-balancer-choice/no-real-difference
-option log-aggregation-at-scale/agent-ship-with-buffering
-option log-aggregation-at-scale/local-disk-ssh-only
-option log-aggregation-at-scale/sync-write-blocking
-option metrics-ingestion-downsampling/downsample-on-age
-option metrics-ingestion-downsampling/reduce-collection-frequency
-option metrics-ingestion-downsampling/store-everything-forever
-option mobile-game-leaderboard-scale/daily-batch-stale
-option mobile-game-leaderboard-scale/sorted-set-structure
-option mobile-game-leaderboard-scale/sql-offset-scan
-option mtls-rotation-outage/cert-rotation-pipeline-failure
-option mtls-rotation-outage/control-plane-crash
-option mtls-rotation-outage/ddos-attack
-option multi-region-conflict-resolution/accept-and-merge
-option multi-region-conflict-resolution/bigger-region-wins
-option multi-region-conflict-resolution/synchronous-cross-region
-option multiplayer-state-reconciliation/client-authoritative-relay
-option multiplayer-state-reconciliation/predict-then-reconcile
-option multiplayer-state-reconciliation/wait-for-server-confirm
-option netflix-recommendation-serving/full-model-per-request
-option netflix-recommendation-serving/offline-online-split
-option netflix-recommendation-serving/skip-personalization
-option notification-digest-batching/buffer-then-digest
-option notification-digest-batching/fixed-once-daily-digest
-option notification-digest-batching/push-every-event-immediately
-option oom-pod-eviction-storm/no-limit-node-pressure
-option oom-pod-eviction-storm/random-eviction-bug
-option oom-pod-eviction-storm/scheduling-order
-option payment-gateway-circuit-breaker/circuit-breaker-fail-fast
-option payment-gateway-circuit-breaker/increase-timeout
-option payment-gateway-circuit-breaker/retry-immediately
-option payment-ledger-reconciliation-mismatch/auto-overwrite-ledger
-option payment-ledger-reconciliation-mismatch/scheduled-diff-reconciliation
-option payment-ledger-reconciliation-mismatch/trust-internal-only
-option push-notification-fanout-storm/parallel-batch-workers
-option push-notification-fanout-storm/phones-poll-server
-option push-notification-fanout-storm/synchronous-loop
-option queue-backpressure-flood/restart-consumers
-option queue-backpressure-flood/scale-and-signal-backpressure
-option queue-backpressure-flood/unlimited-storage-fine
-option rate-limiter-abuse/local-memory-counts
-option rate-limiter-abuse/permanent-ip-block
-option rate-limiter-abuse/shared-redis-counter
-option replica-failover-lag/never-saved
-option replica-failover-lag/replica-lag
-option replica-failover-lag/spam-filter-deleted
-option search-autocomplete-latency/client-downloads-catalog
-option search-autocomplete-latency/precomputed-prefix-index
-option search-autocomplete-latency/sql-like-wildcard
-option service-discovery-deploy-failure/db-pool-exhaustion
-option service-discovery-deploy-failure/stale-registry-entry
-option service-discovery-deploy-failure/startup-speed
-option service-mesh-sidecar-latency/control-plane-path
-option service-mesh-sidecar-latency/sidecar-hop-overhead
-option service-mesh-sidecar-latency/tls-per-request
-option split-brain-leader-election/merge-later
-option split-brain-leader-election/ping-speed
-option split-brain-leader-election/quorum-majority
-option surge-pricing-live-calculation/driver-set-own-price
-option surge-pricing-live-calculation/hourly-citywide-recompute
-option surge-pricing-live-calculation/per-cell-streaming-multiplier
-option thundering-herd-restart-storm/data-corruption
-option thundering-herd-restart-storm/replication-lag
-option thundering-herd-restart-storm/synchronized-reconnect-burst
-option two-phase-commit-vs-saga/2pc-atomic
-option two-phase-commit-vs-saga/retry-forever
-option two-phase-commit-vs-saga/saga-compensate
-option uber-dispatch-matching/batched-optimization
-option uber-dispatch-matching/driver-browsing
-option uber-dispatch-matching/greedy-nearest
-option upi-double-tap/button-disabled
-option upi-double-tap/gateway-ignores-taps
-option upi-double-tap/idempotency-key
-option url-shortener-collisions/hash-prefix
-option url-shortener-collisions/server-local-counter
-option url-shortener-collisions/sharded-id-generator
-option webhook-exactly-once-illusion/idempotent-handler-regardless
-option webhook-exactly-once-illusion/ignore-webhooks-poll
-option webhook-exactly-once-illusion/trust-provider-claim
-option whatsapp-group/depends-fanout
-option whatsapp-group/exact-1024
-option whatsapp-group/one-write
-quest ab-test-experiment-store
-quest ad-auction-latency-budget
-quest api-versioning-mobile-break
-quest blue-green-schema-break
-quest cache-cluster-resize
-quest canary-release-regression
-quest cap-theorem-checkout
-quest cdc-search-index-sync
-quest cdn-video-thumbnails
-quest celebrity-post
-quest chaos-engineering-spof
-quest chat-presence-status
-quest chat-read-receipts-at-scale
-quest click-analytics-write-heavy-ingestion
-quest clock-skew-lock-ttl
-quest cold-start-serverless-latency
-quest concert-seat-lock
-quest connection-pool-exhaustion-spike
-quest content-moderation-upload-pipeline
-quest database-leader-crash
-quest distributed-cron-exactly-once-illusion
-quest distributed-trace-latency-spike
-quest dropbox-sync-conflict
-quest feature-flag-inconsistent-ux
-quest flash-sale-inventory-oversell
-quest gossip-protocol-membership
-quest graphql-n-plus-one-scale
-quest grpc-vs-rest-internal
-quest image-thumbnail-pipeline-scale
-quest instagram-explore-fanout
-quest load-balancer-choice
-quest log-aggregation-at-scale
-quest metrics-ingestion-downsampling
-quest mobile-game-leaderboard-scale
-quest mtls-rotation-outage
-quest multi-region-conflict-resolution
-quest multiplayer-state-reconciliation
-quest netflix-recommendation-serving
-quest notification-digest-batching
-quest oom-pod-eviction-storm
-quest payment-gateway-circuit-breaker
-quest payment-ledger-reconciliation-mismatch
-quest push-notification-fanout-storm
-quest queue-backpressure-flood
-quest rate-limiter-abuse
-quest replica-failover-lag
-quest search-autocomplete-latency
-quest service-discovery-deploy-failure
-quest service-mesh-sidecar-latency
-quest split-brain-leader-election
-quest surge-pricing-live-calculation
-quest thundering-herd-restart-storm
-quest two-phase-commit-vs-saga
-quest uber-dispatch-matching
-quest upi-double-tap
-quest url-shortener-collisions
-quest webhook-exactly-once-illusion
-quest whatsapp-group
+ab-test-experiment-store
+ad-auction-latency-budget
+api-versioning-mobile-break
+blue-green-schema-break
+cache-cluster-resize
+canary-release-regression
+cap-theorem-checkout
+cdc-search-index-sync
+cdn-video-thumbnails
+celebrity-post
+chaos-engineering-spof
+chat-presence-status
+chat-read-receipts-at-scale
+click-analytics-write-heavy-ingestion
+clock-skew-lock-ttl
+cold-start-serverless-latency
+column-change-locks-table
+concert-seat-lock
+connection-pool-exhaustion-spike
+content-moderation-upload-pipeline
+database-leader-crash
+deploy-drops-requests
+distributed-cron-exactly-once-illusion
+distributed-trace-latency-spike
+dns-move-old-address
+dropbox-sync-conflict
+events-out-of-order
+failover-lost-write
+feature-flag-inconsistent-ux
+flash-sale-inventory-oversell
+gossip-protocol-membership
+graphql-n-plus-one-scale
+grpc-vs-rest-internal
+image-thumbnail-pipeline-scale
+instagram-explore-fanout
+load-balancer-choice
+log-aggregation-at-scale
+logged-out-token-works
+login-code-stolen
+metrics-ingestion-downsampling
+missing-id-flood
+mobile-game-leaderboard-scale
+mtls-rotation-outage
+multi-region-conflict-resolution
+multiplayer-state-reconciliation
+netflix-recommendation-serving
+notification-digest-batching
+one-slow-shard
+oom-pod-eviction-storm
+order-saved-event-lost
+pagination-skips-rows
+payment-gateway-circuit-breaker
+payment-ledger-reconciliation-mismatch
+photo-storage-estimate
+poison-message-blocks-queue
+power-cut-lost-orders
+push-notification-fanout-storm
+queue-backpressure-flood
+rate-limiter-abuse
+replica-failover-lag
+search-autocomplete-latency
+sensor-writes-slow-index
+service-discovery-deploy-failure
+service-mesh-sidecar-latency
+slow-chain-timeouts
+split-brain-leader-election
+stale-price-in-cache
+stolen-backup
+surge-pricing-live-calculation
+thundering-herd-restart-storm
+two-phase-commit-vs-saga
+two-phones-one-cart
+uber-dispatch-matching
+upi-double-tap
+url-shortener-collisions
+webhook-exactly-once-illusion
+webhook-forged-event
+whatsapp-group

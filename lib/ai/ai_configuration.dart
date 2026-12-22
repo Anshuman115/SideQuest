@@ -7,23 +7,18 @@ final aiSettingsStoreProvider = Provider<AiSettingsStore>(
   (ref) => const AiSettingsStore(),
 );
 
-/// `main` overrides this with the stored configuration, so no screen has to
-/// handle it loading.
 final aiConfigurationProvider =
-    NotifierProvider<AiConfigurationNotifier, AiConfiguration>(
-      () => AiConfigurationNotifier(const AiConfiguration()),
+    AsyncNotifierProvider<AiConfigurationNotifier, AiConfiguration>(
+      AiConfigurationNotifier.new,
     );
 
-class AiConfigurationNotifier extends Notifier<AiConfiguration> {
-  AiConfigurationNotifier(this._initial);
-  final AiConfiguration _initial;
-
+class AiConfigurationNotifier extends AsyncNotifier<AiConfiguration> {
   @override
-  AiConfiguration build() => _initial;
+  Future<AiConfiguration> build() => ref.watch(aiSettingsStoreProvider).read();
 
   Future<void> save(AiConfiguration configuration) async {
     await ref.read(aiSettingsStoreProvider).write(configuration);
-    state = configuration;
+    state = AsyncData(configuration);
   }
 }
 

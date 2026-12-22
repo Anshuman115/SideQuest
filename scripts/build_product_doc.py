@@ -43,7 +43,7 @@ run._element.rPr.rFonts.set(qn('w:ascii'), 'Aptos Display')
 run.font.size = Pt(29)
 run.font.bold = True
 run.font.color.rgb = RGBColor.from_string('101311')
-subtitle = doc.add_paragraph('Product and Technical Guide  |  Learn system design one question at a time.')
+subtitle = doc.add_paragraph('Practice system design decisions, a few minutes a day.')
 subtitle.runs[0].font.color.rgb = RGBColor.from_string('4E6459')
 subtitle.paragraph_format.space_after = Pt(16)
 

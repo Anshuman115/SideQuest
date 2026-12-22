@@ -1,141 +1,99 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:sidequest/ai/ai_client.dart';
 import 'package:sidequest/ai/ai_configuration.dart';
-import 'package:sidequest/ai/ai_protocol.dart';
 import 'package:sidequest/ai/ai_provider.dart';
 import 'package:sidequest/content/catalog.dart';
-import 'package:sidequest/mentor/mentor.dart';
-import 'package:sidequest/mentor/mentor_sheet.dart';
-import 'package:sidequest/storage/database.dart';
+import 'package:sidequest/content/quest.dart';
+import 'package:sidequest/mentor/mentor_screen.dart';
 
 import 'support.dart';
 
+final _quest = quests.first;
+final _screen = MentorScreen(
+  Lesson(_quest, _quest.scene),
+  _quest.scene.choices.first,
+);
+
+class _SavedKey extends AiSettingsStore {
+  const _SavedKey();
+  @override
+  Future<AiConfiguration> read() async => configured(AiProvider.groq);
+}
+
+Future<void> _ask(WidgetTester tester, String question) async {
+  await tester.enterText(find.byType(TextField), question);
+  await tester.pump();
+  await tester.tap(find.byTooltip('Send'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  final quest = quests.first;
-  final configuration = configured(AiProvider.groq);
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  Future<List<String>> transcript(Mentor mentor) async => [
-    for (final message in await mentor.watchTranscript(quest.id).first)
-      message.content,
-  ];
-
-  test('the reply is grounded in the quest and kept', () async {
-    late String prompt;
-    final mentor = Mentor(
-      openTestDatabase(),
-      aiClient((request) async {
-        prompt = jsonDecode(request.body)['messages'][1]['content'] as String;
-        return groqReply('It absorbs the spike.');
-      }),
-    );
-
-    await mentor.ask(quest, 'Why a queue?', configuration);
-
-    expect(
-      prompt,
-      allOf(contains(quest.engineering), contains('Why a queue?')),
-    );
-    expect(await transcript(mentor), ['Why a queue?', 'It absorbs the spike.']);
+  testWidgets('without a key it says what is needed', (tester) async {
+    await pumpScreen(tester, _screen, database: openTestDatabase());
+    expect(find.text('Add a key'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await closeScreen(tester);
   });
 
-  test('a long transcript shows the newest messages', () async {
-    final database = openTestDatabase();
-    for (var number = 1; number <= 10; number++) {
-      await database
-          .into(database.mentorMessages)
-          .insert(
-            MentorMessagesCompanion.insert(
-              id: '$number',
-              sidequestId: quest.id,
-              role: MentorRole.assistant.name,
-              content: 'Reply $number',
-            ),
-          );
-    }
-
-    final mentor = Mentor(database, aiClient((_) async => fail('not asked')));
-
-    expect(await transcript(mentor), [
-      for (var number = 3; number <= 10; number++) 'Reply $number',
-    ]);
-  });
-
-  test('a sixth question within a minute is refused', () async {
-    var requests = 0;
-    final mentor = Mentor(
-      openTestDatabase(),
-      aiClient((_) async {
-        requests++;
-        return groqReply('Yes.');
-      }),
-    );
-    for (var asked = 0; asked < 5; asked++) {
-      await mentor.ask(quest, 'Question $asked', configuration);
-    }
-
-    await expectLater(
-      mentor.ask(quest, 'One more', configuration),
-      throwsA(isA<AiException>()),
-    );
-    expect(requests, 5);
-  });
-
-  test('a provider failure keeps the question', () async {
-    final mentor = Mentor(
-      openTestDatabase(),
-      aiClient((_) async => http.Response('', 503)),
-    );
-
-    await expectLater(
-      mentor.ask(quest, 'Why a queue?', configuration),
-      throwsA(isA<AiException>()),
-    );
-    expect(await transcript(mentor), ['Why a queue?']);
-  });
-
-  testWidgets('a long conversation can be scrolled to its newest reply', (
+  testWidgets('a question carries the story, the answer and earlier messages', (
     tester,
   ) async {
-    useScreenSize(tester, const Size(360, 640));
-    final replies = [
-      for (var number = 1; number <= 4; number++) 'Reply $number',
-    ];
-    var sent = 0;
+    final sent = <http.Request>[];
+    final database = openTestDatabase();
     await pumpScreen(
       tester,
-      Builder(
-        builder: (context) => TextButton(
-          onPressed: () => showMentorSheet(context, quest),
-          child: const Text('Open'),
-        ),
-      ),
-      database: openTestDatabase(),
+      _screen,
+      database: database,
       overrides: [
-        aiConfigurationProvider.overrideWith(
-          () => AiConfigurationNotifier(configuration),
-        ),
+        aiSettingsStoreProvider.overrideWithValue(const _SavedKey()),
         aiClientProvider.overrideWithValue(
-          aiClient(
-            (_) async => groqReply('${'Detail. ' * 60}\n${replies[sent++]}'),
-          ),
+          aiClient((request) async {
+            sent.add(request);
+            return groqReply('Reply ${sent.length}');
+          }),
         ),
       ],
     );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
+    await _ask(tester, 'Why not a lock?');
+    await _ask(tester, 'And then?');
 
-    for (final reply in replies) {
-      await tester.ensureVisible(find.text('Ask'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ask'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.textContaining(reply));
+    expect(find.text('Reply 2'), findsOneWidget);
+    for (final part in [
+      'The bank takes the money',
+      'The learner chose: The app disables Pay',
+      'Why not a lock?',
+      'Reply 1',
+    ]) {
+      expect(sent.last.body, contains(part));
     }
+    await closeScreen(tester);
+  });
 
+  testWidgets('a question that fails is kept and nothing is stored', (
+    tester,
+  ) async {
+    final database = openTestDatabase();
+    await pumpScreen(
+      tester,
+      _screen,
+      database: database,
+      overrides: [
+        aiSettingsStoreProvider.overrideWithValue(const _SavedKey()),
+        aiClientProvider.overrideWithValue(
+          aiClient((_) async => http.Response('', 503)),
+        ),
+      ],
+    );
+    await _ask(tester, 'Why not a lock?');
+
+    expect(find.text('Groq is unavailable right now.'), findsOneWidget);
+    expect(find.text('Why not a lock?'), findsOneWidget);
+    expect(await database.select(database.mentorMessages).get(), isEmpty);
     await closeScreen(tester);
   });
 }
