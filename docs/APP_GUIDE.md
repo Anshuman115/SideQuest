@@ -58,40 +58,25 @@ Interview Brain submits each saved answer to the selected provider for structure
 
 ## Why concepts have their own records
 
-Terms are not stored only inside prose. They live in the `concepts` table as independent records with a name, category, short definition, simple explanation, technical explanation, examples, reasons for existence, and guidance on when not to use the idea.
+Terms are not written only inside prose. Each concept is its own record with a name, category, short definition, simple explanation, technical explanation, examples, reasons for existence, and guidance on when not to use the idea.
 
-`sidequest_concepts` links many SideQuests to many Concepts. This avoids duplicate definitions and makes it possible to measure learning across contexts. `concept_relationships` forms the knowledge graph, for example:
-
-```
-Message Queue -> Kafka -> Consumer Groups -> At-least-once delivery -> Idempotency
-```
+Each SideQuest links to two to five concepts. This avoids duplicate definitions and makes it possible to measure learning across contexts. Idempotency can appear in a payment story and a webhook story, and answering either one updates the same concept.
 
 This design is the reason SideQuest can appear to be a collection of interesting stories while still building a coherent learning path.
 
 ## Personalisation and recommendation
 
-`user_concept_states` keeps the information needed to personalise learning: exposure count, correct and incorrect answers, mastery score, confidence score, last seen time, and next review time.
+`user_concept_states` keeps the information needed to personalise learning: correct and incorrect answers, last seen time, and next review time. Mastery is the share of correct answers.
 
-The recommendation service uses a deterministic score:
-
-```
-novelty
-+ weak concept weight
-+ spaced repetition weight
-+ interest weight
-+ prerequisite readiness
-- recently seen penalty
-```
-
-The current Flutter implementation is in `lib/domain/recommendation_engine.dart`. It prefers concepts that are new, weak, or due for review, and avoids immediately repeating concepts that were just encountered. This is intentionally deterministic, explainable, and testable. It can later be replaced by a more advanced system without changing the feed contract.
+The ranking lives in `lib/learning/rank_quests.dart`. It prefers concepts that are new, weak, or due for review, and avoids immediately repeating concepts that were just encountered. This is intentionally deterministic, explainable, and testable. It can later be replaced by a more advanced system without changing the feed.
 
 ## Content quality and factual accuracy
 
 SideQuest must not present guesses about proprietary systems as facts. Each SideQuest carries one of three verification states:
 
-- `PUBLICLY_DOCUMENTED`: supported by public company or engineering sources.
-- `ENGINEERING_INFERENCE`: a reasonable scalable implementation, clearly described as inference.
-- `HYPOTHETICAL_DESIGN`: a teaching architecture designed to show a valid approach.
+- `SOURCE-BACKED`: supported by public company or engineering sources.
+- `ENGINEERING REASONING`: a reasonable scalable implementation, clearly described as inference.
+- `TEACHING EXAMPLE`: a teaching architecture designed to show a valid approach.
 
 Curated structured content powers the feed. AI does not generate a new SideQuest every time a user swipes. AI is used for contextual explanations and interview-answer feedback; generated content intended for the feed must be validated, reviewed, and stored before publication.
 
@@ -99,17 +84,19 @@ Curated structured content powers the feed. AI does not generate a new SideQuest
 
 ### Flutter client
 
-SideQuest is a local-first Flutter application. The codebase separates UI, domain logic, curated content, persistence, and services:
+SideQuest is a local-first Flutter application. The code is split by feature:
 
 ```
-lib/app          app theme and bootstrap
-lib/domain       product entities and recommendation engine
-lib/data         curated content and Drift repositories
-lib/features     feed, quest, brain, saved and mentor UI
-lib/services     network-facing service boundaries
+lib/content      quests and concepts, written as Dart code
+lib/storage      Drift tables and migrations
+lib/learning     answers, review dates and ranking
+lib/ai           providers, keys, HTTP client and settings
+lib/ui           colors and shared widgets
+lib/app          theme and tabs
+lib/<feature>    feed, quest, library, history, saved, ideas, mentor, interview
 ```
 
-Drift, backed by SQLite, stores both curated content and learning history. Curated records are upserted on launch, so editorial corrections reach an existing installation without deleting answers, history, bookmarks, daily plans, or interview sessions.
+Curated content ships inside the app, so editorial corrections arrive with an update. Drift, backed by SQLite, stores only what the user did: answers, history, bookmarks, daily plans, interview sessions, and mentor chats. See `docs/ARCHITECTURE.md` for how the parts fit together.
 
 There is no account, hosted database, Supabase dependency, or Docker service. The app works after `flutter run` with no server configuration.
 
@@ -117,18 +104,14 @@ There is no account, hosted database, Supabase dependency, or Docker service. Th
 
 Important tables include:
 
-- `concepts`: canonical engineering terminology.
-- `sidequests`: curated stories, answers, provenance, and source metadata.
-- `sidequest_options`: answer choices and explanations.
-- `sidequest_concepts`: SideQuest-to-concept mapping.
-- `concept_relationships`: knowledge graph edges.
-- `user_concept_states`: mastery and spaced-repetition state.
-- `user_sidequest_interactions`: first-open, latest-open, reopen, answer, and completion history.
+- `user_concept_states`: answers and review dates for each concept.
+- `user_sidequest_interactions`: latest-open, reopen, answer, and completion history.
 - `bookmarks`: saved SideQuests.
 - `daily_recommendations`: the stable three-quest plan for each local day.
 - `interview_sessions` and `interview_messages`: resumable Interview Brain practice.
 - `interview_reviews`: validated, provider-labelled feedback for saved answers.
 - `mentor_messages`: locally persisted AI mentor conversations.
+- `app_settings`: small values such as the feed position.
 
 The installation is the user boundary, so local tables do not need a remote user ID or synchronization policy.
 

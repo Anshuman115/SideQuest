@@ -20,8 +20,8 @@ The app also needed a clear return cue tied to the next decision, not only a pro
 - The reel is shorter and keeps one concept tag instead of a row of small tags.
 - Every decision shows why it appeared, such as `Today`, `Due review`, or `Weak spot`.
 - A three-decision recap gives one takeaway and a direct path back to the reel.
-- On 320 pixel phones, nonessential labels give way so all three choices stay visible.
-- Compact choices are shortened at the first useful break instead of filling the card with long prose.
+- On 320 pixel phones, nonessential labels give way to the choices.
+- Choices show their full text. They scroll when a small phone cannot fit them all.
 - Narrow cards keep a small numbered architecture strip, so the diagram cue remains visible.
 - A daily local reminder points to one short HLD interview drill.
 - Android notification permission and core library desugaring are configured.

@@ -1,45 +1,62 @@
 # Architecture
 
-## Product loop
+SideQuest runs entirely on the device. There is no backend and no account. The only network calls are optional AI requests, sent straight to Gemini or Groq with the user's own key.
 
-Curated SideQuest content maps to reusable Concepts. User interactions update `UserConceptState`; the recommendation service scores unseen, weak, and due-for-review quests.
+## Two kinds of data
+
+**Curated content is code.** Quests and concepts are Dart constants in `lib/content`. A quest points at its concepts directly, so a missing concept is a compile error. Shipping a new build is how content changes.
+
+**What the user did is data.** `lib/storage` holds it in Drift (SQLite), keyed by quest and concept ID. Those IDs must never change. A quest can be removed from the app and its history stays in the database.
 
 ```
-SideQuest -> SideQuestConcept -> Concept graph -> UserConceptState -> Recommendation service -> Feed
+Quest answer -> ConceptState -> rankQuests -> daily plan and feed
 ```
 
-## Flutter client
+## Folders
 
-SideQuest is entirely on-device: no backend, no account. Riverpod holds app state; Drift (SQLite) is the only persistence layer, for both curated content and user progress. Production boundaries are separated into `data`, `domain`, and `features`.
+Each feature folder holds its screens, its providers and its queries.
 
-Curated content (`lib/data/seed_data.dart`) is upserted into the local Drift database on launch (`ContentRepository.seedIfEmpty`). Shipping a new app build can therefore correct content while preserving local user progress. There is no remote content source.
+| Folder | What it owns |
+| --- | --- |
+| `content` | Quests, concepts and the catalog that lists them |
+| `storage` | Drift tables, migrations and the database connection |
+| `learning` | Answers, review dates and quest ranking |
+| `ai` | Providers, keys, the HTTP client and AI Settings |
+| `ui` | Colors and shared widgets |
+| `saved`, `mentor`, `quest`, `history`, `ideas`, `library`, `interview`, `feed` | One feature each |
+| `reminders` | The daily notification |
+| `app` | Theme and the four tabs |
 
-The only network calls are optional AI requests sent directly to Gemini or Groq using personal keys supplied in AI Settings. `AiMentorService` routes shared mentor and interview-review prompts plus the selected model through provider adapters in `lib/services/ai_provider_client.dart`. `AiSettingsStore` persists the active provider, each provider's model choice, and both keys in platform secure storage. The app publishes the complete configuration to Riverpod only after the save succeeds. Keys never touch a SideQuest-operated server.
+Imports point down. `content` and `storage` are at the bottom and use nothing else. `learning`, `ai` and `ui` come next. Features use all of those, and a feature screen may open another feature's screen, as the feed does with the library. `app` is at the top. The quest and concept screens link to each other, so they share the `quest` folder.
 
-Interview reviews use a strict JSON schema and are validated again locally before persistence. `interview_reviews` stores provider, model, rating, strengths, gaps, incorrect assumptions, and the follow-up question. Overwriting an answer deletes its old review so stale feedback is never displayed.
+## Common changes
 
-The Drift schema is in `lib/data/local/tables.dart`.
+- **Add a quest:** add a file in `lib/content/quests` and list it in `lib/content/catalog.dart`. A test fails if you forget the second step.
+- **Add an AI model:** add it to `AiProvider` in `lib/ai/ai_provider.dart`. The first model is the default.
+- **Add an AI provider:** add it to `AiProvider`, write its `AiProtocol`, then follow the compile errors.
+- **Change a table:** edit `lib/storage/tables.dart`, raise `schemaVersion`, add a migration in `lib/storage/database.dart` and run `dart run build_runner build`.
 
-## Core relational model
+## Learning and ranking
 
-- `Concept(id, slug, name, category, definitions, why_it_exists, examples, when_not_to_use)`
-- `SideQuest(id, slug, hook, question, answer, provenance, estimated_seconds)`
-- `SideQuestConcept(sidequest_id, concept_id)`
-- `ConceptRelationship(concept_id, related_concept_id, relationship_type)`
-- `UserConceptState(concept_id, exposure_count, correct_answers, mastery_score, next_review_at)`
-- `UserSideQuestInteraction(sidequest_id, selected_option_id, completed_at)`
-- `Bookmark(sidequest_id, created_at)`
+`ConceptState` holds right and wrong answers, when the concept was last seen and when it is due. Mastery is the share of right answers. The next review is in seven days above 70% mastery, three days above 40%, and one day otherwise.
 
-Single local user per install, so state/interaction/bookmark tables key off content id alone (no `user_id`).
+`rankQuests` averages a score over a quest's concepts:
 
-## Recommendation score
+- new concepts score higher than known ones
+- weak concepts score higher than strong ones
+- concepts not seen for a while score higher, up to two weeks
+- concepts seen in the last two days score lower
 
-`novelty + weakConceptWeight + spacedRepetitionWeight + interestWeight + prerequisiteReadiness - recentlySeenPenalty`
+A completed quest leaves the feed until one of its concepts is due.
 
-This is deterministic and explainable. It can later be replaced without changing the feed contract.
+## Feed
 
-The implementation is in `lib/domain/recommendation_engine.dart` and is covered by a regression test. It ranks concepts that are new, weak, or due for review, while penalising material encountered very recently.
+`feedProvider` builds the feed once each time Discover opens: today's plan of three quests, then the rest in ranked order. It does not follow progress live, because answering a quest would then remove the card being read. `daily_recommendations` stores the plan, so it stays the same all day.
 
-Opened SideQuests are persisted in `user_sidequest_interactions` along with `last_opened_at`, `reopen_count`, answer selection, and completion time. A completed quest is eligible for Discover again only if an associated `next_review_at` is due. The History screen remains the permanent, sorted record of all opened quests.
+## AI
 
-`daily_recommendations` persists the ranked three-quest plan for a calendar day, preventing the daily experience from shuffling between launches. `interview_sessions`, `interview_messages`, and `interview_reviews` hold the local Interview Brain process. `mentor_messages` stores per-SideQuest AI conversations; the client refuses more than five mentor requests inside one minute.
+`AiClient` checks the key, sends the request, retries 408, 429 and server errors up to three times, and turns every failure into an `AiException` with a message for the user. An `AiProtocol` only translates to and from one provider's wire format.
+
+Interview reviews use a JSON schema, and the reply is checked again before it is saved. Changing an answer deletes its review, so feedback never describes old text. The mentor keeps a transcript for each quest and allows five questions a minute.
+
+Keys and model choices live in the platform Keychain or Keystore through `AiSettingsStore`.

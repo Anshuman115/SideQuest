@@ -11,7 +11,7 @@ A Flutter app for short, curiosity-led system-design scenarios. The UI is a feed
 - Provenance labels for inference versus teaching architecture
 - Reusable idea entries and an idea map
 - Dozens of focused interview-style problems across payments, data, messaging, reliability, and scale
-- Fully on-device: content and progress live in a local Drift (SQLite) database. No backend, account, or server setup
+- Fully on-device: progress lives in a local Drift (SQLite) database. No backend, account, or server setup
 - Persistent History with opened, completed, saved, and due-for-review filters
 - Spaced review: completed quests return only when a linked concept is due
 - Stable daily SideQuest plans, related questions, and resumable Interview Brain sessions
@@ -26,11 +26,11 @@ flutter pub get
 flutter run
 ```
 
-That is all you need. There is no build-time config or server. Content ships in the app (`lib/data/seed_data.dart`) and is copied into the local database on first launch.
+That is all you need. There is no build-time config or server. Content ships in the app as Dart code, one file per quest in `lib/content/quests`.
 
 ## Learning history
 
-Opening a SideQuest records its first-open time, latest-open time, reopen count, chosen answer, and completion time locally. Discover presents a compact daily set, while History keeps every opened quest accessible and sorts it by most recent activity.
+Opening a SideQuest records its latest-open time, reopen count, chosen answer, and completion time locally. Discover presents a compact daily set, while History keeps every opened quest accessible and sorts it by most recent activity.
 
 Completed SideQuests are removed from the normal discovery stream until one of their concepts becomes due for review. This keeps the feed fresh without losing anything the user has seen.
 
@@ -55,4 +55,5 @@ See [architecture notes](docs/ARCHITECTURE.md).
 ```bash
 flutter analyze
 flutter test
+dart run tool/check_content.dart
 ```
