@@ -29,7 +29,7 @@ class AiClient {
   final http.Client _http;
   final Future<void> Function(Duration) _delay;
 
-  Future<AiCompletion> complete(
+  Future<String> complete(
     AiConfiguration configuration,
     AiPrompt prompt,
   ) async {
@@ -38,13 +38,16 @@ class AiClient {
       throw AiException('Add your $label API key in Settings first.');
     }
     final protocol = _protocolFor(configuration.provider);
-    final model = configuration.model.id;
     final response = await _post(
-      protocol.encode(prompt, model: model, key: configuration.apiKey),
+      protocol.encode(
+        prompt,
+        model: configuration.model.id,
+        key: configuration.apiKey,
+      ),
       label,
     );
     _requireSuccess(response.statusCode, label);
-    return protocol.decode(_decodeObject(response.body, label), model: model);
+    return protocol.decode(_decodeObject(response.body, label));
   }
 
   Future<void> testConnection(AiConfiguration configuration) => complete(
@@ -52,7 +55,8 @@ class AiClient {
     const AiPrompt(
       system: 'You are a connectivity check.',
       user: 'Reply with: SideQuest connection successful',
-      maxOutputTokens: 40,
+      // Models that think first count those tokens too.
+      maxOutputTokens: 1000,
     ),
   );
 
@@ -72,9 +76,12 @@ class AiClient {
         final status = response.statusCode;
         final transient = status == 408 || status == 429 || status >= 500;
         if (!transient || attempt == _maxAttempts) return response;
-      } on TimeoutException {
-        if (attempt == _maxAttempts) throw unreachable;
-      } on http.ClientException {
+      } on FormatException {
+        throw AiException(
+          'The $label key contains a character that is not allowed. '
+          'Paste it again in Settings.',
+        );
+      } on Exception {
         if (attempt == _maxAttempts) throw unreachable;
       }
       final backoff = 300 * (1 << (attempt - 1));

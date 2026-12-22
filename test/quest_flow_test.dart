@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sidequest/content/catalog.dart';
 import 'package:sidequest/content/quest.dart';
@@ -172,6 +173,52 @@ void main() {
 
     expect(find.text('Your answer was not saved.'), findsNothing);
     expect(await database.select(database.answers).get(), hasLength(1));
+    await closeScreen(tester);
+  });
+
+  testWidgets('a story that is due again asks, whatever page it was left on', (
+    tester,
+  ) async {
+    final database = openTestDatabase();
+    final yesterday = Day(Day.of(DateTime.now()).number - 1);
+    await ProgressRepository(database).add(_quest.id, _wrong, yesterday);
+    await database.saveSetting('place/${_quest.id}', 'why|${_wrong.id}||');
+    await _open(tester, database);
+
+    expect(find.text(_quest.scene.story), findsOneWidget);
+    expect(find.text('Choose an answer'), findsOneWidget);
+    await closeScreen(tester);
+  });
+
+  test('an answer that could not be saved outlives the screen', () async {
+    final database = openTestDatabase();
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        progressRepositoryProvider.overrideWithValue(_FullDisk(database)),
+      ],
+    );
+    addTearDown(container.dispose);
+    final flow = questFlowProvider(_quest.id);
+    final screen = container.listen(flow, (_, _) {});
+    await container.read(flow.future);
+    await container.read(flow.notifier).answer(_wrong);
+    screen.close();
+    await pumpEventQueue();
+
+    expect(container.read(flow).requireValue.isUnsaved, isTrue);
+  });
+
+  testWidgets('a double tap does not press the next page too', (tester) async {
+    await _open(tester, openTestDatabase());
+    await _tap(tester, _wrong.text);
+    final button = tester.getCenter(find.text('See what happens'));
+    await tester.tapAt(button);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(button + const Offset(80, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text(_wrong.result), findsOneWidget);
     await closeScreen(tester);
   });
 

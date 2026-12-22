@@ -52,15 +52,23 @@ void main() {
     },
   );
 
-  testWidgets('stopping after one quest is a finished day', (tester) async {
-    useScreenSize(tester, const Size(400, 3000));
-    await pumpScreen(tester, const TodayScreen(), database: openTestDatabase());
+  testWidgets(
+    'stopping after one quest is a finished day, also after a restart',
+    (tester) async {
+      useScreenSize(tester, const Size(400, 3000));
+      final database = openTestDatabase();
+      await pumpScreen(tester, const TodayScreen(), database: database);
 
-    await _finishQuest(tester, 'Stop here');
+      await _finishQuest(tester, 'Stop here');
 
-    expect(find.text('Done for today'), findsOneWidget);
-    await closeScreen(tester);
-  });
+      expect(find.text('Done for today'), findsOneWidget);
+      await closeScreen(tester);
+
+      await pumpScreen(tester, const TodayScreen(), database: database);
+      expect(find.text('Done for today'), findsOneWidget);
+      await closeScreen(tester);
+    },
+  );
 
   testWidgets('a started quest is still there after a restart', (tester) async {
     useScreenSize(tester, const Size(400, 3000));

@@ -3,7 +3,8 @@ import 'package:drift/drift.dart';
 import 'database.dart';
 
 /// Moves a database from any earlier version. Old answers become the start of
-/// the answer log, and interview drafts become design answers.
+/// the answer log, and interview drafts become design answers. A topic that was
+/// started more than once keeps the fullest attempt.
 Future<void> upgradeTo9(SideQuestDatabase db, Migrator m, int from) async {
   if (from < 5) await m.createTable(db.mentorMessages);
   if (from < 7) await m.createTable(db.appSettings);
@@ -33,8 +34,10 @@ Future<void> upgradeTo9(SideQuestDatabase db, Migrator m, int from) async {
           SELECT ?, ?, group_concat(content, char(10) || char(10)) FROM (
             SELECT content FROM interview_messages
             WHERE step IN (${steps.join(', ')}) AND session_id = (
-              SELECT id FROM interview_sessions WHERE topic = ?
-              ORDER BY updated_at DESC LIMIT 1)
+              SELECT s.id FROM interview_sessions s
+              JOIN interview_messages m ON m.session_id = s.id
+              WHERE s.topic = ? GROUP BY s.id
+              ORDER BY count(*) DESC, s.updated_at DESC LIMIT 1)
             ORDER BY step)
           HAVING count(*) > 0
           ''',
@@ -61,6 +64,9 @@ Future<void> upgradeTo9(SideQuestDatabase db, Migrator m, int from) async {
   ]) {
     await m.deleteTable(table);
   }
+  // Drift writes the version after the transaction. If the app is killed in
+  // between, the upgrade would run again on tables that are gone.
+  await db.customStatement('PRAGMA user_version = 9');
 }
 
 /// Old interview topics and the briefs that replaced them.

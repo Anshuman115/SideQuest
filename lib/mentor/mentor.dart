@@ -15,6 +15,50 @@ final mentorTranscriptProvider = StreamProvider.autoDispose
       (ref, questId) => ref.watch(mentorProvider).watchTranscript(questId),
     );
 
+/// A question on its way, or one that failed. It outlives the screen, so
+/// leaving while it waits loses nothing.
+final openQuestionProvider = NotifierProvider.autoDispose
+    .family<OpenQuestionNotifier, OpenQuestion, String>(
+      OpenQuestionNotifier.new,
+    );
+
+class OpenQuestion {
+  const OpenQuestion([this.text, this.error]);
+  final String? text;
+  final String? error;
+
+  bool get isWaiting => text != null && error == null;
+}
+
+class OpenQuestionNotifier
+    extends AutoDisposeFamilyNotifier<OpenQuestion, String> {
+  KeepAliveLink? _open;
+
+  @override
+  OpenQuestion build(String questId) => const OpenQuestion();
+
+  Future<void> ask(
+    Lesson lesson,
+    Choice? answer,
+    String question,
+    AiConfiguration configuration,
+  ) async {
+    _open ??= ref.keepAlive();
+    state = OpenQuestion(question);
+    try {
+      await ref
+          .read(mentorProvider)
+          .ask(lesson, answer, question, configuration);
+    } on AiException catch (error) {
+      state = OpenQuestion(question, error.message);
+      return;
+    }
+    state = const OpenQuestion();
+    _open?.close();
+    _open = null;
+  }
+}
+
 /// The names are stored with each message, so they must never change.
 enum MentorRole { user, assistant }
 
@@ -73,7 +117,7 @@ class Mentor {
     );
     await _db.transaction(() async {
       await _add(questId, MentorRole.user, question);
-      await _add(questId, MentorRole.assistant, reply.text.trim());
+      await _add(questId, MentorRole.assistant, reply.trim());
     });
   }
 

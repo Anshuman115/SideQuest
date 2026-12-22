@@ -11,6 +11,10 @@ const defaultReminderTime = TimeOfDay(hour: 19, minute: 30);
 
 final notificationsProvider = Provider((ref) => DeviceNotifications());
 
+final notificationsAllowedProvider = FutureProvider.autoDispose(
+  (ref) => ref.watch(notificationsProvider).isAllowed(),
+);
+
 /// What someone decided about the reminder.
 sealed class ReminderChoice {
   const ReminderChoice();
@@ -65,25 +69,27 @@ class Reminder extends AsyncNotifier<ReminderChoice> {
   /// Plans the next two weeks again, without today once something was
   /// answered. After two weeks away the reminders stop.
   Future<void> refresh() async {
+    final notifications = ref.read(notificationsProvider);
+    if (!notifications.isAvailable) return;
     final choice = await future;
+    // Version 1 planned a repeating reminder that would otherwise go on.
+    if (choice is! RemindAt) return notifications.cancelAll();
     final record = ref.read(learningRecordProvider).valueOrNull;
-    if (choice is! RemindAt || record == null) return;
+    if (record == null) return;
     final now = DateTime.now();
     final isDone = record.answers.lastOrNull?.day == record.today;
-    await ref
-        .read(notificationsProvider)
-        .replaceAll(
-          [
-            for (var day = isDone ? 1 : 0; day < 14; day++)
-              DateTime(
-                now.year,
-                now.month,
-                now.day + day,
-                choice.time.hour,
-                choice.time.minute,
-              ),
-          ].where((time) => time.isAfter(now)),
-        );
+    await notifications.replaceAll(
+      [
+        for (var day = isDone ? 1 : 0; day < 14; day++)
+          DateTime(
+            now.year,
+            now.month,
+            now.day + day,
+            choice.time.hour,
+            choice.time.minute,
+          ),
+      ].where((time) => time.isAfter(now)),
+    );
   }
 
   Future<void> _save(ReminderChoice choice, String value) async {
@@ -112,6 +118,15 @@ class DeviceNotifications {
             ?.requestNotificationsPermission() ??
         false;
   }
+
+  /// False once someone blocks notifications in the phone settings.
+  Future<bool> isAllowed() async =>
+      await _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.areNotificationsEnabled() ??
+      false;
 
   Future<void> replaceAll(Iterable<DateTime> times) async {
     await cancelAll();

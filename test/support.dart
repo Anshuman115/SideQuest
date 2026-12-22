@@ -52,15 +52,18 @@ Future<void> pumpScreen(
 }
 
 class FakeNotifications implements DeviceNotifications {
-  FakeNotifications({this.isAllowed = true});
-  final bool isAllowed;
+  FakeNotifications({this.allows = true});
+  final bool allows;
   var planned = <DateTime>[];
 
   @override
   bool get isAvailable => true;
 
   @override
-  Future<bool> askPermission() async => isAllowed;
+  Future<bool> askPermission() async => allows;
+
+  @override
+  Future<bool> isAllowed() async => allows;
 
   @override
   Future<void> replaceAll(Iterable<DateTime> times) async =>

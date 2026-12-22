@@ -20,9 +20,13 @@ class _SideQuestAppState extends ConsumerState<SideQuestApp> {
   @override
   void initState() {
     super.initState();
-    // The app can stay open past midnight.
+    // The date, the time zone and the phone settings can change meanwhile.
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(todayProvider),
+      onResume: () {
+        ref.invalidate(todayProvider);
+        ref.invalidate(notificationsAllowedProvider);
+        ref.read(reminderProvider.notifier).refresh();
+      },
     );
     ref.listenManual(
       learningRecordProvider,

@@ -32,7 +32,7 @@ class GroqProtocol implements AiProtocol {
   );
 
   @override
-  AiCompletion decode(Map<String, dynamic> body, {required String model}) {
+  String decode(Map<String, dynamic> body) {
     final choice = switch (body['choices']) {
       [final Map first, ...] => first,
       _ => throw const AiException('Groq returned an empty response.'),
@@ -48,6 +48,6 @@ class GroqProtocol implements AiProtocol {
     if (text.isEmpty) {
       throw const AiException('Groq returned an empty response.');
     }
-    return AiCompletion(text: text, model: body['model']?.toString() ?? model);
+    return text;
   }
 }

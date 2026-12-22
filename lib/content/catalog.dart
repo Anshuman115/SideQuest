@@ -163,6 +163,5 @@ const quests = <Quest>[
 /// Every quest and review story, by the ID of its scene.
 final lessons = <String, Lesson>{
   for (final quest in quests)
-    for (final scene in [quest.scene, ...quest.reviews])
-      scene.id: Lesson(quest, scene),
+    for (final scene in quest.stories) scene.id: Lesson(quest, scene),
 };

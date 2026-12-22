@@ -17,6 +17,10 @@ const dontKnow = Choice(
   because: 'That is a fair answer. See what works, and it will come back soon.',
 );
 
+/// The answer stored as [id], or null when [scene] no longer has it.
+Choice? answerIn(Scene scene, String id) =>
+    id == dontKnow.id ? dontKnow : scene.choice(id);
+
 class QuestFlow {
   const QuestFlow({
     this.stage = Stage.decide,
@@ -64,23 +68,22 @@ class QuestFlowNotifier
     extends AutoDisposeFamilyAsyncNotifier<QuestFlow, String> {
   late final Lesson _lesson = lessons[arg]!;
   String get _placeKey => 'place/$arg';
+  KeepAliveLink? _unsaved;
 
   @override
   Future<QuestFlow> build(String sceneId) async {
     // Only the record when the quest opens matters. Its own answer must not
     // start it again.
     await ref.read(answersProvider.future);
-    final place = await ref.read(databaseProvider).setting(_placeKey);
-    if (_restore(place) case final flow?) return flow;
-
+    final place = _restore(await ref.read(databaseProvider).setting(_placeKey));
     final record = ref.read(learningRecordProvider).requireValue;
-    final last = record.latest(sceneId);
-    final answeredToday = last?.day == record.today;
-    if (last == null ||
-        (!answeredToday && record.isDue(_lesson.quest.concept))) {
-      return const QuestFlow();
+    final asksAgain = record.asksAgain(_lesson);
+    if (place != null && (place.stage == Stage.decide || !asksAgain)) {
+      return place;
     }
-    final answer = _choiceIn(_lesson.scene, last.choiceId);
+    final last = record.latest(sceneId);
+    if (last == null || asksAgain) return const QuestFlow();
+    final answer = answerIn(_lesson.scene, last.choiceId);
     return answer == null
         ? const QuestFlow(hasChanged: true)
         : QuestFlow(stage: Stage.result, answer: answer);
@@ -92,7 +95,10 @@ class QuestFlowNotifier
   /// Answers with the marked choice, or with [choice].
   Future<void> answer([Choice? choice]) async {
     final flow = state.requireValue;
-    final answer = choice ?? flow.selected!;
+    final answer = choice ?? flow.selected;
+    // The button can be pressed again before the next page is drawn.
+    final isAsking = flow.stage == Stage.decide || flow.stage == Stage.twist;
+    if (answer == null || !isAsking) return;
     if (flow.stage == Stage.twist) {
       return _show(
         flow.copyWith(
@@ -102,14 +108,20 @@ class QuestFlowNotifier
         ),
       );
     }
-    await _show(
-      flow.copyWith(stage: Stage.result, answer: answer, selected: () => null),
+    final answered = flow.copyWith(
+      stage: Stage.result,
+      answer: answer,
+      selected: () => null,
     );
+    state = AsyncData(answered);
     await save();
+    await _keepPlace(state.requireValue);
   }
 
-  /// Adds the answer to the log. Called again when it failed.
+  /// Adds the answer to the log. Called again when it failed. Until it works,
+  /// the quest stays in memory even when nobody looks at it.
   Future<void> save() async {
+    _unsaved ??= ref.keepAlive();
     final answer = state.requireValue.answer!;
     var isUnsaved = false;
     try {
@@ -120,6 +132,9 @@ class QuestFlowNotifier
       isUnsaved = true;
     }
     state = AsyncData(state.requireValue.copyWith(isUnsaved: isUnsaved));
+    if (isUnsaved) return;
+    _unsaved?.close();
+    _unsaved = null;
   }
 
   Future<void> goTo(Stage stage) =>
@@ -133,18 +148,20 @@ class QuestFlowNotifier
 
   Future<void> _show(QuestFlow flow) {
     state = AsyncData(flow);
-    return ref
-        .read(databaseProvider)
-        .saveSetting(
-          _placeKey,
-          [
-            flow.stage.name,
-            flow.answer?.id ?? '',
-            flow.twistAnswer?.id ?? '',
-            flow.selected?.id ?? '',
-          ].join('|'),
-        );
+    return _keepPlace(flow);
   }
+
+  Future<void> _keepPlace(QuestFlow flow) => ref
+      .read(databaseProvider)
+      .saveSetting(
+        _placeKey,
+        [
+          flow.stage.name,
+          flow.answer?.id ?? '',
+          flow.twistAnswer?.id ?? '',
+          flow.selected?.id ?? '',
+        ].join('|'),
+      );
 
   /// Null when nothing was saved, or when the quest has changed since.
   QuestFlow? _restore(String? place) {
@@ -155,9 +172,9 @@ class QuestFlowNotifier
     final twist = _lesson.quest.twist;
     final flow = QuestFlow(
       stage: stage,
-      answer: _choiceIn(scene, answerId),
-      twistAnswer: _choiceIn(twist, twistId),
-      selected: _choiceIn(stage == Stage.twist ? twist : scene, selectedId),
+      answer: answerIn(scene, answerId),
+      twistAnswer: answerIn(twist, twistId),
+      selected: answerIn(stage == Stage.twist ? twist : scene, selectedId),
     );
     final isComplete = switch (stage) {
       Stage.decide => flow.selected != null,
@@ -166,7 +183,4 @@ class QuestFlowNotifier
     };
     return isComplete ? flow : null;
   }
-
-  static Choice? _choiceIn(Scene scene, String id) =>
-      id == dontKnow.id ? dontKnow : scene.choice(id);
 }

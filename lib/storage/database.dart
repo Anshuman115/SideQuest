@@ -35,7 +35,9 @@ class SideQuestDatabase extends _$SideQuestDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) => transaction(() => upgradeTo9(this, m, from)),
+    onUpgrade: (m, from, to) => transaction(() async {
+      if (from < 9) await upgradeTo9(this, m, from);
+    }),
   );
 
   Future<String?> setting(String key) async {

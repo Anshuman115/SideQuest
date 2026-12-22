@@ -39,9 +39,9 @@ class _AnswerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lesson = lessons[answer.sceneId];
-    final choice = answer.choiceId == dontKnow.id
-        ? dontKnow.text
-        : lesson?.scene.choice(answer.choiceId)?.text;
+    final choice = lesson == null
+        ? null
+        : answerIn(lesson.scene, answer.choiceId);
     final verdict = answer.verdict;
     final text = context.text;
     return Semantics(
@@ -60,7 +60,7 @@ class _AnswerRow extends StatelessWidget {
               ),
               if (lesson != null)
                 Text(
-                  choice ?? 'The quest has changed since.',
+                  choice?.text ?? 'The quest has changed since.',
                   style: text.bodySmall,
                 ),
               Row(

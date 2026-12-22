@@ -26,14 +26,6 @@ class AiPrompt {
   final JsonSchema? schema;
 }
 
-class AiCompletion {
-  const AiCompletion({required this.text, required this.model});
-  final String text;
-
-  /// The exact version that answered, when the provider reports it.
-  final String model;
-}
-
 class AiRequest {
   const AiRequest({
     required this.uri,
@@ -54,5 +46,6 @@ abstract interface class AiProtocol {
     required String key,
   });
 
-  AiCompletion decode(Map<String, dynamic> body, {required String model});
+  /// The text of the reply.
+  String decode(Map<String, dynamic> body);
 }

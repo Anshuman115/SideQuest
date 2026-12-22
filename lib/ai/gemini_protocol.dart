@@ -32,7 +32,7 @@ class GeminiProtocol implements AiProtocol {
         if (prompt.schema case final schema?)
           'responseFormat': {
             'text': {
-              'mimeType': 'application/json',
+              'mimeType': 'APPLICATION_JSON',
               'schema': schema.definition,
             },
           },
@@ -41,7 +41,7 @@ class GeminiProtocol implements AiProtocol {
   );
 
   @override
-  AiCompletion decode(Map<String, dynamic> body, {required String model}) {
+  String decode(Map<String, dynamic> body) {
     if (body case {'promptFeedback': {'blockReason': _?}}) {
       throw const AiException(
         'Gemini blocked this request. Rephrase it and try again.',
@@ -73,9 +73,6 @@ class GeminiProtocol implements AiProtocol {
     if (text.isEmpty) {
       throw const AiException('Gemini returned an empty response.');
     }
-    return AiCompletion(
-      text: text,
-      model: body['modelVersion']?.toString() ?? model,
-    );
+    return text;
   }
 }

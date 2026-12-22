@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/quest.dart';
-import '../notebook/bookmarks.dart';
 import '../progress/progress_repository.dart';
-import '../ui/facts.dart';
-import '../ui/layout.dart';
-import '../ui/theme.dart';
 import 'decision_page.dart';
 import 'quest_flow.dart';
 import 'result_page.dart';
@@ -120,7 +116,8 @@ class QuestView extends ConsumerWidget {
       child: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 150),
+            : const Duration(milliseconds: 200),
+        transitionBuilder: _fade,
         child: KeyedSubtree(
           key: ValueKey((lesson.scene.id, flow.stage)),
           child: page,
@@ -128,6 +125,18 @@ class QuestView extends ConsumerWidget {
       ),
     );
   }
+
+  /// Buttons sit in the same place on every page. A page that is still fading
+  /// ignores taps, so a double tap does not press the next one.
+  static Widget _fade(Widget page, Animation<double> animation) =>
+      AnimatedBuilder(
+        animation: animation,
+        builder: (_, page) => IgnorePointer(
+          ignoring: !animation.isCompleted,
+          child: Opacity(opacity: animation.value, child: page),
+        ),
+        child: page,
+      );
 
   /// Where Android's back button goes, or null to leave the quest.
   static Stage? _previous(QuestFlow flow) => switch (flow.stage) {
@@ -137,72 +146,4 @@ class QuestView extends ConsumerWidget {
       flow.answer!.verdict == Verdict.fits ? Stage.result : Stage.best,
     Stage.twist || Stage.twistResult => Stage.why,
   };
-}
-
-/// Save, and read the story again once it is no longer on screen.
-class QuestActions extends ConsumerWidget {
-  const QuestActions(this.lesson, {super.key});
-  final Lesson lesson;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = lesson.quest.id;
-    final isSaved = ref.watch(bookmarksProvider).valueOrNull?.contains(id);
-    final stage = ref.watch(
-      questFlowProvider(
-        lesson.scene.id,
-      ).select((flow) => flow.valueOrNull?.stage),
-    );
-    final scene = switch (stage) {
-      null || Stage.decide || Stage.twist => null,
-      Stage.result || Stage.best || Stage.why => lesson.scene,
-      Stage.twistResult => lesson.quest.twist,
-    };
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (scene != null)
-          TextButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              builder: (_) => StorySheet(scene),
-            ),
-            child: const Text('Story'),
-          ),
-        IconButton(
-          tooltip: isSaved ?? false ? 'Remove from saved' : 'Save this quest',
-          isSelected: isSaved ?? false,
-          icon: const Icon(Icons.bookmark_outline),
-          selectedIcon: const Icon(Icons.bookmark),
-          onPressed: isSaved == null
-              ? null
-              : () => ref.read(bookmarkRepositoryProvider).toggle(id),
-        ),
-        const SizedBox(width: 8),
-      ],
-    );
-  }
-}
-
-class StorySheet extends StatelessWidget {
-  const StorySheet(this.scene, {super.key});
-  final Scene scene;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-    child: ReadingWidth(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(scene.story, style: context.text.bodyLarge),
-          Facts(scene.facts),
-          const SizedBox(height: 20),
-          Text(scene.question, style: context.text.titleMedium),
-        ],
-      ),
-    ),
-  );
 }

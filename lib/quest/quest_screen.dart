@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../content/quest.dart';
+import 'quest_actions.dart';
 import 'quest_view.dart';
 
 Future<void> openQuest(BuildContext context, Lesson lesson) => Navigator.of(

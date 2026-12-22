@@ -65,7 +65,7 @@ class Signal {
   bool get isNote => from == to;
 }
 
-/// A limited number of places, how many are taken and who is waiting.
+/// A limited number of places, and how many are taken.
 class Slots extends Picture {
   const Slots(super.caption, this.rows);
   final List<SlotRow> rows;
@@ -81,7 +81,6 @@ class SlotRow {
     this.label, {
     required this.used,
     required this.of,
-    this.waiting = 0,
     this.note,
     this.tone = Tone.plain,
   });
@@ -91,13 +90,11 @@ class SlotRow {
 
   /// At most 24, so every place can be drawn.
   final int of;
-  final int waiting;
   final String? note;
   final Tone tone;
 
   String get count =>
       '$used of $of in use'
-      '${waiting > 0 ? ', $waiting waiting' : ''}'
       '${note == null ? '' : '. $note'}';
 }
 

@@ -77,6 +77,9 @@ class Quest {
 
   /// Stored on phones, so it must never change.
   String get id => scene.id;
+
+  /// Every story that asks about [concept]. The harder one is not among them.
+  List<Scene> get stories => [scene, ...reviews];
 }
 
 /// A situation and one decision about it.

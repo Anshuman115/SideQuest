@@ -65,8 +65,7 @@ class LearningRecord {
   }) {
     final conceptOf = {
       for (final quest in quests)
-        for (final scene in [quest.scene, ...quest.reviews])
-          scene.id: quest.concept,
+        for (final scene in quest.stories) scene.id: quest.concept,
     };
     final byConcept = <Concept, List<Answer>>{};
     for (final answer in answers) {
@@ -93,6 +92,12 @@ class LearningRecord {
   bool isDue(Concept concept) {
     final progress = _progress[concept];
     return progress != null && progress.due <= today;
+  }
+
+  /// Whether a story answered on an earlier day should ask again.
+  bool asksAgain(Lesson lesson) {
+    final last = latest(lesson.scene.id);
+    return last != null && last.day != today && isDue(lesson.quest.concept);
   }
 
   int timesAnswered(String sceneId) =>

@@ -56,8 +56,7 @@ Lesson reviewLesson(
   final stories = [
     for (final quest in quests)
       if (quest.concept == concept)
-        for (final scene in [quest.scene, ...quest.reviews])
-          Lesson(quest, scene),
+        for (final scene in quest.stories) Lesson(quest, scene),
   ];
   final unseen = stories
       .where((story) => record.latest(story.scene.id) == null)
@@ -86,8 +85,7 @@ Lesson? _nextNew(List<Quest> quests, LearningRecord record) {
   if (unmet.isEmpty) return null;
   final domainOf = {
     for (final quest in quests)
-      for (final scene in [quest.scene, ...quest.reviews])
-        scene.id: quest.domain,
+      for (final scene in quest.stories) scene.id: quest.domain,
   };
   final easiest = unmet.map((q) => q.level).reduce((a, b) => a < b ? a : b);
   // The topic met longest ago comes first, so days stay varied.
@@ -106,17 +104,13 @@ Lesson? _nextNew(List<Quest> quests, LearningRecord record) {
 /// day.
 bool _wasReview(String sceneId, List<Quest> quests, LearningRecord record) {
   final quest = quests
-      .where(
-        (quest) =>
-            quest.id == sceneId ||
-            quest.reviews.any((scene) => scene.id == sceneId),
-      )
+      .where((quest) => quest.stories.any((scene) => scene.id == sceneId))
       .firstOrNull;
   if (quest == null) return false;
   final scenes = {
     for (final other in quests)
       if (other.concept == quest.concept)
-        for (final scene in [other.scene, ...other.reviews]) scene.id,
+        for (final scene in other.stories) scene.id,
   };
   return record.answers.any(
     (answer) => scenes.contains(answer.sceneId) && answer.day < record.today,

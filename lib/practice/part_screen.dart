@@ -69,12 +69,18 @@ class _PartScreenState extends ConsumerState<PartScreen> {
       _isChecking = true;
       _error = null;
     });
+    final answer = _answer.text.trim();
     try {
       final checks = await ref
           .read(designCheckerProvider)
-          .check(_brief, widget.part, _answer.text.trim(), configuration);
-      for (final (point, check) in checks.indexed) {
-        await _designs.saveCheck(_brief.id, widget.part, point, check);
+          .check(_brief, widget.part, answer, configuration);
+      if (!mounted) return;
+      if (_answer.text.trim() == answer) {
+        for (final (point, check) in checks.indexed) {
+          await _designs.saveCheck(_brief.id, widget.part, point, check);
+        }
+      } else {
+        _error = 'You changed your answer while it was read. Check it again.';
       }
     } on AiException catch (error) {
       _error = error.message;
@@ -117,8 +123,6 @@ class _PartScreenState extends ConsumerState<PartScreen> {
                     controller: _answer,
                     minLines: 6,
                     maxLines: null,
-                    maxLength: 6000,
-                    buildCounter: _noCounter,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => _onChanged(),
                     decoration: const InputDecoration(
@@ -204,13 +208,6 @@ class _PartScreenState extends ConsumerState<PartScreen> {
         ),
     ];
   }
-
-  static Widget? _noCounter(
-    BuildContext context, {
-    required int currentLength,
-    required int? maxLength,
-    required bool isFocused,
-  }) => null;
 }
 
 class _PointRow extends StatelessWidget {

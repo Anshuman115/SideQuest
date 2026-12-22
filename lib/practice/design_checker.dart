@@ -40,7 +40,7 @@ class DesignChecker {
         schema: _schema,
       ),
     );
-    return _parse(reply.text, task.points.length);
+    return _parse(reply, task.points.length);
   }
 
   static const _role =

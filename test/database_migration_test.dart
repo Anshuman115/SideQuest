@@ -25,7 +25,8 @@ Database _version7() => sqlite3.openInMemory()
     INSERT INTO app_settings (key, value)
       VALUES ('feed_position', 'whatsapp-group');
     INSERT INTO interview_sessions (id, topic, updated_at) VALUES
-      ('old', 'Design Uber', 1), ('s', 'Design Uber', 2);
+      ('old', 'Design Uber', 1), ('s', 'Design Uber', 2),
+      ('empty', 'Design Uber', 3);
     INSERT INTO interview_messages (id, session_id, step, content) VALUES
       ('o-0', 'old', 0, 'An older try.'),
       ('s-0', 's', 0, 'Match riders.'),

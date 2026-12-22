@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -7,7 +10,9 @@ import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_provider.dart';
 import 'package:sidequest/content/catalog.dart';
 import 'package:sidequest/content/quest.dart';
+import 'package:sidequest/mentor/mentor.dart';
 import 'package:sidequest/mentor/mentor_screen.dart';
+import 'package:sidequest/storage/database.dart';
 
 import 'support.dart';
 
@@ -72,6 +77,32 @@ void main() {
       expect(sent.last.body, contains(part));
     }
     await closeScreen(tester);
+  });
+
+  test('a reply still arrives after leaving the screen', () async {
+    final database = openTestDatabase();
+    final reply = Completer<http.Response>();
+    final container = ProviderContainer(
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        aiClientProvider.overrideWithValue(aiClient((_) => reply.future)),
+      ],
+    );
+    addTearDown(container.dispose);
+    final question = openQuestionProvider(_quest.id);
+    final screen = container.listen(question, (_, _) {});
+    final asking = container
+        .read(question.notifier)
+        .ask(_screen.lesson, null, 'Why?', configured(AiProvider.groq));
+    screen.close();
+    await pumpEventQueue();
+    expect(container.read(question).isWaiting, isTrue);
+
+    reply.complete(groqReply('Because.'));
+    await asking;
+
+    final stored = await database.select(database.mentorMessages).get();
+    expect(stored.map((row) => row.content), ['Why?', 'Because.']);
   });
 
   testWidgets('a question that fails is kept and nothing is stored', (

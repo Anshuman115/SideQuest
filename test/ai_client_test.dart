@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -31,7 +32,7 @@ void main() {
       return geminiReply('Use an idempotency key.');
     });
 
-    final completion = await client.complete(
+    final reply = await client.complete(
       configured(
         AiProvider.gemini,
         apiKey: 'gemini-secret',
@@ -40,7 +41,7 @@ void main() {
       _prompt,
     );
 
-    expect(completion.text, 'Use an idempotency key.');
+    expect(reply, 'Use an idempotency key.');
     expect(
       sent.url.toString(),
       'https://generativelanguage.googleapis.com/v1beta/models/'
@@ -54,7 +55,7 @@ void main() {
       'maxOutputTokens': 900,
       'responseFormat': {
         'text': {
-          'mimeType': 'application/json',
+          'mimeType': 'APPLICATION_JSON',
           'schema': {'type': 'object'},
         },
       },
@@ -112,12 +113,9 @@ void main() {
       return attempts == 2 ? http.Response('', 503) : groqReply('Hello.');
     });
 
-    final completion = await client.complete(
-      configured(AiProvider.groq),
-      _prompt,
-    );
+    final reply = await client.complete(configured(AiProvider.groq), _prompt);
 
-    expect(completion.text, 'Hello.');
+    expect(reply, 'Hello.');
   });
 
   for (final (:name, :respond, :attempts, :message) in [
@@ -138,6 +136,18 @@ void main() {
       respond: () => throw http.ClientException('offline'),
       attempts: 3,
       message: 'Could not reach Groq',
+    ),
+    (
+      name: 'a certificate that is not trusted',
+      respond: () => throw const HandshakeException('untrusted'),
+      attempts: 3,
+      message: 'Could not reach Groq',
+    ),
+    (
+      name: 'a key that cannot be sent',
+      respond: () => throw const FormatException('Invalid HTTP header'),
+      attempts: 1,
+      message: 'not allowed',
     ),
     (
       name: 'a reply that is not JSON',

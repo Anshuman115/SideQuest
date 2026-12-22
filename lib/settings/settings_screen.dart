@@ -45,9 +45,7 @@ class SettingsScreen extends ConsumerWidget {
             title: 'AI provider',
             detail: 'For questions about a quest and checking your designs',
             status: ai == null || !ai.hasKey ? 'Off' : ai.provider.label,
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const AiSettingsScreen())),
+            onTap: () => openAiSettings(context),
           ),
           const GroupTitle('About'),
           const Para(
@@ -74,6 +72,8 @@ class _ReminderRows extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final choice = ref.watch(reminderProvider).valueOrNull;
     final time = choice is RemindAt ? choice.time : null;
+    final isBlocked =
+        ref.watch(notificationsAllowedProvider).valueOrNull == false;
     return Column(
       children: [
         SwitchListTile(
@@ -84,12 +84,17 @@ class _ReminderRows extends ConsumerWidget {
               ? pickReminderTime(context, ref)
               : ref.read(reminderProvider.notifier).turnOff(),
         ),
-        if (time != null)
+        if (time != null) ...[
           LinkRow(
             title: 'Time',
             status: time.format(context),
             onTap: () => pickReminderTime(context, ref, start: time),
           ),
+          if (isBlocked)
+            const Para(
+              'Notifications for SideQuest are blocked in the phone settings.',
+            ),
+        ],
       ],
     );
   }

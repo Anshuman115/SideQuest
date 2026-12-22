@@ -46,7 +46,8 @@ class DesignRepository {
       .watch()
       .map(
         (rows) => {
-          for (final row in rows) (row.briefId, row.section): row.content,
+          for (final row in rows)
+            if (row.content.isNotEmpty) (row.briefId, row.section): row.content,
         },
       );
 

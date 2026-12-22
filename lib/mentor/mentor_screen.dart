@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ai/ai_configuration.dart';
-import '../ai/ai_protocol.dart';
 import '../content/quest.dart';
 import '../settings/ai_settings_screen.dart';
 import '../ui/layout.dart';
@@ -27,9 +26,14 @@ class MentorScreen extends ConsumerStatefulWidget {
 
 class _MentorScreenState extends ConsumerState<MentorScreen> {
   static const _longestQuestion = 1000;
+  late final _open = openQuestionProvider(widget.lesson.quest.id);
   final _question = TextEditingController();
-  bool _isWaiting = false;
-  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _question.text = ref.read(_open).text ?? '';
+  }
 
   @override
   void dispose() {
@@ -37,26 +41,9 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
     super.dispose();
   }
 
-  Future<void> _ask(AiConfiguration configuration) async {
-    setState(() {
-      _isWaiting = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(mentorProvider)
-          .ask(
-            widget.lesson,
-            widget.answer,
-            _question.text.trim(),
-            configuration,
-          );
-      _question.clear();
-    } on AiException catch (error) {
-      _error = error.message;
-    }
-    if (mounted) setState(() => _isWaiting = false);
-  }
+  void _ask(AiConfiguration configuration) => ref
+      .read(_open.notifier)
+      .ask(widget.lesson, widget.answer, _question.text.trim(), configuration);
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +54,9 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
             .valueOrNull ??
         const [];
     final hasKey = configuration?.hasKey ?? false;
+    ref.listen(_open, (_, open) {
+      if (open.text == null) _question.clear();
+    });
     return Scaffold(
       appBar: AppBar(titleSpacing: 0, title: const Text('Ask about this')),
       body: Column(
@@ -97,65 +87,67 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
               label: 'Add a key',
               onPressed: () => openAiSettings(context),
             ),
-          if (configuration != null && hasKey) _input(configuration),
+          if (configuration != null && hasKey)
+            _input(configuration, ref.watch(_open)),
         ],
       ),
     );
   }
 
-  Widget _input(AiConfiguration configuration) => DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(top: BorderSide(color: context.colors.line)),
-    ),
-    child: SafeArea(
-      top: false,
-      child: ReadingWidth(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _question,
-                  enabled: !_isWaiting,
-                  minLines: 1,
-                  maxLines: 4,
-                  maxLength: _longestQuestion,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'Your question',
-                    counterText: '',
-                    errorText: _error,
-                  ),
-                ),
-              ),
-              if (_isWaiting)
-                const Padding(
-                  padding: EdgeInsets.all(14),
-                  child: SizedBox.square(
-                    dimension: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      semanticsLabel: 'Waiting for a reply',
+  Widget _input(AiConfiguration configuration, OpenQuestion open) =>
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.line)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: ReadingWidth(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _question,
+                      enabled: !open.isWaiting,
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: _longestQuestion,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        hintText: 'Your question',
+                        counterText: '',
+                        errorText: open.error,
+                      ),
                     ),
                   ),
-                )
-              else
-                IconButton(
-                  tooltip: 'Send',
-                  padding: const EdgeInsets.all(14),
-                  icon: const Icon(Icons.send_outlined),
-                  onPressed: _question.text.trim().isEmpty
-                      ? null
-                      : () => _ask(configuration),
-                ),
-            ],
+                  if (open.isWaiting)
+                    const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: SizedBox.square(
+                        dimension: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          semanticsLabel: 'Waiting for a reply',
+                        ),
+                      ),
+                    )
+                  else
+                    IconButton(
+                      tooltip: 'Send',
+                      padding: const EdgeInsets.all(14),
+                      icon: const Icon(Icons.send_outlined),
+                      onPressed: _question.text.trim().isEmpty
+                          ? null
+                          : () => _ask(configuration),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _Message extends StatelessWidget {

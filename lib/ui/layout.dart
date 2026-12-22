@@ -22,22 +22,14 @@ class ReadingWidth extends StatelessWidget {
 
 /// A scrolling page of [children], each with the side margin.
 class ReadingList extends StatelessWidget {
-  const ReadingList({
-    required this.children,
-    this.controller,
-    this.padding = const EdgeInsets.fromLTRB(0, 8, 0, 32),
-    super.key,
-  });
+  const ReadingList({required this.children, super.key});
 
   final List<Widget> children;
-  final ScrollController? controller;
-  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) => ReadingWidth(
     child: ListView(
-      controller: controller,
-      padding: padding,
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
       children: children,
     ),
   );
