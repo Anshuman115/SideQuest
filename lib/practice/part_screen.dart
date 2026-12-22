@@ -29,6 +29,7 @@ class _PartScreenState extends ConsumerState<PartScreen> {
   Timer? _saving;
   bool _isComparing = false;
   bool _isChecking = false;
+  bool _hasChanged = false;
   String? _error;
 
   Brief get _brief => widget.brief;
@@ -52,7 +53,7 @@ class _PartScreenState extends ConsumerState<PartScreen> {
   }
 
   void _onChanged() {
-    setState(() {});
+    setState(() => _hasChanged = true);
     _saving?.cancel();
     _saving = Timer(const Duration(milliseconds: 600), _saveNow);
   }
@@ -67,20 +68,19 @@ class _PartScreenState extends ConsumerState<PartScreen> {
   Future<void> _checkWithAi(AiConfiguration configuration) async {
     setState(() {
       _isChecking = true;
+      _hasChanged = false;
       _error = null;
     });
-    final answer = _answer.text.trim();
     try {
       final checks = await ref
           .read(designCheckerProvider)
-          .check(_brief, widget.part, answer, configuration);
-      if (!mounted) return;
-      if (_answer.text.trim() == answer) {
+          .check(_brief, widget.part, _answer.text.trim(), configuration);
+      if (_hasChanged) {
+        _error = 'You changed your answer while it was read. Check it again.';
+      } else {
         for (final (point, check) in checks.indexed) {
           await _designs.saveCheck(_brief.id, widget.part, point, check);
         }
-      } else {
-        _error = 'You changed your answer while it was read. Check it again.';
       }
     } on AiException catch (error) {
       _error = error.message;

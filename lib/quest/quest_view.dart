@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/quest.dart';
 import '../progress/progress_repository.dart';
+import '../ui/page_fade.dart';
 import 'decision_page.dart';
 import 'quest_flow.dart';
 import 'result_page.dart';
@@ -113,11 +114,7 @@ class QuestView extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) notifier.goTo(previous!);
       },
-      child: AnimatedSwitcher(
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : const Duration(milliseconds: 200),
-        transitionBuilder: _fade,
+      child: PageFade(
         child: KeyedSubtree(
           key: ValueKey((lesson.scene.id, flow.stage)),
           child: page,
@@ -125,18 +122,6 @@ class QuestView extends ConsumerWidget {
       ),
     );
   }
-
-  /// Buttons sit in the same place on every page. A page that is still fading
-  /// ignores taps, so a double tap does not press the next one.
-  static Widget _fade(Widget page, Animation<double> animation) =>
-      AnimatedBuilder(
-        animation: animation,
-        builder: (_, page) => IgnorePointer(
-          ignoring: !animation.isCompleted,
-          child: Opacity(opacity: animation.value, child: page),
-        ),
-        child: page,
-      );
 
   /// Where Android's back button goes, or null to leave the quest.
   static Stage? _previous(QuestFlow flow) => switch (flow.stage) {

@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:sidequest/ai/ai_client.dart';
+import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_protocol.dart';
 import 'package:sidequest/ai/ai_provider.dart';
 import 'package:sidequest/practice/brief.dart';
@@ -14,6 +18,49 @@ import 'support.dart';
 
 final _brief = briefs.first;
 final _points = _brief.tasks[Part.needs]!.points;
+
+final _reply = {
+  'checks': [
+    for (final _ in _points) {'coverage': 'partly', 'note': 'You hint at it.'},
+  ],
+};
+
+class _SavedKey extends AiSettingsStore {
+  const _SavedKey();
+  @override
+  Future<AiConfiguration> read() async => configured(AiProvider.groq);
+}
+
+/// Asks AI to check an answer, does [meanwhile], and returns what is stored.
+Future<int> _checksAfter(
+  WidgetTester tester,
+  Future<void> Function() meanwhile,
+) async {
+  useScreenSize(tester, const Size(400, 2000));
+  final database = openTestDatabase();
+  final response = Completer<http.Response>();
+  await pumpScreen(
+    tester,
+    PartScreen(_brief, Part.needs),
+    database: database,
+    overrides: [
+      aiSettingsStoreProvider.overrideWithValue(const _SavedKey()),
+      aiClientProvider.overrideWithValue(aiClient((_) => response.future)),
+    ],
+  );
+  await tester.enterText(find.byType(TextField), 'Create and open links.');
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Compare with the checklist'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Check it with Groq'));
+  await tester.pump();
+  await meanwhile();
+  response.complete(groqReply(jsonEncode(_reply)));
+  await tester.pumpAndSettle(const Duration(seconds: 1));
+  final checks = await database.select(database.designChecks).get();
+  await closeScreen(tester);
+  return checks.length;
+}
 
 Future<List<PointCheck>> _check(Object? reply) => DesignChecker(
   aiClient((_) async => groqReply(jsonEncode(reply))),
@@ -61,13 +108,21 @@ void main() {
     expect(answers.single.content, 'Last words');
   });
 
+  testWidgets('an AI check is kept after leaving', (tester) async {
+    final kept = await _checksAfter(tester, () => closeScreen(tester));
+    expect(kept, _points.length);
+  });
+
+  testWidgets('an AI check of older text is thrown away', (tester) async {
+    final kept = await _checksAfter(
+      tester,
+      () => tester.enterText(find.byType(TextField), 'Something else.'),
+    );
+    expect(kept, 0);
+  });
+
   test('AI checks every point with a reason', () async {
-    final checks = await _check({
-      'checks': [
-        for (final _ in _points)
-          {'coverage': 'partly', 'note': 'You hint at it.'},
-      ],
-    });
+    final checks = await _check(_reply);
     expect(checks, hasLength(_points.length));
     expect(checks.first.coverage, Coverage.partly);
     expect(checks.first.note, 'You hint at it.');

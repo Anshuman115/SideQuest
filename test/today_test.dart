@@ -70,6 +70,27 @@ void main() {
     },
   );
 
+  testWidgets('a double tap on the last button does not start another quest', (
+    tester,
+  ) async {
+    useScreenSize(tester, const Size(400, 3000));
+    await pumpScreen(tester, const TodayScreen(), database: openTestDatabase());
+    await _tap(tester, "I don't know");
+    await _tap(tester, 'See what works');
+    await _tap(tester, 'Why this fits');
+    await _tap(tester, 'Make it harder');
+    await _tap(tester, "I don't know");
+    final button = tester.getCenter(find.text('Stop here'));
+    await tester.tapAt(button);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tapAt(button);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Done for today'), findsOneWidget);
+    await closeScreen(tester);
+  });
+
   testWidgets('a started quest is still there after a restart', (tester) async {
     useScreenSize(tester, const Size(400, 3000));
     final database = openTestDatabase();
