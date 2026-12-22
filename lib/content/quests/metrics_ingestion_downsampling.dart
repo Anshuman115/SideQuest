@@ -26,7 +26,7 @@ const metricsIngestionDownsampling = SideQuest(
           'Use finite retention tiers: keep raw samples for a defined window, then retain mergeable coarser rollups for longer fixed windows.',
       isCorrect: true,
       feedback:
-          'Correct. Retention is what bounds storage. Downsampling lowers the storage rate and makes long-range queries cheaper, while recent data keeps full fidelity.',
+          'Correct. Retention is what bounds storage. Rollups make long-range queries cheaper, and space is saved when the raw samples are deleted. Recent data keeps full detail.',
     ),
     QuestOption(
       id: 'reduce-collection-frequency',
@@ -37,7 +37,7 @@ const metricsIngestionDownsampling = SideQuest(
     ),
   ],
   answer:
-      'Define finite retention per resolution. Keep raw samples for the recent investigation window, retain 5-minute or hourly rollups longer, and delete each tier when its retention expires. A long-range query selects a resolution that fits its point budget. Downsampling reduces detail and storage rate; the finite retention windows are what prevent storage from growing forever.',
+      'Define finite retention per resolution. Keep raw samples for the recent investigation window, retain 5-minute or hourly rollups longer, and delete each tier when its retention expires. A long-range query selects a resolution that fits its point budget. Rollups are extra data, so they save no space while the raw samples are still kept. The finite retention windows are what prevent storage from growing forever.',
   eli5:
       "A dashcam that keeps this hour's footage frame-by-frame in full detail, but only keeps one representative thumbnail per minute from a month ago; you can still see the general shape of that day, just not every individual frame.",
   engineering:

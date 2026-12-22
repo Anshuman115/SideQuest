@@ -31,7 +31,7 @@ const serviceMeshSidecarLatency = SideQuest(
       label:
           'mTLS certificate validation happens fresh on every single request.',
       feedback:
-          'TLS session resumption means the expensive handshake happens once per connection, not per request; the sidecar processing overhead itself, not repeated handshakes, is the dominant recurring cost.',
+          'The TLS handshake happens once per connection, and the proxies normally keep connections open and reuse them. The cost that repeats on every request is the work each proxy does.',
     ),
   ],
   answer:

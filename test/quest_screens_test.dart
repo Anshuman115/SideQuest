@@ -135,7 +135,7 @@ void main() {
     for (final (filter, expected) in [
       ('All', [opened, completed, due]),
       ('Completed', [completed]),
-      ('Needs review', [due, ...alsoDue]),
+      ('Due', [due, ...alsoDue]),
       ('Saved', <Object>[]),
     ]) {
       await tester.tap(find.text(filter));
@@ -158,7 +158,7 @@ void main() {
       database: openTestDatabase(),
     );
     Finder count(int matches) =>
-        find.text('$matches of ${quests.length} quests');
+        find.text('$matches of ${visibleQuests.length} quests');
 
     await tester.enterText(find.byType(TextField), quest.title.toUpperCase());
     await tester.pumpAndSettle();
@@ -168,11 +168,11 @@ void main() {
     expect(count(0), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '');
-    final topic = quests.first.topic;
+    final topic = visibleQuests.first.topic;
     await tester.tap(find.widgetWithText(ChoiceChip, topic));
     await tester.pumpAndSettle();
     expect(
-      count(quests.where((quest) => quest.topic == topic).length),
+      count(visibleQuests.where((quest) => quest.topic == topic).length),
       findsOneWidget,
     );
   });

@@ -240,6 +240,13 @@ const quests = <SideQuest>[
   notificationDigestBatching,
 ];
 
+/// Quests a person can come across. Quarantined ones open only from history
+/// and saved quests.
+final visibleQuests = [
+  for (final quest in quests)
+    if (!quest.isQuarantined) quest,
+];
+
 final questsById = <String, SideQuest>{
   for (final quest in quests) quest.id: quest,
 };

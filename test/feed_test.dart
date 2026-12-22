@@ -8,6 +8,7 @@ import 'package:sidequest/feed/feed_screen.dart';
 import 'package:sidequest/feed/reel_card.dart';
 import 'package:sidequest/history/history_screen.dart';
 import 'package:sidequest/learning/progress_repository.dart';
+import 'package:sidequest/learning/quest_attempt.dart';
 import 'package:sidequest/library/library_screen.dart';
 
 import 'support.dart';
@@ -21,8 +22,10 @@ Future<void> _swipe(WidgetTester tester) async {
 }
 
 Future<void> _answer(WidgetTester tester) async {
-  final quest = _visibleQuest(tester);
-  await tester.tap(find.text(quest.options.first.label));
+  final choice = find.text(_visibleQuest(tester).options.first.label);
+  await tester.ensureVisible(choice);
+  await tester.pumpAndSettle();
+  await tester.tap(choice);
   await tester.pump();
   await tester.tap(find.text('Reveal the trade-off'));
   await tester.pumpAndSettle();
@@ -65,19 +68,21 @@ void main() {
     await closeScreen(tester);
   });
 
-  testWidgets('every card shown is in the history', (tester) async {
+  testWidgets('history has answered cards but not the ones swiped past', (
+    tester,
+  ) async {
     final database = openTestDatabase();
     await pumpScreen(tester, const FeedScreen(), database: database);
-    final shown = [_visibleQuest(tester)];
     await _swipe(tester);
-    shown.add(_visibleQuest(tester));
+    final answered = _visibleQuest(tester);
+    await _answer(tester);
     await closeScreen(tester);
 
     await pumpScreen(tester, const HistoryScreen(), database: database);
 
-    for (final quest in shown) {
-      expect(find.text(quest.title), findsOneWidget);
-    }
+    expect(find.text('Opened · not answered yet'), findsNothing);
+    expect(find.text(answered.title), findsOneWidget);
+    expect(find.text('Completed · opened 1 time'), findsOneWidget);
     await closeScreen(tester);
   });
 
@@ -98,7 +103,7 @@ void main() {
 
     expect(find.text('0/3 done'), findsOneWidget);
     expect(
-      find.textContaining('1/${quests.length - 1}', findRichText: true),
+      find.textContaining('1/${visibleQuests.length - 1}', findRichText: true),
       findsOneWidget,
     );
     await closeScreen(tester);
@@ -194,20 +199,25 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    final last = tester
+        .widget<ReelCard>(find.byType(ReelCard))
+        .attempt
+        .options
+        .last;
     await drag(-2000);
     expect(_visibleQuest(tester), quest);
-    await tester.tap(find.text(quest.options.last.label));
+    await tester.tap(find.text(last.label));
     await tester.pump();
     await tester.tap(find.text('Reveal the trade-off'));
     await tester.pumpAndSettle();
     expect(
       tester
           .getRect(choices)
-          .overlaps(tester.getRect(find.text(quest.options.last.feedback))),
+          .overlaps(tester.getRect(find.text(last.feedback))),
       isTrue,
     );
 
-    await drag(-2000);
+    // The result is the last thing on the card, so this is already the end.
     await drag(-100);
     expect(_visibleQuest(tester), isNot(quest));
 
@@ -233,8 +243,11 @@ void main() {
                   quest: quest,
                   reason: 'Due review',
                   position: '10/58',
-                  selected: 0,
-                  revealed: true,
+                  attempt: QuestAttempt(
+                    options: quest.options,
+                    choice: quest.options.first,
+                    isAnswered: true,
+                  ),
                   onSelect: (_) {},
                   onReveal: () {},
                 ),

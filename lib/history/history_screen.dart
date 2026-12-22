@@ -12,7 +12,7 @@ import '../ui/widgets.dart';
 enum _HistoryFilter {
   all('All'),
   completed('Completed'),
-  needsReview('Needs review'),
+  due('Due'),
   saved('Saved');
 
   const _HistoryFilter(this.label);
@@ -46,7 +46,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           (card) => switch (filter) {
             _HistoryFilter.all => true,
             _HistoryFilter.completed => card.entry.isCompleted,
-            _HistoryFilter.needsReview => card.due,
+            _HistoryFilter.due => card.due,
             _HistoryFilter.saved => saved.contains(card.quest.id),
           },
         )
@@ -91,7 +91,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             borderColor: due
                 ? Palette.amber.withValues(alpha: .55)
                 : Palette.lime.withValues(alpha: .28),
-            status: due
+            status: quest.isQuarantined
+                ? quest.state.label
+                : due
                 ? 'Due for review'
                 : entry.isCompleted
                 ? 'Completed · opened ${entry.reopenCount + 1} '

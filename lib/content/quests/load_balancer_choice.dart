@@ -64,6 +64,9 @@ const loadBalancerChoice = SideQuest(
   interviewFollowup:
       'Why might you put an L4 load balancer in front of your L7 load balancers instead of exposing the L7 layer directly to the internet?',
   status: VerificationStatus.publiclyDocumented,
+  state: PublicationState.quarantined,
+  problem:
+      'The story is about one overloaded server. The answer compares two kinds of load balancer, and that choice would not fix it.',
   sources: [
     Source(
       'AWS documentation: Elastic Load Balancing (ALB vs NLB)',

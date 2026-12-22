@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/catalog.dart';
 import '../content/side_quest.dart';
 import '../learning/concept_state.dart';
 import '../learning/progress_repository.dart';
+import '../learning/quest_attempt.dart';
 import '../learning/rank_quests.dart';
 import 'feed_repository.dart';
 
@@ -17,7 +19,7 @@ final feedProvider = FutureProvider.autoDispose<Feed>((ref) async {
   final states = await ref.read(conceptStatesProvider.future);
   final history = await ref.read(questHistoryProvider.future);
   final ranked = rankQuests(
-    quests: quests,
+    quests: visibleQuests,
     states: states,
     completedIds: {
       for (final entry in history)
@@ -29,13 +31,33 @@ final feedProvider = FutureProvider.autoDispose<Feed>((ref) async {
     now,
     choose: () => ranked.take(_questsPerDay).map((quest) => quest.id),
   );
-  final today = [for (final id in plan) ?questsById[id]];
-  final cards = [
-    for (final quest in today) FeedCard(quest, 'Today'),
-    for (final quest in ranked)
-      if (!today.contains(quest)) FeedCard(quest, _reason(quest, states, now)),
+  final today = [
+    for (final id in plan)
+      if (questsById[id] case final quest? when !quest.isQuarantined) quest,
   ];
   final position = await repository.position();
+  final justAnswered = history.any(
+    (entry) =>
+        entry.questId == position &&
+        DateUtils.isSameDay(entry.completedAt, now),
+  );
+  final last = justAnswered ? questsById[position] : null;
+  final reasons = {
+    for (final quest in today) quest: 'Today',
+    // Ranking drops an answered quest, but its result may still be on screen.
+    if (last != null && !last.isQuarantined && !today.contains(last))
+      last: 'Answered',
+  };
+  for (final quest in ranked) {
+    reasons.putIfAbsent(quest, () => _reason(quest, states, now));
+  }
+  final attempts = await ref
+      .read(progressRepositoryProvider)
+      .attempts(reasons.keys, now);
+  final cards = [
+    for (final MapEntry(key: quest, value: reason) in reasons.entries)
+      FeedCard(quest, reason, attempts[quest.id]!),
+  ];
   final start = cards.indexWhere((card) => card.quest.id == position);
   return Feed(
     openedAt: now,
@@ -46,11 +68,14 @@ final feedProvider = FutureProvider.autoDispose<Feed>((ref) async {
 });
 
 class FeedCard {
-  const FeedCard(this.quest, this.reason);
+  const FeedCard(this.quest, this.reason, this.attempt);
   final SideQuest quest;
 
   /// Why the quest is in the feed, in words the user sees.
   final String reason;
+
+  /// Where the user was when the feed opened.
+  final QuestAttempt attempt;
 }
 
 class Feed {

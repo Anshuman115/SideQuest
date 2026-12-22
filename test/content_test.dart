@@ -114,6 +114,38 @@ void main() {
     expect(concepts, hasLength(authoredConcepts.length));
   });
 
+  test('IDs stored on phones never disappear', () {
+    final current = {
+      for (final quest in quests) ...[
+        'quest ${quest.id}',
+        for (final option in quest.options) 'option ${quest.id}/${option.id}',
+      ],
+      for (final concept in concepts) 'concept ${concept.id}',
+    };
+
+    expect(
+      current,
+      File('test/fixtures/shipped_ids.txt').readAsLinesSync().toSet(),
+    );
+  });
+
+  test('only a quarantined quest says what is wrong with it', () {
+    for (final quest in quests) {
+      expect(quest.problem != null, quest.isQuarantined, reason: quest.id);
+    }
+  });
+
+  test('the best answer has no usual place in the list', () {
+    final places = [0, 0, 0, 0];
+    for (final quest in quests) {
+      places[quest
+          .optionsInOrder(0)
+          .indexWhere((option) => option.isCorrect)]++;
+    }
+
+    expect(places.every((count) => count <= quests.length / 2), isTrue);
+  });
+
   test('audited explanations keep their corrected guarantees', () {
     expect(
       questsById['webhook-exactly-once-illusion']!.answer,

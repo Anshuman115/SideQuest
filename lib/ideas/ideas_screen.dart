@@ -144,7 +144,7 @@ class _IdeaTile extends StatelessWidget {
             ),
             Text(
               label,
-              style: TextStyle(color: Palette.white(.42), fontSize: 12),
+              style: TextStyle(color: Palette.white(.62), fontSize: 12),
             ),
           ],
         ),

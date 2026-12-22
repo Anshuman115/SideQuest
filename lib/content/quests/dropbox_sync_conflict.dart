@@ -66,6 +66,9 @@ const dropboxSyncConflict = SideQuest(
   interviewFollowup:
       'For which file types could you actually attempt an automatic three-way merge instead of creating a conflicted copy, and what would that require from the file format?',
   status: VerificationStatus.publiclyDocumented,
+  state: PublicationState.quarantined,
+  problem:
+      'The story is about playing a video, but the question is about two people editing the same file.',
   sources: [
     Source(
       'Dropbox Tech Blog: sync engine design',

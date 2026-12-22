@@ -168,7 +168,7 @@ class _Review extends StatelessWidget {
           const SizedBox(height: 7),
           Text(
             'Model: ${review.model}',
-            style: TextStyle(fontSize: 10, color: Palette.white(.4)),
+            style: TextStyle(fontSize: 10, color: Palette.white(.62)),
           ),
           TextButton(
             onPressed: onReviewAgain,

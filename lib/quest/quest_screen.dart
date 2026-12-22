@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ai/ai_configuration.dart';
 import '../content/catalog.dart';
 import '../content/side_quest.dart';
+import '../feed/feed_repository.dart';
 import '../learning/progress_repository.dart';
+import '../learning/quest_attempt.dart';
 import '../mentor/mentor_sheet.dart';
 import '../saved/bookmark_repository.dart';
 import '../ui/palette.dart';
 import '../ui/widgets.dart';
 import 'quest_reveal.dart';
+import 'save_answer.dart';
 
 class QuestScreen extends ConsumerStatefulWidget {
   const QuestScreen({super.key, required this.quest});
@@ -25,18 +28,28 @@ class QuestScreen extends ConsumerStatefulWidget {
 }
 
 class _QuestScreenState extends ConsumerState<QuestScreen> {
-  QuestOption? selected;
-  bool revealed = false;
+  /// Null until the stored progress has been read.
+  QuestAttempt? attempt;
 
   @override
   void initState() {
     super.initState();
     ref.read(progressRepositoryProvider).recordOpened(widget.quest.id);
+    _load();
+  }
+
+  Future<void> _load() async {
+    final quest = widget.quest;
+    final attempts = await ref.read(progressRepositoryProvider).attempts([
+      quest,
+    ], DateTime.now());
+    if (mounted) setState(() => attempt = attempts[quest.id]);
   }
 
   @override
   Widget build(BuildContext context) {
     final quest = widget.quest;
+    final attempt = this.attempt;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -49,7 +62,12 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
               quest.eyebrow,
               color: Theme.of(context).colorScheme.primary,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 6),
+            Text(
+              quest.state.note,
+              style: TextStyle(fontSize: 13, color: Palette.white(.62)),
+            ),
+            const SizedBox(height: 14),
             const SectionLabel('THE INCIDENT', size: 10),
             const SizedBox(height: 8),
             Text(
@@ -78,33 +96,55 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
               borderColor: Palette.white(.09),
             ),
             const SizedBox(height: 26),
-            _HldFrame(quest: quest),
-            const SizedBox(height: 18),
-            if (revealed) ..._afterReveal(quest) else ..._beforeReveal(quest),
+            if (attempt != null)
+              if (quest.isQuarantined)
+                _Withdrawn(quest: quest, choice: attempt.choice)
+              else if (attempt.isAnswered)
+                ..._afterReveal(quest, attempt)
+              else
+                ..._beforeReveal(quest, attempt),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _beforeReveal(SideQuest quest) => [
+  List<Widget> _beforeReveal(SideQuest quest, QuestAttempt attempt) => [
     const SectionLabel('WHAT DO YOU THINK?'),
+    if (!attempt.counts) ...[
+      const SizedBox(height: 6),
+      Text(
+        'This is practice. Your first answer is the one that counts.',
+        style: TextStyle(color: Palette.white(.65)),
+      ),
+    ],
     const SizedBox(height: 12),
-    for (final option in quest.options)
-      _Choice(
-        label: option.label,
-        selected: option == selected,
-        onTap: () => setState(() => selected = option),
+    for (final option in attempt.options)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: ChoiceTile(
+          label: option.label,
+          selected: option == attempt.choice,
+          onTap: () => _select(option),
+        ),
       ),
     const SizedBox(height: 18),
     _PrimaryButton(
       label: 'Check my answer',
-      onPressed: selected == null ? null : _reveal,
+      onPressed: attempt.choice == null ? null : _reveal,
     ),
   ];
 
-  List<Widget> _afterReveal(SideQuest quest) => [
-    QuestReveal(quest: quest, choice: selected!),
+  List<Widget> _afterReveal(SideQuest quest, QuestAttempt attempt) => [
+    QuestReveal(quest: quest, choice: attempt.choice!),
+    const SizedBox(height: 18),
+    OutlinedButton.icon(
+      onPressed: () => setState(
+        () => this.attempt = QuestAttempt.practice(quest, DateTime.now()),
+      ),
+      icon: const Icon(Icons.replay),
+      label: const Text('Try it again'),
+    ),
     const SizedBox(height: 24),
     ..._related(quest),
     const SizedBox(height: 14),
@@ -120,7 +160,7 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
   ];
 
   List<Widget> _related(SideQuest quest) {
-    final related = quests
+    final related = visibleQuests
         .where(
           (other) =>
               other != quest && other.concepts.any(quest.concepts.contains),
@@ -136,9 +176,20 @@ class _QuestScreenState extends ConsumerState<QuestScreen> {
     ];
   }
 
+  void _select(QuestOption choice) {
+    setState(() => attempt = attempt!.choose(choice));
+    if (!attempt!.counts) return;
+    ref.read(progressRepositoryProvider).saveDraft(widget.quest.id, choice);
+    // Discover opens here if the app closes before the quest is finished.
+    ref.read(feedRepositoryProvider).savePosition(widget.quest.id);
+  }
+
   void _reveal() {
-    setState(() => revealed = true);
-    ref.read(progressRepositoryProvider).recordAnswer(widget.quest, selected!);
+    final answered = attempt!.answer();
+    setState(() => attempt = answered);
+    if (answered.counts) {
+      saveAnswer(context, ref, widget.quest, answered.choice!);
+    }
   }
 }
 
@@ -148,20 +199,22 @@ class _TopBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final saved = ref.watch(bookmarkedIdsProvider).valueOrNull ?? const {};
+    final saved =
+        ref.watch(bookmarkedIdsProvider).valueOrNull?.contains(quest.id) ??
+        false;
     return Row(
       children: [
         IconButton(
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back),
         ),
         const Spacer(),
         IconButton(
+          tooltip: saved ? 'Remove from saved' : 'Save quest',
           onPressed: () =>
               ref.read(bookmarkRepositoryProvider).toggle(quest.id),
-          icon: Icon(
-            saved.contains(quest.id) ? Icons.bookmark : Icons.bookmark_outline,
-          ),
+          icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
         ),
         const SizedBox(width: 4),
         Text(quest.estimate, style: TextStyle(color: Palette.white(.55))),
@@ -206,35 +259,30 @@ class _Prompt extends StatelessWidget {
   );
 }
 
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+/// Stands in for the choices and the explanation, which may be wrong.
+class _Withdrawn extends StatelessWidget {
+  const _Withdrawn({required this.quest, required this.choice});
+  final SideQuest quest;
+  final QuestOption? choice;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TapPanel(
-      onTap: onTap,
-      color: selected ? Palette.limeSelected : Palette.surface,
-      borderColor: selected ? Palette.lime : Palette.white(.1),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-          ),
-          if (selected) const Icon(Icons.check_circle, color: Palette.lime),
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AccentPanel(
+        label: 'WHAT WAS WRONG',
+        accent: Palette.pink,
+        child: Prose(quest.problem!),
       ),
-    ),
+      if (choice != null) ...[
+        const SizedBox(height: 14),
+        AccentPanel(
+          label: 'YOUR ANSWER',
+          accent: Palette.sky,
+          child: Prose(choice!.label),
+        ),
+      ],
+    ],
   );
 }
 
@@ -255,85 +303,3 @@ class _PrimaryButton extends StatelessWidget {
   );
 }
 
-class _HldFrame extends StatelessWidget {
-  const _HldFrame({required this.quest});
-  final SideQuest quest;
-
-  @override
-  Widget build(BuildContext context) {
-    final tools = quest.referenceTools;
-    return Panel(
-      color: Palette.sunken,
-      borderColor: Palette.white(.08),
-      padding: 14,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SectionLabel(
-            'HLD INTERVIEW FRAME',
-            color: Palette.teal,
-            size: 10,
-          ),
-          const SizedBox(height: 7),
-          Text(
-            'Start with RPS and storage estimates. Name the API and data model. Pick consistency and partitioning. Design retries, backpressure, observability, and the trade-off.',
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.35,
-              color: Palette.white(.68),
-            ),
-          ),
-          const SizedBox(height: 11),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final name in [
-                'Requirements',
-                'Capacity planning',
-                'API contract',
-                'Failure modes',
-                for (final concept in quest.concepts) concept.name,
-              ])
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Palette.teal.withValues(alpha: .1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Palette.paleTeal,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (tools.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            const SectionLabel(
-              'REFERENCE TOOLS',
-              color: Palette.amber,
-              size: 10,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              tools.join('  ·  '),
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.3,
-                color: Palette.white(.62),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}

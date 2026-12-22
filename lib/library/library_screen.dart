@@ -22,7 +22,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     Palette.pink,
     Palette.teal,
   ];
-  static final _topics = {for (final quest in quests) quest.topic};
+  static final _topics = {for (final quest in visibleQuests) quest.topic};
   String query = '';
 
   /// Null shows every topic.
@@ -30,7 +30,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final matches = quests.where(_matches).toList();
+    final matches = visibleQuests.where(_matches).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Quest library')),
       body: ListView(
@@ -42,7 +42,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${matches.length} of ${quests.length} quests',
+            '${matches.length} of ${visibleQuests.length} quests',
             style: TextStyle(color: Palette.white(.58)),
           ),
           const SizedBox(height: 16),
@@ -130,7 +130,7 @@ class _LibraryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SectionLabel('INTERVIEW PROMPT', color: Palette.white(.45), size: 10),
+          SectionLabel('INTERVIEW PROMPT', color: Palette.white(.62), size: 10),
           const SizedBox(height: 4),
           Text(
             quest.title,
@@ -145,9 +145,11 @@ class _LibraryCard extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              Text(
-                'Interview drill · ${quest.estimate}',
-                style: TextStyle(color: accent, fontWeight: FontWeight.w800),
+              Flexible(
+                child: Text(
+                  '${quest.state.label} · ${quest.estimate}',
+                  style: TextStyle(color: accent, fontWeight: FontWeight.w800),
+                ),
               ),
               const SizedBox(width: 6),
               const Icon(Icons.arrow_forward, size: 16),

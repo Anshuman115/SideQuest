@@ -13,18 +13,16 @@ The app also needed a clear return cue tied to the next decision, not only a pro
 ## What changed
 
 - Home now starts with a short decision reel.
-- Each reel card has a hook, one concept tag, one question, answer choices, and a reveal button.
+- Each reel card has a hook, one question, answer choices, and a reveal button.
 - The selected answer is saved to the existing progress and review system.
 - A user can swipe to the next decision without opening a long page.
 - The duplicate daily cards were removed from the home screen.
-- The reel is shorter and keeps one concept tag instead of a row of small tags.
+- Cards show no concept tags before the answer, because a tag can give it away.
 - Every decision shows why it appeared, such as `Today`, `Due review`, or `Weak spot`.
 - A three-decision recap gives one takeaway and a direct path back to the reel.
 - On 320 pixel phones, nonessential labels give way to the choices.
-- Choices show their full text. They scroll when a small phone cannot fit them all.
-- Narrow cards keep a small numbered architecture strip, so the diagram cue remains visible.
-- A daily local reminder points to one short HLD interview drill.
-- Android notification permission and core library desugaring are configured.
+- Text is never cut off. The card scrolls when a small phone cannot fit it all.
+- The daily reminder is off until people can choose its time.
 
 The full quest remains available after the quick reveal. This keeps depth without making depth the entry price.
 

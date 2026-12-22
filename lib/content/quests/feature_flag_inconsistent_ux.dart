@@ -64,6 +64,9 @@ const featureFlagInconsistentUx = SideQuest(
   interviewFollowup:
       'How would you ensure two devices use the same canonical identity and rule version, and what evaluation metadata would you log when they disagree?',
   status: VerificationStatus.publiclyDocumented,
+  state: PublicationState.quarantined,
+  problem:
+      'The story shows one person switching between versions, which is a bug. The answer explains two different people and calls it normal.',
   sources: [
     Source(
       'LaunchDarkly documentation, "Percentage rollouts"',

@@ -47,5 +47,6 @@ class ConceptState {
 
 extension QuestReview on SideQuest {
   bool isDue(ConceptStates states, DateTime now) =>
+      !isQuarantined &&
       concepts.any((concept) => states[concept.id]?.isDue(now) ?? false);
 }

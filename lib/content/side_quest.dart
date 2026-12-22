@@ -1,13 +1,17 @@
+import 'dart:math';
+
 import 'concept.dart';
 
-/// How sure we are that a real system works the way the quest describes.
+/// What the author says the quest rests on. It does not mean anyone checked.
 enum VerificationStatus {
-  engineeringInference('ENGINEERING REASONING'),
-  publiclyDocumented('SOURCE-BACKED'),
-  hypothetical('TEACHING EXAMPLE');
+  engineeringInference,
+  publiclyDocumented,
+  hypothetical,
+}
 
   const VerificationStatus(this.label);
   final String label;
+  final String note;
 }
 
 class QuestOption {
@@ -58,6 +62,8 @@ class SideQuest {
     required this.interviewFollowup,
     required this.status,
     required this.sources,
+    this.state = PublicationState.needsReview,
+    this.problem,
   });
 
   /// History, bookmarks and transcripts are stored under this ID, so it must
@@ -83,6 +89,21 @@ class SideQuest {
   final String interviewFollowup;
   final VerificationStatus status;
   final List<Source> sources;
+  final PublicationState state;
+
+  /// What is wrong with a quarantined quest, in words its readers see.
+  final String? problem;
+
+  bool get isQuarantined => state == PublicationState.quarantined;
+
+  /// The same [attempt] always gives the same order.
+  List<QuestOption> optionsInOrder(int attempt) {
+    final seed = id.codeUnits.fold(
+      attempt,
+      (hash, unit) => (hash * 31 + unit) & 0x3fffffff,
+    );
+    return [...options]..shuffle(Random(seed));
+  }
 
   String get estimate => '$minutes min';
   String get eyebrow => '$topic · $minutes MIN';

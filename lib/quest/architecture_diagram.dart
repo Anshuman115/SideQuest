@@ -79,7 +79,7 @@ class _Node extends StatelessWidget {
       ),
       child: Ink(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
         decoration: BoxDecoration(
           color: Palette.raised,
           border: Border.all(color: Palette.teal.withValues(alpha: .34)),

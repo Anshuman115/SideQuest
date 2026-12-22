@@ -69,9 +69,5 @@ const databaseLeaderCrash = SideQuest(
       'Raft Consensus Algorithm paper (Ongaro and Ousterhout)',
       'https://raft.github.io/raft.pdf',
     ),
-    Source(
-      'etcd documentation: Raft',
-      'https://etcd.io/docs/v3.5/learning/why/',
-    ),
   ],
 );

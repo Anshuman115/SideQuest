@@ -65,6 +65,9 @@ const clockSkewLockTtl = SideQuest(
   interviewFollowup:
       'Why do monotonic elapsed-time checks and a drift margin reduce risk, while only a token-aware protected resource can reject a stale writer?',
   status: VerificationStatus.publiclyDocumented,
+  state: PublicationState.quarantined,
+  problem:
+      'The question asks about clocks that disagree. The answer is about a server that paused while it held a lock.',
   sources: [
     Source(
       'Martin Kleppmann, "How to do distributed locking"',

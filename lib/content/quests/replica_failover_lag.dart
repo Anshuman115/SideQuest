@@ -64,5 +64,8 @@ const replicaFailoverLag = SideQuest(
   interviewFollowup:
       'How would you implement read-your-writes consistency without routing every single read from that user to the primary forever?',
   status: VerificationStatus.engineeringInference,
+  state: PublicationState.quarantined,
+  problem:
+      'The story is about writes lost in a failover, but the answer is about slow copies. Reading from the main database cannot bring lost writes back.',
   sources: [],
 );

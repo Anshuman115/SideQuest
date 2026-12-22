@@ -134,7 +134,7 @@ const fencingToken = Concept(
   eli5Definition:
       "A bouncer stamps a new, higher number on your hand each time you re-enter the club; if someone shows up with an old number, the doorman at the bar knows to refuse them even if they still think they're inside.",
   technicalDefinition:
-      'When a client acquires a lock or lease, the lock service (ZooKeeper, etcd, Redis with Redlock) returns a token that strictly increases on every acquisition; the client must send this token with every write to the protected resource, and the resource rejects any token lower than the highest one it has already seen. This closes the gap where a client whose lock expired (due to a GC pause or clock skew) keeps writing under the mistaken belief it still holds the lock.',
+      'When a client acquires a lock or lease, the lock service returns a token that strictly increases on every acquisition, such as a ZooKeeper zxid or an etcd revision. Redlock on Redis does not provide one. The client must send this token with every write to the protected resource, and the resource rejects any token lower than the highest one it has already seen. This closes the gap where a client whose lock expired (due to a GC pause or clock skew) keeps writing under the mistaken belief it still holds the lock.',
   whyItExists: [
     'A lock alone does not stop a client that assumes it still holds the lock after it has actually expired',
     'GC pauses and clock skew make "I still think I hold the lock" a real and common failure mode',

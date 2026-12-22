@@ -63,10 +63,5 @@ const instagramExploreFanout = SideQuest(
   interviewFollowup:
       'How would you handle a user un-following someone right after that person posts; does the stale fanned-out entry get cleaned up?',
   status: VerificationStatus.engineeringInference,
-  sources: [
-    Source(
-      'Twitter Engineering Blog: Timelines at scale',
-      'https://blog.x.com/engineering/en_us/a/2012/caching-with-twemcache',
-    ),
-  ],
+  sources: [],
 );

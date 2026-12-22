@@ -109,10 +109,10 @@ const quorumReadsWrites = Concept(
   eli5Definition:
       'A committee decision only counts once a majority of members have signed off, so no single absent member can block or silently override the decision.',
   technicalDefinition:
-      'In an N-replica system, writes acknowledged by W replicas and reads confirmed by R replicas guarantee strong consistency when W + R > N, because any read quorum and write quorum must overlap in at least one up-to-date replica; tuning W and R trades latency and availability against consistency.',
+      'In an N-replica system, writes acknowledged by W replicas and reads confirmed by R replicas share at least one replica when W + R > N. So a read reaches a replica that has the last completed write, and versions tell it which value is newest. This alone is not strong consistency: writes at the same moment, failed writes and clock-based versions can still cause surprises. Tuning W and R trades latency and availability against consistency.',
   whyItExists: [
     'Waiting for all N replicas hurts availability; trusting just one risks stale or lost data',
-    'Quorum overlap mathematically guarantees a read sees the latest write without needing every replica',
+    'Overlap lets a read reach the last completed write without asking every replica',
     'Lets operators tune the consistency/latency/availability tradeoff per query',
   ],
   examples: [
@@ -259,14 +259,14 @@ const multiRegionActiveActive = Concept(
   eli5Definition:
       "Two bank branches on opposite sides of a city, both able to update the same customer's balance at the same time, instead of one branch having to fax the other before making any change.",
   technicalDefinition:
-      'Active-active requires either partitioning writes by key so each key has one owning region (avoiding conflicts by construction), or accepting concurrent writes to the same key in different regions and resolving conflicts after the fact via last-write-wins, CRDTs, or application-level merge logic; cross-region replication is necessarily asynchronous given speed-of-light latency, so a brief window of divergence between regions is unavoidable. This is fundamentally a CAP theorem tradeoff: active-active chooses availability and partition tolerance over strict consistency across regions.',
+      'Active-active requires either partitioning writes by key so each key has one owning region (avoiding conflicts by construction), or accepting concurrent writes to the same key in different regions and resolving conflicts after the fact via last-write-wins, CRDTs, or application-level merge logic; replication between regions is often asynchronous, because waiting for another region makes every write slower. Regions can then disagree for a short time. Some systems wait for another region and stay consistent, at the cost of slower writes and fewer available writes when regions cannot reach each other.',
   whyItExists: [
     'Users on opposite sides of the globe get poor latency if every write must round-trip to one primary region',
     'A single active region is a large blast radius; losing that region means losing all writes globally',
     'Regulatory data residency requirements sometimes require writes to be accepted locally in-region',
   ],
   examples: [
-    'Amazon DynamoDB Global Tables accepting writes in multiple regions with last-writer-wins conflict resolution',
+    'Amazon DynamoDB Global Tables, which use last-writer-wins by default and also offer a strongly consistent mode',
     'Cassandra multi-datacenter clusters accepting writes in every datacenter with tunable consistency',
   ],
   whenNotToUse:

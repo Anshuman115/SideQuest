@@ -94,7 +94,7 @@ class TapPanel extends StatelessWidget {
     this.radius = 16,
   });
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
   final Color color;
   final Color? borderColor;
@@ -113,6 +113,58 @@ class TapPanel extends StatelessWidget {
         border: Border.all(color: borderColor ?? Palette.white(.08)),
       ),
       child: child,
+    ),
+  );
+}
+
+/// One answer in a set where only one can be chosen.
+class ChoiceTile extends StatelessWidget {
+  const ChoiceTile({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+
+  /// Null once the answer is final.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: TapPanel(
+        onTap: onTap,
+        padding: 14,
+        color: selected ? Palette.limeSelected : Palette.surface,
+        borderColor: selected ? Palette.lime : Palette.white(.1),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 20,
+              color: selected ? Palette.lime : Palette.white(.62),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

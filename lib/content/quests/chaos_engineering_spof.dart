@@ -73,7 +73,7 @@ const chaosEngineeringSpof = SideQuest(
   status: VerificationStatus.hypothetical,
   sources: [
     Source(
-      'Netflix Technology Blog, Chaos Engineering',
+      'Netflix Technology Blog, "The Netflix Simian Army"',
       'https://netflixtechblog.com/the-netflix-simian-army-16e57fbab116',
     ),
     Source('Principlesofchaos.org', 'https://principlesofchaos.org/'),

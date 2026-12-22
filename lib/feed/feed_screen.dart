@@ -6,6 +6,7 @@ import '../content/side_quest.dart';
 import '../interview/interview_screen.dart';
 import '../learning/progress_repository.dart';
 import '../library/library_screen.dart';
+import '../quest/save_answer.dart';
 import '../ui/palette.dart';
 import 'feed.dart';
 import 'feed_repository.dart';
@@ -19,32 +20,17 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feed = ref.watch(feedProvider).valueOrNull;
     final history = ref.watch(questHistoryProvider).valueOrNull ?? const [];
-    return Stack(
-      fit: StackFit.expand,
+    return Column(
       children: [
+        _Header(
+          progress: feed == null
+              ? ''
+              : '${feed.doneToday(history)}/${feed.today.length} done',
+        ),
         if (feed != null)
-          feed.cards.isEmpty ? const _CaughtUp() : _Reel(feed: feed),
-        const IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.center,
-                colors: [Color(0xE6151A16), Colors.transparent],
-              ),
-            ),
+          Expanded(
+            child: feed.cards.isEmpty ? const _CaughtUp() : _Reel(feed: feed),
           ),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: _Header(
-            progress: feed == null
-                ? ''
-                : '${feed.doneToday(history)}/${feed.today.length} done',
-          ),
-        ),
       ],
     );
   }
@@ -71,106 +57,76 @@ class _Header extends StatelessWidget {
   final String progress;
 
   @override
-  Widget build(BuildContext context) {
-    const hint = TextStyle(
-      color: Palette.lime,
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-    );
-    final roomy = MediaQuery.sizeOf(context).width >= 368;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const _Logo(),
-              if (roomy) ...[
-                const SizedBox(width: 10),
-                const Text(
-                  'sidequest',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1,
-                  ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const _Logo(),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'sidequest',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1,
                 ),
-              ],
-              const Spacer(),
-              _HeaderAction(
-                icon: Icons.search,
-                tooltip: 'Browse quests',
-                open: (_) => const LibraryScreen(),
               ),
-              _HeaderAction(
-                icon: Icons.psychology_alt_outlined,
-                tooltip: 'Interview Brain',
-                open: (_) => const InterviewScreen(),
-              ),
-              _HeaderAction(
-                icon: Icons.settings_outlined,
-                tooltip: 'AI Settings',
-                open: (_) => const AiSettingsScreen(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Make one system decision at a time.',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 20,
-              height: 1,
-              fontWeight: FontWeight.w900,
-              letterSpacing: -1,
             ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            'Swipe, choose, and see what the choice costs.',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 12, color: Palette.white(.62)),
-          ),
-          const SizedBox(height: 5),
-          Row(
+            _HeaderAction(
+              icon: Icons.search,
+              tooltip: 'Browse quests',
+              open: (_) => const LibraryScreen(),
+            ),
+            _HeaderAction(
+              icon: Icons.psychology_alt_outlined,
+              tooltip: 'Interview Brain',
+              open: (_) => const InterviewScreen(),
+            ),
+            _HeaderAction(
+              icon: Icons.settings_outlined,
+              tooltip: 'AI Settings',
+              open: (_) => const AiSettingsScreen(),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Row(
             children: [
               const Text(
                 'Today',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
               ),
               const SizedBox(width: 8),
-              Expanded(
+              const Expanded(
                 child: Text(
-                  roomy ? 'Swipe one decision' : '',
+                  'Swipe up for the next one',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: hint,
+                  style: TextStyle(
+                    color: Palette.lime,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 progress,
-                style: TextStyle(color: Palette.white(.5), fontSize: 12),
+                style: TextStyle(color: Palette.white(.62), fontSize: 12),
               ),
-              if (roomy) ...const [
-                SizedBox(width: 10),
-                Text('Swipe up', style: hint),
-                SizedBox(width: 4),
-                Icon(
-                  Icons.keyboard_arrow_up_rounded,
-                  color: Palette.lime,
-                  size: 18,
-                ),
-              ],
             ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
 
 class _Logo extends StatelessWidget {
@@ -199,20 +155,12 @@ class _HeaderAction extends StatelessWidget {
   final WidgetBuilder open;
 
   @override
-  Widget build(BuildContext context) {
-    final narrow = MediaQuery.sizeOf(context).width < 430;
-    return IconButton(
-      icon: Icon(icon),
-      tooltip: tooltip,
-      iconSize: narrow ? 20 : 24,
-      padding: EdgeInsets.zero,
-      constraints: narrow
-          ? const BoxConstraints.tightFor(width: 34, height: 34)
-          : null,
-      onPressed: () =>
-          Navigator.of(context).push(MaterialPageRoute(builder: open)),
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    icon: Icon(icon),
+    tooltip: tooltip,
+    onPressed: () =>
+        Navigator.of(context).push(MaterialPageRoute(builder: open)),
+  );
 }
 
 class _Reel extends ConsumerStatefulWidget {
@@ -225,14 +173,16 @@ class _Reel extends ConsumerStatefulWidget {
 
 class _ReelState extends ConsumerState<_Reel> {
   late final controller = PageController(initialPage: widget.feed.startIndex);
-  final selected = <String, int>{};
-  final revealed = <String>{};
+  late final attempts = {
+    for (final card in widget.feed.cards) card.quest.id: card.attempt,
+  };
+  int answeredThisVisit = 0;
 
   @override
   void initState() {
     super.initState();
     // The page view reports only later pages, not the one it starts on.
-    _pageChanged(widget.feed.cards[widget.feed.startIndex].quest);
+    _savePosition(widget.feed.cards[widget.feed.startIndex].quest);
   }
 
   @override
@@ -244,16 +194,15 @@ class _ReelState extends ConsumerState<_Reel> {
   @override
   Widget build(BuildContext context) {
     final cards = widget.feed.cards;
-    final short = MediaQuery.sizeOf(context).height < 700;
     return PageView.builder(
       controller: controller,
       scrollDirection: Axis.vertical,
       itemCount: cards.length,
-      onPageChanged: (index) => _pageChanged(cards[index].quest),
+      onPageChanged: (index) => _savePosition(cards[index].quest),
       itemBuilder: (context, index) {
         final FeedCard(:quest, :reason) = cards[index];
         return Padding(
-          padding: EdgeInsets.fromLTRB(14, short ? 110 : 124, 14, 14),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
@@ -268,10 +217,8 @@ class _ReelState extends ConsumerState<_Reel> {
                   quest: quest,
                   reason: reason,
                   position: '${index + 1}/${cards.length}',
-                  selected: selected[quest.id],
-                  revealed: revealed.contains(quest.id),
-                  onSelect: (value) =>
-                      setState(() => selected[quest.id] = value),
+                  attempt: attempts[quest.id]!,
+                  onSelect: (choice) => _select(quest, choice),
                   onReveal: () => _reveal(quest),
                 ),
               ),
@@ -282,16 +229,20 @@ class _ReelState extends ConsumerState<_Reel> {
     );
   }
 
-  void _pageChanged(SideQuest quest) {
-    ref.read(progressRepositoryProvider).recordOpened(quest.id);
-    ref.read(feedRepositoryProvider).savePosition(quest.id);
+  void _savePosition(SideQuest quest) =>
+      ref.read(feedRepositoryProvider).savePosition(quest.id);
+
+  void _select(SideQuest quest, QuestOption choice) {
+    setState(() => attempts[quest.id] = attempts[quest.id]!.choose(choice));
+    ref.read(progressRepositoryProvider).saveDraft(quest.id, choice);
   }
 
   void _reveal(SideQuest quest) {
-    final choice = quest.options[selected[quest.id]!];
-    setState(() => revealed.add(quest.id));
-    ref.read(progressRepositoryProvider).recordAnswer(quest, choice);
-    if (revealed.length == decisionsBeforeRecap) {
+    final attempt = attempts[quest.id]!.answer();
+    final choice = attempt.choice!;
+    setState(() => attempts[quest.id] = attempt);
+    if (attempt.counts) saveAnswer(context, ref, quest, choice);
+    if (++answeredThisVisit == decisionsBeforeRecap) {
       showSessionRecap(context, choice.feedback);
     }
   }

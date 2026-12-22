@@ -63,5 +63,8 @@ const urlShortenerCollisions = SideQuest(
   interviewFollowup:
       'How would you design analytics (click counts) for a short link without turning every redirect into a synchronous write?',
   status: VerificationStatus.engineeringInference,
+  state: PublicationState.quarantined,
+  problem:
+      'Two of the choices are right. Giving each server its own range of IDs also keeps them unique.',
   sources: [],
 );

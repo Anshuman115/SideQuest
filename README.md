@@ -8,7 +8,7 @@ A Flutter app for short, curiosity-led system-design scenarios. The UI is a feed
 
 - Mobile-first dark UI with a daily discovery feed
 - Guess → short answer → simple version → deeper detail loop
-- Provenance labels for inference versus teaching architecture
+- Each quest says if it was checked, and withdrawn quests say what was wrong
 - Reusable idea entries and an idea map
 - Dozens of focused interview-style problems across payments, data, messaging, reliability, and scale
 - Fully on-device: progress lives in a local Drift (SQLite) database. No backend, account, or server setup
@@ -30,7 +30,7 @@ That is all you need. There is no build-time config or server. Content ships in 
 
 ## Learning history
 
-Opening a SideQuest records its latest-open time, reopen count, chosen answer, and completion time locally. Discover presents a compact daily set, while History keeps every opened quest accessible and sorts it by most recent activity.
+Opening or answering a SideQuest records its latest-open time, reopen count, chosen answer, and completion time locally. Swiping past it does not. A choice you have not checked yet is kept if you leave. Discover presents a compact daily set, while History keeps every opened quest accessible and sorts it by most recent activity.
 
 Completed SideQuests are removed from the normal discovery stream until one of their concepts becomes due for review. This keeps the feed fresh without losing anything the user has seen.
 

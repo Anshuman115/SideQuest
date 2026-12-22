@@ -195,7 +195,7 @@ class _SessionPageState extends ConsumerState<_SessionPage> {
         maxLength: 6000,
         decoration: InputDecoration(
           hintText: step.starter,
-          hintStyle: TextStyle(color: Palette.white(.3)),
+          hintStyle: TextStyle(color: Palette.white(.62)),
           border: const OutlineInputBorder(),
         ),
       ),

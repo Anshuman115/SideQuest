@@ -68,6 +68,9 @@ const contentModerationUploadPipeline = SideQuest(
   interviewFollowup:
       'For which categories of content would you choose to hold the upload invisible until async classification completes, rather than publish-then-takedown, and why?',
   status: VerificationStatus.engineeringInference,
+  state: PublicationState.quarantined,
+  problem:
+      'The story is about an upload limit, but the question is about checking images with a model.',
   sources: [
     Source(
       'Meta, PDQ and TMK+PDQF photo and video matching',

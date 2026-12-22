@@ -31,7 +31,7 @@ const grpcVsRestInternal = SideQuest(
       label:
           'It never matters; network latency dominates so completely that serialization format is noise.',
       feedback:
-          "At genuinely high internal call volume, serialization and connection-setup overhead is a measurable, real cost; companies like Google standardized internally on gRPC's predecessor specifically because this overhead was not noise at their scale.",
+          'It can matter. With large payloads or many calls, encoding can use a real share of CPU and bandwidth. Measure it before you decide either way.',
     ),
   ],
   answer:

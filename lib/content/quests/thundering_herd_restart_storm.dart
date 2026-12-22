@@ -8,7 +8,7 @@ const thunderingHerdRestartStorm = SideQuest(
   title:
       'Recovery brings every client back at once. How do you survive the herd?',
   hook:
-      'The network recovers.\n\nEvery service reconnects in the same second.\n\nThe database was healthy before the recovery and dead after it.\n\nWhy did recovery create the outage?',
+      'The network drops for two seconds, then recovers.\n\nAll 400 servers lost their database connection. All 400 reconnect in the same second.\n\nThe database was healthy before the recovery and dead after it.\n\nWhy did recovery create the outage?',
   question: 'How do you stop every client reconnecting at once?',
   options: [
     QuestOption(

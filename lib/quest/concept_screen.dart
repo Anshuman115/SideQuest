@@ -84,7 +84,7 @@ class ConceptScreen extends ConsumerWidget {
           const SizedBox(height: 32),
           const SectionLabel('RELATED QUESTS'),
           const SizedBox(height: 8),
-          for (final quest in quests)
+          for (final quest in visibleQuests)
             if (quest.concepts.contains(concept))
               RelatedQuestTile(
                 quest: quest,

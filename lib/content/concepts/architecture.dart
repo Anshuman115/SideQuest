@@ -259,7 +259,7 @@ const featureFlags = Concept(
   eli5Definition:
       'A light switch wired into the wall during construction, so you can decide later; without rewiring anything; whether the light is on, off, or only on in certain rooms.',
   technicalDefinition:
-      'Flag values are evaluated at runtime by a client SDK against a targeting rule set (percentage rollout, user attributes, or explicit allow-lists) fetched from a flag service like LaunchDarlky or a self-hosted flag store; because different clients can fetch or cache the rule set at different times, users can transiently see different flag states than what the dashboard shows, producing an inconsistent-but-expected experience during rollout.',
+      'Flag values are evaluated at runtime by a client SDK against a targeting rule set (percentage rollout, user attributes, or explicit allow-lists) fetched from a flag service like LaunchDarkly or a self-hosted flag store; because different clients can fetch or cache the rule set at different times, users can transiently see different flag states than what the dashboard shows, producing an inconsistent-but-expected experience during rollout.',
   whyItExists: [
     'Decouples code deployment from feature release, so a risky feature can be dark-launched and turned on gradually',
     'Enables targeted rollouts (internal users first, then 1%, then 100%) without redeploying',
@@ -334,14 +334,14 @@ const coldStartLatency = Concept(
   eli5Definition:
       "Starting a car that's been sitting all winter takes longer than one that's already idling; the engine has to warm up before it can actually drive.",
   technicalDefinition:
-      'A cold start involves the platform allocating a new execution environment, downloading and unpacking the deployment package, initializing the language runtime, and running any module-level initialization code before the handler executes; AWS Lambda cold starts range from tens of milliseconds (compiled languages, small packages) to several seconds (JVM with a large classpath, VPC-attached functions needing an ENI). Provisioned concurrency (keeping a pool of pre-warmed instances) and smaller deployment packages are the standard mitigations, at the cost of paying for idle capacity.',
+      'A cold start involves the platform allocating a new execution environment, downloading and unpacking the deployment package, initializing the language runtime, and running any module-level initialization code before the handler executes; AWS Lambda cold starts range from tens of milliseconds (compiled languages, small packages) to several seconds (JVM with a large classpath). Lambda creates its VPC network interfaces when a function is first attached and then reuses them, so a VPC no longer means a new interface for each cold start. Provisioned concurrency (keeping a pool of pre-warmed instances) and smaller deployment packages are the standard mitigations, at the cost of paying for idle capacity.',
   whyItExists: [
     'Serverless platforms scale to zero to save cost, which means the first request after idle has no warm runtime waiting',
     'Runtime and dependency initialization (especially JVM class loading or large ML model loads) has a genuinely non-trivial fixed cost',
     'Understanding it is essential to deciding whether serverless fits a latency-sensitive workload',
   ],
   examples: [
-    'AWS Lambda cold starts stretching to seconds for a large Java function attached to a VPC',
+    'AWS Lambda cold starts stretching to seconds for a large Java function',
     'Provisioned Concurrency on Lambda keeping a fixed number of pre-initialized instances to eliminate cold starts for latency-critical paths',
   ],
   whenNotToUse:
@@ -584,7 +584,7 @@ const experimentAssignmentService = Concept(
   eli5Definition:
       'A wristband stamped at the door of a festival: whichever stage you visit, the stamp on your wrist always says the same thing, so every vendor treats you consistently.',
   technicalDefinition:
-      'An experiment assignment service hashes a stable identifier (user ID plus experiment ID) into a bucket using consistent hashing, so the same user always lands in the same variant without a stateful lookup, and layers targeting rules and traffic allocation percentages on top. Assignment and exposure events are logged asynchronously to a data warehouse for later statistical analysis, decoupled from the low-latency assignment read path.',
+      'An experiment assignment service hashes a stable identifier (user ID plus experiment ID) into a numbered bucket and gives each variant a range of buckets, so the same user stays in the same variant without a stateful lookup while the ranges do not change, and layers targeting rules and traffic allocation percentages on top. Assignment and exposure events are logged asynchronously to a data warehouse for later statistical analysis, decoupled from the low-latency assignment read path.',
   whyItExists: [
     'Users must see a consistent experience across sessions and services for a valid experiment',
     'Centralizing assignment logic avoids every team reinventing bucketing and introducing inconsistent hashing',
@@ -655,7 +655,7 @@ const cronSchedulingService = Concept(
   name: 'Distributed cron scheduling',
   category: ConceptCategory.architecture,
   definition:
-      'A centralized service that reliably triggers scheduled jobs exactly once across a fleet, even though any single scheduler node can crash.',
+      'A service that triggers scheduled jobs across a fleet and keeps going when a scheduler node crashes. A crash can make a job run twice or be missed, so each job must be safe to repeat.',
   eli5Definition:
       "A single alarm clock is a single point of failure; a scheduling service is more like several people who've agreed only one of them rings the bell each morning, and if that one oversleeps, another covers it.",
   technicalDefinition:
@@ -667,7 +667,7 @@ const cronSchedulingService = Concept(
   ],
   examples: [
     "Airbnb's Chronos-style distributed job scheduler with leader-based job claiming",
-    'Kubernetes CronJob controllers that coordinate to avoid duplicate job creation',
+    'Kubernetes CronJob, whose documentation says a job may sometimes be created twice or not at all',
   ],
   whenNotToUse:
       'Do not promise exactly-once job effects from a distributed scheduler alone. Use leases or claims plus idempotent execution at the side-effect boundary.',

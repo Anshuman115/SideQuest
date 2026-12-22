@@ -8,8 +8,8 @@ const cdcSearchIndexSync = SideQuest(
   minutes: 4,
   title: 'Postgres changed. Why is search still showing the old price?',
   hook:
-      'A customer changes their address.\n\nThe profile page shows the new value. Search still returns the old one.\n\nWhich system is the source of truth while the index catches up?',
-  question: 'How does search catch up after a profile change?',
+      'A shop changes the price of a product.\n\nThe product page shows the new price. Search still shows the old one.\n\nWhich system is the source of truth while the index catches up?',
+  question: 'How does search catch up after a price change?',
   options: [
     QuestOption(
       id: 'dual-writes',

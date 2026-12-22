@@ -69,8 +69,8 @@ const paymentGatewayCircuitBreaker = SideQuest(
       'https://resilience4j.readme.io/docs/circuitbreaker',
     ),
     Source(
-      'Michael Nygard: Release It! (Circuit Breaker pattern)',
-      'https://pragprog.com/titles/mnee2/release-it-second-edition/',
+      'Azure Architecture Center, Circuit Breaker pattern',
+      'https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker',
     ),
   ],
 );

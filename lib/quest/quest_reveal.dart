@@ -63,15 +63,6 @@ class QuestReveal extends StatelessWidget {
         _more('WHEN IT GETS BIG', quest.scaleTwist, Palette.violet),
         _more('WHAT YOU GIVE UP', quest.tradeoff, Palette.pink),
         _more('INTERVIEW CHECK', quest.interviewFollowup, Palette.teal),
-        const SizedBox(height: 10),
-        Text(
-          quest.status.label,
-          style: TextStyle(
-            fontSize: 10,
-            color: Palette.white(.4),
-            letterSpacing: 1,
-          ),
-        ),
         if (quest.sources.isNotEmpty) ...[
           const SizedBox(height: 18),
           const SectionLabel('SOURCES', color: Palette.sky, size: 10),

@@ -108,7 +108,7 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
           'Only stable models that support structured interview feedback are '
           'shown.',
           style: TextStyle(
-            color: Palette.white(.48),
+            color: Palette.white(.62),
             fontSize: 12,
             height: 1.35,
           ),
@@ -256,7 +256,7 @@ class _ModelChooser extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           selected.id,
-          style: TextStyle(color: Palette.white(.38), fontSize: 12),
+          style: TextStyle(color: Palette.white(.62), fontSize: 12),
         ),
       ],
     ),
@@ -323,6 +323,7 @@ class _KeySectionState extends State<_KeySection> {
             labelText: 'API key',
             border: const OutlineInputBorder(),
             suffixIcon: IconButton(
+              tooltip: obscure ? 'Show key' : 'Hide key',
               icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
               onPressed: () => setState(() => obscure = !obscure),
             ),

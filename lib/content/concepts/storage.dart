@@ -109,14 +109,14 @@ const timeSeriesDownsampling = Concept(
   eli5Definition:
       "A dashcam that keeps this hour's footage frame-by-frame, but only keeps one thumbnail per minute from last month.",
   technicalDefinition:
-      'Time-series databases like Prometheus, InfluxDB, and M3DB write raw samples at collection resolution (e.g. 15s) into recent storage, then periodically compact them into 5-minute, 1-hour, and daily rollups (min/max/avg/p99) via continuous queries or compaction jobs, discarding or archiving the raw points. This bounds storage growth while preserving the ability to see long-term trends.',
+      'A time-series system keeps raw samples at collection resolution (e.g. 15s) for a short time and builds 5-minute or 1-hour rollups for older data. Thanos and M3 can do this. Prometheus does not do it by itself. Rollups should keep count, sum, min, max and histogram buckets. Averages of averages and averages of p99 values give wrong answers. Rollups take extra space, so storage shrinks only when the raw data is deleted.',
   whyItExists: [
     'Raw per-second metrics from thousands of hosts would grow storage unboundedly',
     'Nobody needs second-level precision for a dashboard showing six months of CPU trends',
     'Downsampled rollups make long-range queries fast because there are far fewer points to scan',
   ],
   examples: [
-    'Prometheus recording rules pre-aggregating high-cardinality metrics',
+    'Thanos building 5-minute and 1-hour versions of old Prometheus data',
     "Datadog's rollup intervals that coarsen automatically as you zoom out on a graph",
   ],
   whenNotToUse:

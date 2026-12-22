@@ -30,19 +30,19 @@ const writeThroughCache = Concept(
   name: 'Write-through cache',
   category: ConceptCategory.caching,
   definition:
-      'A caching pattern where every write goes to the cache and the database synchronously, keeping them always in sync.',
+      'A caching pattern where every write goes to the cache and the database before the client gets an answer.',
   eli5Definition:
-      'Writing an entry in your notebook and immediately handing a carbon copy to your assistant, so both copies always match.',
+      'Writing an entry in your notebook and handing a copy to your assistant before you do anything else.',
   technicalDefinition:
-      "Write-through caching commits to the cache and the backing store in the same write path before acknowledging the client, guaranteeing the cache is never stale but adding write latency and coupling cache availability to write availability. It's often paired with cache-aside reads.",
+      'Write-through caching updates the cache and the backing store in the same write path before acknowledging the client. This keeps stale reads rare, but adds write latency and ties writes to the cache being up. The two updates are not one transaction. If one fails, if two writes arrive in a different order, or if something writes to the database directly, the copies can still differ.',
   whyItExists: [
     'Cache-aside alone can serve stale data briefly after a write',
-    'Some workloads need every subsequent read to see the latest write immediately',
-    'Combines the read speed of caching with strong write consistency',
+    'Some workloads read a value right after writing it',
+    'Keeps the cache warm with values that were just written',
   ],
   examples: [
     'A session store writing to both Redis and Postgres on login',
-    'Payment status caches that must never show stale success/failure state',
+    'A product page cache updated in the same request that changes the price',
   ],
   whenNotToUse:
       'Adds write latency and couples cache uptime to write availability; skip it for data where brief staleness is acceptable; cache-aside is usually simpler and cheaper.',
@@ -84,7 +84,7 @@ const cacheStampede = Concept(
   eli5Definition:
       "A shop's one popular item sells out and everyone who wanted it rushes the stockroom door at the same time.",
   technicalDefinition:
-      "Also called the thundering herd problem: when a hot key's TTL expires, many concurrent requests all miss the cache and query the database simultaneously, spiking load. Mitigations include request coalescing, jittered TTLs, and probabilistic early refresh.",
+      "A thundering herd is the wider problem of many clients acting at once; a stampede is the cache version. When a hot key's TTL expires, many concurrent requests all miss the cache and query the database simultaneously, spiking load. Mitigations include request coalescing, jittered TTLs, and probabilistic early refresh.",
   whyItExists: [
     'Synchronized TTL expiry on hot keys causes correlated cache misses',
     'Without coalescing, N concurrent misses become N redundant database queries',

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../content/side_quest.dart';
 import '../storage/database.dart';
 import 'concept_state.dart';
+import 'quest_attempt.dart';
 
 final progressRepositoryProvider = Provider<ProgressRepository>(
   (ref) => ProgressRepository(ref.watch(databaseProvider)),
@@ -34,10 +35,49 @@ class ProgressRepository {
   ProgressRepository(this._db);
   final SideQuestDatabase _db;
 
-  Stream<ConceptStates> watchConceptStates() => _db
-      .select(_db.userConceptStates)
-      .watch()
-      .map((rows) => {for (final row in rows) row.conceptId: _state(row)});
+  static const _draftPrefix = 'draft/';
+
+  Stream<ConceptStates> watchConceptStates() =>
+      _db.select(_db.userConceptStates).watch().map(_states);
+
+  /// Where the user is with each of [quests]: an earlier answer, a choice they
+  /// have not committed to, or a fresh start.
+  Future<Map<String, QuestAttempt>> attempts(
+    Iterable<SideQuest> quests,
+    DateTime now,
+  ) async {
+    final states = _states(await _db.select(_db.userConceptStates).get());
+    final rows = {
+      for (final row in await _db.select(_db.userSidequestInteractions).get())
+        row.sidequestId: row,
+    };
+    final drafts = {
+      for (final row in await (_db.select(
+        _db.appSettings,
+      )..where((tbl) => tbl.key.like('$_draftPrefix%'))).get())
+        row.key: row.value,
+    };
+    return {
+      for (final quest in quests)
+        quest.id: _attempt(
+          quest,
+          rows[quest.id],
+          draft: drafts['$_draftPrefix${quest.id}'],
+          isDue: quest.isDue(states, now),
+        ),
+    };
+  }
+
+  /// Keeps a choice the user has not committed to.
+  Future<void> saveDraft(String questId, QuestOption choice) => _db
+      .into(_db.appSettings)
+      .insertOnConflictUpdate(
+        AppSettingsCompanion.insert(
+          key: '$_draftPrefix$questId',
+          value: choice.id,
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
 
   /// Most recently opened first.
   Stream<List<QuestHistoryEntry>> watchHistory() =>
@@ -83,8 +123,12 @@ class ProgressRepository {
               sidequestId: quest.id,
               selectedOptionId: Value(choice.id),
               completedAt: Value(now),
+              lastOpenedAt: Value(now),
             ),
           );
+      await (_db.delete(
+        _db.appSettings,
+      )..where((tbl) => tbl.key.equals('$_draftPrefix${quest.id}'))).go();
       for (final concept in quest.concepts) {
         final row = await (_db.select(
           _db.userConceptStates,

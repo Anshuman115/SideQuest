@@ -24,7 +24,6 @@ Each feature folder holds its screens, its providers and its queries.
 | `ai` | Providers, keys, the HTTP client and AI Settings |
 | `ui` | Colors and shared widgets |
 | `saved`, `mentor`, `quest`, `history`, `ideas`, `library`, `interview`, `feed` | One feature each |
-| `reminders` | The daily notification |
 | `app` | Theme and the four tabs |
 
 Imports point down. `content` and `storage` are at the bottom and use nothing else. `learning`, `ai` and `ui` come next. Features use all of those, and a feature screen may open another feature's screen, as the feed does with the library. `app` is at the top. The quest and concept screens link to each other, so they share the `quest` folder.
@@ -32,6 +31,8 @@ Imports point down. `content` and `storage` are at the bottom and use nothing el
 ## Common changes
 
 - **Add a quest:** add a file in `lib/content/quests` and list it in `lib/content/catalog.dart`. A test fails if you forget the second step.
+- **Withdraw a quest:** set its `state` to `PublicationState.quarantined` and say why in `problem`. It then opens only from History and Saved.
+- **Quest, choice and concept IDs** are stored on phones, so they never change. `test/fixtures/shipped_ids.txt` lists them. Add a line for each new one.
 - **Add an AI model:** add it to `AiProvider` in `lib/ai/ai_provider.dart`. The first model is the default.
 - **Add an AI provider:** add it to `AiProvider`, write its `AiProtocol`, then follow the compile errors.
 - **Change a table:** edit `lib/storage/tables.dart`, raise `schemaVersion`, add a migration in `lib/storage/database.dart` and run `dart run build_runner build`.
@@ -47,7 +48,9 @@ Imports point down. `content` and `storage` are at the bottom and use nothing el
 - concepts not seen for a while score higher, up to two weeks
 - concepts seen in the last two days score lower
 
-A completed quest leaves the feed until one of its concepts is due.
+A completed quest leaves the feed until one of its concepts is due. Trying it again before then is practice and changes nothing.
+
+`ProgressRepository.attempts` says where the user is with a quest: an earlier answer, a choice they have not checked yet, or a fresh start. Unchecked choices are kept in `app_settings` under `draft/<quest id>`.
 
 ## Feed
 
