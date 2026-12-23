@@ -9,14 +9,28 @@ import 'ai_configuration.dart';
 import 'ai_protocol.dart';
 import 'ai_provider.dart';
 import 'gemini_protocol.dart';
-import 'groq_protocol.dart';
+import 'openai_protocol.dart';
 
 final aiClientProvider = Provider<AiClient>((ref) => AiClient());
 
-AiProtocol _protocolFor(AiProvider provider) => switch (provider) {
-  AiProvider.gemini => const GeminiProtocol(),
-  AiProvider.groq => const GroqProtocol(),
-};
+AiProtocol _protocolFor(AiConfiguration configuration) =>
+    switch (configuration.provider) {
+      AiProvider.gemini => const GeminiProtocol(),
+      AiProvider.groq => OpenAiProtocol(
+        label: configuration.label,
+        endpoint: Uri.https('api.groq.com', '/openai/v1/chat/completions'),
+        takesOptions: true,
+      ),
+      AiProvider.custom => OpenAiProtocol(
+        label: configuration.label,
+        endpoint:
+            chatEndpoint(configuration.account.address) ??
+            (throw const AiException(
+              'This address cannot be used. It must start with https://. Only '
+              'a computer on your own network can use http://.',
+            )),
+      ),
+    };
 
 /// Sends one prompt to the configured provider. Every failure is an
 /// [AiException] that is safe to show.
@@ -33,17 +47,13 @@ class AiClient {
     AiConfiguration configuration,
     AiPrompt prompt,
   ) async {
-    final label = configuration.provider.label;
-    if (!configuration.hasKey) {
-      throw AiException('Add your $label API key in Settings first.');
+    final AiConfiguration(:label, :account) = configuration;
+    if (!configuration.isReady) {
+      throw const AiException('Set up an AI provider in Settings first.');
     }
-    final protocol = _protocolFor(configuration.provider);
+    final protocol = _protocolFor(configuration);
     final response = await _post(
-      protocol.encode(
-        prompt,
-        model: configuration.model.id,
-        key: configuration.apiKey,
-      ),
+      protocol.encode(prompt, model: account.model, key: account.apiKey),
       label,
     );
     _requireSuccess(response.statusCode, label);
@@ -72,10 +82,13 @@ class AiClient {
               headers: {'content-type': 'application/json', ...request.headers},
               body: jsonEncode(request.body),
             )
-            .timeout(const Duration(seconds: 30));
+            .timeout(const Duration(seconds: 90));
         final status = response.statusCode;
         final transient = status == 408 || status == 429 || status >= 500;
         if (!transient || attempt == _maxAttempts) return response;
+      } on TimeoutException {
+        // Asking again would make a slow model start over.
+        throw AiException('$label took too long to answer. Please retry.');
       } on FormatException {
         throw AiException(
           'The $label key contains a character that is not allowed. '
@@ -94,8 +107,10 @@ void _requireSuccess(int status, String label) {
   if (status == 200) return;
   throw AiException(switch (status) {
     401 || 403 => '$label rejected the API key. Check it in Settings.',
+    402 => '$label needs credit on your account.',
+    404 => '$label did not find this. Check the model and address in Settings.',
     429 => '$label rate limit reached. Wait briefly and retry.',
-    400 => '$label rejected this request. Check the key or retry.',
+    400 || 422 => '$label rejected this request. Check the key and the model.',
     _ => '$label is unavailable right now.',
   });
 }

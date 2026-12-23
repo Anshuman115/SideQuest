@@ -55,15 +55,17 @@ Future<int> _checksAfter(
   await tester.tap(find.text('Check it with Groq'));
   await tester.pump();
   await meanwhile();
-  response.complete(groqReply(jsonEncode(_reply)));
+  response.complete(chatReply(jsonEncode(_reply)));
   await tester.pumpAndSettle(const Duration(seconds: 1));
   final checks = await database.select(database.designChecks).get();
   await closeScreen(tester);
   return checks.length;
 }
 
-Future<List<PointCheck>> _check(Object? reply) => DesignChecker(
-  aiClient((_) async => groqReply(jsonEncode(reply))),
+Future<List<PointCheck>> _check(Object? reply) => _checkText(jsonEncode(reply));
+
+Future<List<PointCheck>> _checkText(String reply) => DesignChecker(
+  aiClient((_) async => chatReply(reply)),
 ).check(_brief, Part.needs, 'Answer', configured(AiProvider.groq));
 
 void main() {
@@ -119,6 +121,14 @@ void main() {
       () => tester.enterText(find.byType(TextField), 'Something else.'),
     );
     expect(kept, 0);
+  });
+
+  test('a check inside a code fence and other words is still read', () async {
+    final checks = await _checkText(
+      'Here it is:\n```json\n${jsonEncode(_reply)}\n```\nGood luck!',
+    );
+
+    expect(checks, hasLength(_points.length));
   });
 
   test('AI checks every point with a reason', () async {

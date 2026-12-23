@@ -1,6 +1,6 @@
 # How the code is arranged
 
-SideQuest runs entirely on the phone. There is no server and no account. The only network calls are AI requests, sent straight to Gemini or Groq with the person's own key.
+SideQuest runs entirely on the phone. There is no server and no account. The only network calls are AI requests, sent straight to the provider the person set up.
 
 ## Two kinds of data
 
@@ -51,12 +51,12 @@ Every quest has one main scene, one harder scene and two review scenes. A scene 
 
 - **Add a quest:** add a file in `lib/content/quests`, list it in `lib/content/catalog.dart`, and add its ID to `test/fixtures/shipped_ids.txt`. The tests check the writing rules, the pictures and the lengths.
 - **Quest, scene, choice and idea IDs** are stored on phones, so they never change. The names of `Verdict` are stored too.
-- **Add an AI model:** add it to `AiProvider`. The first model is the default.
+- **Add an AI model:** add it to `AiProvider`. The first model is the default. Models of the provider `custom` are typed by the person.
 - **Change a table:** edit `lib/storage/tables.dart`, raise `schemaVersion`, add the upgrade, and run `dart run build_runner build`.
 
 ## AI
 
-`AiClient` sends the request, tries again after 408, 429 and server errors, and turns every failure into an `AiException` with a message for the person. An `AiProtocol` translates to one provider's format.
+`AiClient` sends the request, tries again after 408, 429 and server errors, and turns every failure into an `AiException` with a message for the person. An `AiProtocol` translates to one format. `OpenAiProtocol` serves Groq and every server a person adds. Those servers get only the model and the messages, because they disagree on everything else.
 
 A question about a quest is stored only once its reply arrives. If it fails, the text stays in the box. A design check returns one mark and one note for each point of the checklist, and is thrown away if the text changed while it ran.
 

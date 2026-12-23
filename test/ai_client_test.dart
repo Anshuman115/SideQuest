@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_protocol.dart';
 import 'package:sidequest/ai/ai_provider.dart';
+import 'package:sidequest/ai/openai_protocol.dart';
 
 import 'support.dart';
 
@@ -36,7 +38,7 @@ void main() {
       configured(
         AiProvider.gemini,
         apiKey: 'gemini-secret',
-        model: AiProvider.gemini.models.last,
+        model: AiProvider.gemini.models.last.id,
       ),
       _prompt,
     );
@@ -66,7 +68,7 @@ void main() {
     late http.Request sent;
     final client = aiClient((request) async {
       sent = request;
-      return groqReply('{}');
+      return chatReply('{}');
     });
 
     await client.complete(
@@ -80,7 +82,7 @@ void main() {
     );
     expect(sent.headers['authorization'], 'Bearer groq-secret');
     final body = jsonDecode(sent.body) as Map<String, dynamic>;
-    expect(body['model'], AiProvider.groq.defaultModel.id);
+    expect(body['model'], AiProvider.groq.defaultModel);
     expect(body['max_completion_tokens'], 900);
     expect(body['messages'], [
       {'role': 'system', 'content': 'Be brief.'},
@@ -96,12 +98,77 @@ void main() {
     });
   });
 
+  test('another server gets only what every server accepts', () async {
+    late http.Request sent;
+    final client = aiClient((request) async {
+      sent = request;
+      return chatReply('<think>Hmm.</think>\n{}');
+    });
+
+    final reply = await client.complete(
+      configured(
+        AiProvider.custom,
+        apiKey: '',
+        model: 'llama3.2',
+        address: 'http://192.168.1.5:11434/v1/',
+      ),
+      _prompt,
+    );
+
+    expect(reply, '{}');
+    expect(sent.url.toString(), 'http://192.168.1.5:11434/v1/chat/completions');
+    expect(sent.headers, isNot(contains('authorization')));
+    final body = jsonDecode(sent.body) as Map<String, dynamic>;
+    expect(body.keys, ['model', 'messages']);
+    expect(body['model'], 'llama3.2');
+    expect(
+      body['messages'][0]['content'],
+      allOf(startsWith('Be brief.'), endsWith('{"type":"object"}')),
+    );
+  });
+
+  for (final (address, endpoint) in [
+    ('https://api.x.ai/v1', 'https://api.x.ai/v1/chat/completions'),
+    ('api.deepseek.com', 'https://api.deepseek.com/chat/completions'),
+    (
+      ' https://api.openai.com/v1/chat/completions ',
+      'https://api.openai.com/v1/chat/completions',
+    ),
+    ('http://10.0.2.2:8080', 'http://10.0.2.2:8080/chat/completions'),
+    ('http://studio.local/v1', 'http://studio.local/v1/chat/completions'),
+    ('http://api.openai.com/v1', null),
+    ('http://10.evil.com/v1', null),
+    ('http://172.32.0.1/v1', null),
+    ('ftp://192.168.1.5', null),
+    ('not an address', null),
+    ('https://', null),
+  ]) {
+    test('the address "$address" leads to $endpoint', () {
+      expect(chatEndpoint(address)?.toString(), endpoint);
+    });
+  }
+
+  test('a key is never sent to an address that cannot be used', () async {
+    final client = aiClient((_) async => fail('sent a request'));
+
+    await expectLater(
+      client.testConnection(
+        configured(
+          AiProvider.custom,
+          model: 'gpt',
+          address: 'http://api.openai.com/v1',
+        ),
+      ),
+      _fails('must start with https://'),
+    );
+  });
+
   test('nothing is sent without a key', () async {
     final client = aiClient((_) async => fail('sent a request'));
 
     await expectLater(
       client.testConnection(const AiConfiguration()),
-      _fails('Add your Gemini API key'),
+      _fails('Set up an AI provider'),
     );
   });
 
@@ -110,7 +177,7 @@ void main() {
     final client = aiClient((_) async {
       attempts++;
       if (attempts == 1) throw http.ClientException('offline');
-      return attempts == 2 ? http.Response('', 503) : groqReply('Hello.');
+      return attempts == 2 ? http.Response('', 503) : chatReply('Hello.');
     });
 
     final reply = await client.complete(configured(AiProvider.groq), _prompt);
@@ -124,6 +191,18 @@ void main() {
       respond: () => http.Response('{}', 401),
       attempts: 1,
       message: 'rejected the API key',
+    ),
+    (
+      name: 'a model that does not exist',
+      respond: () => http.Response('{}', 404),
+      attempts: 1,
+      message: 'Check the model',
+    ),
+    (
+      name: 'a slow model',
+      respond: () => throw TimeoutException('slow'),
+      attempts: 1,
+      message: 'took too long',
     ),
     (
       name: 'a lasting rate limit',
@@ -163,7 +242,7 @@ void main() {
     ),
     (
       name: 'a reply cut off by the token limit',
-      respond: () => groqReply('Half an', finishReason: 'length'),
+      respond: () => chatReply('Half an', finishReason: 'length'),
       attempts: 1,
       message: 'incomplete',
     ),

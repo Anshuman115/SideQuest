@@ -45,7 +45,11 @@ enum AiProvider {
         description: 'Faster, and uses less of your quota.',
       ),
     ],
-  );
+  ),
+
+  /// Any server that speaks the OpenAI format. The person types its address
+  /// and the model.
+  custom(label: 'Other', keyPage: null, models: []);
 
   const AiProvider({
     required this.label,
@@ -54,17 +58,19 @@ enum AiProvider {
   });
 
   final String label;
-  final String keyPage;
+  final String? keyPage;
 
   /// Only stable models that support structured output. The first is the
   /// default.
   final List<AiModel> models;
 
-  AiModel get defaultModel => models.first;
+  String get defaultModel => models.firstOrNull?.id ?? '';
 
   /// Falls back to the default because a stored model can be retired.
-  AiModel modelOrDefault(String? id) =>
-      models.firstWhere((model) => model.id == id, orElse: () => defaultModel);
+  String modelOrDefault(String? id) =>
+      models.isEmpty || models.any((model) => model.id == id)
+      ? id ?? ''
+      : defaultModel;
 
   static AiProvider fromName(String? name) =>
       values.asNameMap()[name] ?? AiProvider.gemini;

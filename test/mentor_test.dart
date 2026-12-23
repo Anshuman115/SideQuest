@@ -40,7 +40,7 @@ void main() {
 
   testWidgets('without a key it says what is needed', (tester) async {
     await pumpScreen(tester, _screen, database: openTestDatabase());
-    expect(find.text('Add a key'), findsOneWidget);
+    expect(find.text('Set up AI'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await closeScreen(tester);
   });
@@ -59,7 +59,7 @@ void main() {
         aiClientProvider.overrideWithValue(
           aiClient((request) async {
             sent.add(request);
-            return groqReply('Reply ${sent.length}');
+            return chatReply('**Reply** ${sent.length}');
           }),
         ),
       ],
@@ -98,7 +98,7 @@ void main() {
     await pumpEventQueue();
     expect(container.read(question).isWaiting, isTrue);
 
-    reply.complete(groqReply('Because.'));
+    reply.complete(chatReply('Because.'));
     await asking;
 
     final stored = await database.select(database.mentorMessages).get();

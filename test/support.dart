@@ -111,11 +111,16 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 AiConfiguration configured(
   AiProvider provider, {
   String apiKey = 'key',
-  AiModel? model,
+  String? model,
+  String address = '',
 }) => AiConfiguration(
   provider: provider,
   accounts: {
-    provider: AiAccount(model: model ?? provider.defaultModel, apiKey: apiKey),
+    provider: AiAccount(
+      model: model ?? provider.defaultModel,
+      apiKey: apiKey,
+      address: address,
+    ),
   },
 );
 
@@ -124,7 +129,7 @@ AiConfiguration configured(
 AiClient aiClient(Future<http.Response> Function(http.Request) respond) =>
     AiClient(httpClient: MockClient(respond), delay: (_) async {});
 
-http.Response groqReply(String text, {String finishReason = 'stop'}) =>
+http.Response chatReply(String text, {String finishReason = 'stop'}) =>
     http.Response(
       jsonEncode({
         'choices': [

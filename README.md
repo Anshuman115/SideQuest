@@ -27,10 +27,11 @@ There is nothing to configure.
 
 ## AI, if you want it
 
-With your own Gemini or Groq key you can ask questions about a quest and have a design checked. Add the key under **Notebook, Settings, AI provider**.
+With an AI provider of your own you can ask questions about a quest and have a design checked. Set it up under **Notebook, Settings, AI provider**.
 
 - Gemini keys: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - Groq keys: [console.groq.com/keys](https://console.groq.com/keys)
+- Anything else that works like the OpenAI API: choose **Other**, then type its address and the model. This covers OpenAI, OpenRouter, xAI (Grok), DeepSeek, and Ollama or LM Studio on your own computer. An address on the internet needs `https://`.
 
 The key is kept in the Android Keystore or the iOS Keychain. Requests go straight from the phone to the provider, and only when you ask.
 
@@ -58,3 +59,9 @@ flutter build apk --release
 ```
 
 More detail: [what the app does](docs/APP_GUIDE.md) and [how the code is arranged](docs/ARCHITECTURE.md).
+
+## License
+
+- **Code:** [MIT](LICENSE). Use it for anything, and keep the license text.
+- **Quests, ideas and design briefs:** [CC BY-NC-SA 4.0](LICENSE-CONTENT). Share and adapt them with credit and under the same license, but not commercially. They are in `lib/content/quests`, `lib/content/concepts` and `lib/practice/briefs`.
+- **IBM Plex Sans:** [SIL Open Font License](assets/fonts/OFL.txt).

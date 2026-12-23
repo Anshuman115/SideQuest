@@ -46,4 +46,4 @@ The app offers one reminder a day after your first finished day. You pick the ti
 
 ## Privacy
 
-Everything you do stays on the phone. There is no account and no tracking. If you add your own Gemini or Groq key, your questions and designs go to that company, and only when you ask.
+Everything you do stays on the phone. There is no account and no tracking. If you set up an AI provider, your questions and designs go to that provider, and only when you ask.

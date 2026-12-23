@@ -25,8 +25,8 @@ void main() {
     final configuration = await store.read();
 
     expect(configuration.provider, AiProvider.groq);
-    expect(configuration.apiKey, 'groq-key');
-    expect(configuration.model.id, 'openai/gpt-oss-20b');
+    expect(configuration.account.apiKey, 'groq-key');
+    expect(configuration.account.model, 'openai/gpt-oss-20b');
     final gemini = configuration.accountFor(AiProvider.gemini);
     expect(gemini.apiKey, 'gemini-key');
     expect(gemini.model, AiProvider.gemini.defaultModel);
@@ -39,7 +39,7 @@ void main() {
 
     final configuration = await store.read();
 
-    expect(configuration.model, AiProvider.gemini.defaultModel);
+    expect(configuration.account.model, AiProvider.gemini.defaultModel);
   });
 
   test('clearing a key removes it from the device', () async {
@@ -48,8 +48,8 @@ void main() {
 
     expect(await const FlutterSecureStorage().readAll(), {
       'ai_provider': 'groq',
-      'gemini_model': AiProvider.gemini.defaultModel.id,
-      'groq_model': AiProvider.groq.defaultModel.id,
+      'gemini_model': AiProvider.gemini.defaultModel,
+      'groq_model': AiProvider.groq.defaultModel,
     });
   });
 
@@ -61,7 +61,7 @@ void main() {
       database: openTestDatabase(),
       overrides: [
         aiClientProvider.overrideWithValue(
-          aiClient((_) async => groqReply('ok')),
+          aiClient((_) async => chatReply('ok')),
         ),
       ],
     );
@@ -74,15 +74,57 @@ void main() {
     await tester.tap(find.text('Save and check'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved. The key works.'), findsOneWidget);
+    expect(find.text('Saved. It works.'), findsOneWidget);
     final configuration = await store.read();
     expect(configuration.provider, AiProvider.groq);
-    expect(configuration.model.id, 'openai/gpt-oss-20b');
-    expect(configuration.apiKey, 'groq-key');
+    expect(configuration.account.model, 'openai/gpt-oss-20b');
+    expect(configuration.account.apiKey, 'groq-key');
 
     await tester.tap(find.text('Remove key'));
     await tester.pumpAndSettle();
-    expect((await store.read()).hasKey, isFalse);
+    expect((await store.read()).isReady, isFalse);
+    await closeScreen(tester);
+  });
+
+  testWidgets('another server is kept, works without a key, and can go', (
+    tester,
+  ) async {
+    useScreenSize(tester, const Size(400, 1600));
+    await pumpScreen(
+      tester,
+      const AiSettingsScreen(),
+      database: openTestDatabase(),
+      overrides: [
+        aiClientProvider.overrideWithValue(
+          aiClient((_) async => chatReply('ok')),
+        ),
+      ],
+    );
+    final save = find.widgetWithText(FilledButton, 'Save and check');
+
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'http://192.168.1.5:11434/v1');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+    await tester.enterText(fields.at(1), 'llama3.2');
+    await tester.tap(find.text('Gemini'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved. It works.'), findsOneWidget);
+    final configuration = await store.read();
+    expect(configuration.label, '192.168.1.5');
+    expect(configuration.account.model, 'llama3.2');
+
+    await tester.tap(find.text('Remove all'));
+    await tester.pumpAndSettle();
+    expect((await store.read()).isReady, isFalse);
+    expect(find.text('llama3.2'), findsNothing);
     await closeScreen(tester);
   });
 }

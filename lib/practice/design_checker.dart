@@ -80,7 +80,9 @@ class DesignChecker {
       'The reply could not be read. Please try again.',
     );
     try {
-      if (jsonDecode(text) case {
+      // Some models put words or a code fence around the JSON.
+      final json = RegExp(r'\{.*\}', dotAll: true).stringMatch(text) ?? '';
+      if (jsonDecode(json) case {
         'checks': final List<Object?> checks,
       } when checks.length == count) {
         return [

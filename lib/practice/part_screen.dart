@@ -179,7 +179,7 @@ class _PartScreenState extends ConsumerState<PartScreen> {
         ),
         const Divider(indent: 20, endIndent: 20),
       ],
-      if (configuration != null && configuration.hasKey)
+      if (configuration != null && configuration.isReady)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
           child: OutlinedButton(
@@ -188,8 +188,8 @@ class _PartScreenState extends ConsumerState<PartScreen> {
                 : () => _checkWithAi(configuration),
             child: Text(
               _isChecking
-                  ? '${configuration.provider.label} is reading it...'
-                  : 'Check it with ${configuration.provider.label}',
+                  ? '${configuration.label} is reading it...'
+                  : 'Check it with ${configuration.label}',
             ),
           ),
         ),

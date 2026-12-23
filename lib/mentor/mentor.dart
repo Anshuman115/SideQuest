@@ -117,7 +117,8 @@ class Mentor {
     );
     await _db.transaction(() async {
       await _add(questId, MentorRole.user, question);
-      await _add(questId, MentorRole.assistant, reply.trim());
+      // Replies are shown as plain text, but many models still mark bold words.
+      await _add(questId, MentorRole.assistant, reply.replaceAll('**', ''));
     });
   }
 

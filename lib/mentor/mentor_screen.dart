@@ -53,7 +53,7 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
             .watch(mentorTranscriptProvider(widget.lesson.quest.id))
             .valueOrNull ??
         const [];
-    final hasKey = configuration?.hasKey ?? false;
+    final isReady = configuration?.isReady ?? false;
     ref.listen(_open, (_, open) {
       if (open.text == null) _question.clear();
     });
@@ -71,23 +71,24 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
                   for (final message in messages.reversed) _Message(message),
                   if (messages.isEmpty && configuration != null)
                     Text(
-                      hasKey
+                      isReady
                           ? 'Ask what you still wonder about: a case the story '
                                 'leaves out, or why your choice failed.'
-                          : 'This needs your own key from Gemini or Groq. The '
-                                'rest of the app works without it.',
+                          : 'This needs an AI provider of your own, such as '
+                                'Gemini or OpenAI. The rest of the app works '
+                                'without it.',
                       style: context.text.bodyLarge,
                     ),
                 ],
               ),
             ),
           ),
-          if (configuration != null && !hasKey)
+          if (configuration != null && !isReady)
             ActionBar(
-              label: 'Add a key',
+              label: 'Set up AI',
               onPressed: () => openAiSettings(context),
             ),
-          if (configuration != null && hasKey)
+          if (configuration != null && isReady)
             _input(configuration, ref.watch(_open)),
         ],
       ),

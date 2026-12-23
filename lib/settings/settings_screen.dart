@@ -44,7 +44,7 @@ class SettingsScreen extends ConsumerWidget {
           LinkRow(
             title: 'AI provider',
             detail: 'For questions about a quest and checking your designs',
-            status: ai == null || !ai.hasKey ? 'Off' : ai.provider.label,
+            status: ai == null || !ai.isReady ? 'Off' : ai.provider.label,
             onTap: () => openAiSettings(context),
           ),
           const GroupTitle('About'),
