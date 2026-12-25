@@ -52,7 +52,13 @@ Future<void> pickReminderTime(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final reminder = ref.read(reminderProvider.notifier);
-  final time = await showTimePicker(context: context, initialTime: start);
+  final time = await showTimePicker(
+    context: context,
+    initialTime: start,
+    // AM and PM have a fixed width.
+    builder: (_, picker) =>
+        MediaQuery.withClampedTextScaling(maxScaleFactor: 1.34, child: picker!),
+  );
   if (time == null || await reminder.turnOn(time)) return;
   messenger.showSnackBar(
     const SnackBar(

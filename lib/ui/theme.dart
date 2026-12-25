@@ -112,7 +112,7 @@ ThemeData appTheme(Brightness brightness) {
   final strong = style(16, 22, FontWeight.w700);
   final text = TextTheme(
     headlineMedium: style(29, 33, FontWeight.w700),
-    headlineSmall: style(22, 27, FontWeight.w600),
+    headlineSmall: style(21, 26, FontWeight.w600),
     titleLarge: style(22, 27, FontWeight.w700),
     titleMedium: style(19, 24, FontWeight.w700),
     titleSmall: strong,

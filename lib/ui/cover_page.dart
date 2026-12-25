@@ -23,9 +23,9 @@ class CoverPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Small phones keep more of their height for the text.
-    final artSize = (MediaQuery.sizeOf(context).height * .15).clamp(
-      84.0,
-      132.0,
+    final artSize = (MediaQuery.sizeOf(context).height * .11).clamp(
+      72.0,
+      112.0,
     );
     return SingleChildScrollView(
       child: ColoredBox(
@@ -40,7 +40,7 @@ class CoverPage extends StatelessWidget {
                   _Head(beside: beside, artSize: artSize),
                   for (final item in top)
                     Padding(padding: sideMargin, child: item),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 18),
                 ],
               ),
             ),
@@ -51,7 +51,10 @@ class CoverPage extends StatelessWidget {
               ),
               child: ReadingWidth(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 22, bottom: 28),
+                  padding: EdgeInsets.only(
+                    top: 20,
+                    bottom: 28 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: sheet,
@@ -80,7 +83,7 @@ class _Head extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

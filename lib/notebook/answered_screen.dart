@@ -22,7 +22,9 @@ class AnsweredScreen extends ConsumerWidget {
       appBar: AppBar(titleSpacing: 0, title: const Text('Answered')),
       body: ReadingWidth(
         child: ListView.builder(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(
+            bottom: 32 + MediaQuery.paddingOf(context).bottom,
+          ),
           itemCount: answers.length,
           itemBuilder: (_, index) =>
               _AnswerRow(answers[answers.length - 1 - index]),

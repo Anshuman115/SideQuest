@@ -277,7 +277,12 @@ class _BriefSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+    padding: EdgeInsets.fromLTRB(
+      20,
+      0,
+      20,
+      32 + MediaQuery.paddingOf(context).bottom,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

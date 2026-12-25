@@ -32,7 +32,10 @@ class ReadingList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ReadingWidth(
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(0, 8, 0, 32),
+      padding: EdgeInsets.only(
+        top: 8,
+        bottom: 32 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: children,
     ),
   );
@@ -238,7 +241,7 @@ class ExplainRow extends StatelessWidget {
     child: Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        tilePadding: const EdgeInsets.only(left: 20, right: 16),
         childrenPadding: const EdgeInsets.only(bottom: 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
         minTileHeight: 60,

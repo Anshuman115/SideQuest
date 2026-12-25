@@ -199,6 +199,23 @@ void main() {
     }
   });
 
+  testWidgets('the last row of a list clears the navigation buttons', (
+    tester,
+  ) async {
+    useScreenSize(tester, const Size(360, 640));
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    for (final (screen, last) in [
+      (const DomainScreen(Domain.caching), quests.lastWhere(_isCaching).title),
+      (const SettingsScreen(), 'Licenses'),
+    ]) {
+      await pumpScreen(tester, screen, database: openTestDatabase());
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -9000));
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.text(last)).dy, lessThan(640 - 48));
+      await closeScreen(tester);
+    }
+  });
+
   testWidgets('search finds an idea by name and offers a way back', (
     tester,
   ) async {
@@ -234,6 +251,8 @@ void main() {
     await closeScreen(tester);
   });
 }
+
+bool _isCaching(Quest quest) => quest.domain == Domain.caching;
 
 class _Plain extends StatelessWidget {
   const _Plain(this.picture);

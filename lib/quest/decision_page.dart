@@ -42,10 +42,10 @@ class DecisionPage extends StatelessWidget {
           sheet: [
             if (scene.facts.isNotEmpty) ...[
               Padding(padding: sideMargin, child: Facts(scene.facts)),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
             ],
             GroupTitle(scene.question, top: 0),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             for (final choice in scene.inOrder(attempt))
               OptionRow(
                 label: choice.text,
