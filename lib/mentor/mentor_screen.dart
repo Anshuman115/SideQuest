@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ai/ai_configuration.dart';
 import '../content/quest.dart';
 import '../settings/ai_settings_screen.dart';
+import '../ui/cover.dart';
 import '../ui/layout.dart';
 import '../ui/theme.dart';
 import 'mentor.dart';
@@ -57,54 +58,55 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
     ref.listen(_open, (_, open) {
       if (open.text == null) _question.clear();
     });
-    return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: const Text('Ask about this')),
-      body: Column(
-        children: [
-          Expanded(
-            child: ReadingWidth(
-              // The newest message stays at the bottom.
-              child: ListView(
-                reverse: messages.isNotEmpty,
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                children: [
-                  for (final message in messages.reversed) _Message(message),
-                  if (messages.isEmpty && configuration != null)
-                    Text(
-                      isReady
-                          ? 'Ask what you still wonder about: a case the story '
-                                'leaves out, or why your choice failed.'
-                          : 'This needs an AI provider of your own, such as '
-                                'Gemini or OpenAI. The rest of the app works '
-                                'without it.',
-                      style: context.text.bodyLarge,
-                    ),
-                ],
+    return CoverTheme(
+      domain: widget.lesson.quest.domain,
+      child: Scaffold(
+        appBar: AppBar(titleSpacing: 0, title: const Text('Ask about this')),
+        body: Column(
+          children: [
+            Expanded(
+              child: ReadingWidth(
+                // The newest message stays at the bottom.
+                child: ListView(
+                  reverse: messages.isNotEmpty,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                  children: [
+                    for (final message in messages.reversed) _Message(message),
+                    if (messages.isEmpty && configuration != null)
+                      Text(
+                        isReady
+                            ? 'Ask what you still wonder about: a case the story '
+                                  'leaves out, or why your choice failed.'
+                            : 'This needs an AI provider of your own, such as '
+                                  'Gemini or OpenAI. The rest of the app works '
+                                  'without it.',
+                        style: context.text.bodyLarge,
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (configuration != null && !isReady)
-            ActionBar(
-              label: 'Set up AI',
-              onPressed: () => openAiSettings(context),
-            ),
-          if (configuration != null && isReady)
-            _input(configuration, ref.watch(_open)),
-        ],
+            if (configuration != null && !isReady)
+              ActionBar(
+                label: 'Set up AI',
+                onPressed: () => openAiSettings(context),
+              ),
+            if (configuration != null && isReady)
+              _input(configuration, ref.watch(_open)),
+          ],
+        ),
       ),
     );
   }
 
   Widget _input(AiConfiguration configuration, OpenQuestion open) =>
       DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: context.colors.line)),
-        ),
+        decoration: BoxDecoration(color: context.colors.bar),
         child: SafeArea(
           top: false,
           child: ReadingWidth(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -156,18 +158,41 @@ class _Message extends StatelessWidget {
   final MentorMessage message;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 2,
-      children: [
-        Text(
-          message.role == MentorRole.user ? 'You' : 'AI',
-          style: context.text.bodySmall,
-        ),
-        SelectableText(message.content, style: context.text.bodyLarge),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final isOwn = message.role == MentorRole.user;
+    final scheme = Theme.of(context).colorScheme;
+    const round = Radius.circular(16);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(isOwn ? 40 : 0, 16, isOwn ? 0 : 24, 0),
+      child: Column(
+        crossAxisAlignment: isOwn
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        spacing: 4,
+        children: [
+          Text(isOwn ? 'You' : 'AI', style: context.text.bodySmall),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: isOwn ? scheme.primary : context.colors.card,
+              borderRadius: BorderRadius.only(
+                topLeft: isOwn ? round : const Radius.circular(4),
+                topRight: isOwn ? const Radius.circular(4) : round,
+                bottomLeft: round,
+                bottomRight: round,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: SelectableText(
+                message.content,
+                style: context.text.bodyLarge!.copyWith(
+                  color: isOwn ? scheme.onPrimary : null,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

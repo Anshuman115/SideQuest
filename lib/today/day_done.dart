@@ -6,6 +6,8 @@ import '../progress/day.dart';
 import '../progress/learning_record.dart';
 import '../progress/progress_repository.dart';
 import '../reminders/reminder_offer.dart';
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/layout.dart';
 import '../ui/theme.dart';
 import 'plan.dart';
@@ -34,7 +36,7 @@ class DayDone extends ConsumerWidget {
                 header: true,
                 child: Para(
                   learned.isEmpty ? 'Nothing for today' : 'Done for today',
-                  style: text.titleLarge,
+                  style: text.headlineMedium,
                   top: 8,
                 ),
               ),
@@ -42,23 +44,19 @@ class DayDone extends ConsumerWidget {
               const SizedBox(height: 8),
               for (final quest in learned)
                 Padding(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Para(quest.title, style: text.bodySmall),
-                      Para(
-                        quest.takeaway,
-                        style: text.bodyLarge!.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                        top: 2,
-                      ),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: CoverCard(
+                    domain: quest.domain,
+                    beside: CoverText(quest.title, style: text.bodyMedium),
+                    below: [
+                      CoverText(quest.takeaway, style: text.titleMedium),
                       if (record.progress(quest.concept)?.due case final due?)
-                        Para(
-                          'Comes back ${due.seenFrom(record.today)}.',
-                          style: text.bodySmall,
-                          top: 4,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: CoverText(
+                            'Comes back ${due.seenFrom(record.today)}.',
+                            style: text.bodyMedium,
+                          ),
                         ),
                     ],
                   ),

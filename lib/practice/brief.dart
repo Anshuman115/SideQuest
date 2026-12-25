@@ -1,3 +1,5 @@
+import '../content/quest.dart';
+
 /// The parts of a design, in the order people usually think. The names are
 /// stored on phones, so they must never change.
 enum Part {
@@ -17,6 +19,7 @@ class Brief {
   const Brief({
     required this.id,
     required this.title,
+    required this.look,
     required this.story,
     required this.facts,
     required this.tasks,
@@ -24,6 +27,9 @@ class Brief {
 
   final String id;
   final String title;
+
+  /// The topic whose colors and shapes it borrows.
+  final Domain look;
   final String story;
 
   /// How many people, how much data, and what must never happen.

@@ -1,7 +1,7 @@
 name: sidequest
 description: "Short system design decisions, and what happens next."
 publish_to: 'none'
-version: 2.1.0+5
+version: 2.2.0+6
 
 environment:
   sdk: ^3.8.1
@@ -35,10 +35,12 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
   fonts:
-    - family: IBM Plex Sans
+    - family: Familjen Grotesk
       fonts:
-        - asset: assets/fonts/IBMPlexSans-Regular.ttf
-        - asset: assets/fonts/IBMPlexSans-Medium.ttf
+        - asset: assets/fonts/FamiljenGrotesk-Regular.ttf
+        - asset: assets/fonts/FamiljenGrotesk-Medium.ttf
           weight: 500
-        - asset: assets/fonts/IBMPlexSans-SemiBold.ttf
+        - asset: assets/fonts/FamiljenGrotesk-SemiBold.ttf
           weight: 600
+        - asset: assets/fonts/FamiljenGrotesk-Bold.ttf
+          weight: 700

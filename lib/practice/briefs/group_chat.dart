@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const groupChat = Brief(
   id: 'group-chat',
   title: 'Group chat',
+  look: Domain.queues,
   story:
       'A football coach tells the parents that training has moved to 6 pm. Some are at their desks, some are underground with no signal. Everyone needs to see it, in order, once their phone is back.',
   facts: [

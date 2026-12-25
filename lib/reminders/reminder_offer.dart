@@ -23,7 +23,7 @@ class ReminderOffer extends ConsumerWidget {
           top: 4,
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Wrap(
             spacing: 12,
             runSpacing: 8,

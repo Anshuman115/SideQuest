@@ -5,7 +5,10 @@ import '../content/catalog.dart';
 import '../content/quest.dart';
 import '../practice/practice_screen.dart';
 import '../progress/progress_repository.dart';
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/layout.dart';
+import '../ui/theme.dart';
 import 'quest_row.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -34,7 +37,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         return ReadingList(
           children: [
             Padding(
-              padding: sideMargin,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
                 controller: _search,
                 textInputAction: TextInputAction.search,
@@ -66,10 +69,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
       leading: Icons.edit_outlined,
       onTap: () => openPractice(context),
     ),
-    const Divider(indent: 20, endIndent: 20),
-    const GroupTitle('Quests', top: 20),
     const SizedBox(height: 4),
-    for (final domain in Domain.values) _DomainRow(domain),
+    Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: _TopicGrid(isStacked: context.hasLargeText),
+    ),
   ];
 
   List<Widget> _results(String query) {
@@ -96,41 +100,98 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 }
 
-class _DomainRow extends ConsumerWidget {
-  const _DomainRow(this.domain);
-  final Domain domain;
+/// The first topic across the full width, the others in pairs.
+class _TopicGrid extends StatelessWidget {
+  const _TopicGrid({required this.isStacked});
+  final bool isStacked;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final record = ref.watch(learningRecordProvider).valueOrNull;
-    final all = quests.where((quest) => quest.domain == domain);
-    final answered = all
-        .where((quest) => record?.latest(quest.id) != null)
-        .length;
-    return LinkRow(
-      title: domain.label,
-      status: answered == 0
-          ? '${all.length} quests'
-          : '$answered of ${all.length} answered',
-      onTap: () => Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => DomainScreen(domain))),
+  Widget build(BuildContext context) {
+    const topics = Domain.values;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (isStacked)
+          for (final topic in topics) _TopicCard(topic, isWide: true)
+        else ...[
+          _TopicCard(topics.first, isWide: true),
+          for (var i = 1; i < topics.length; i += 2)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  Expanded(child: _TopicCard(topics[i])),
+                  Expanded(child: _TopicCard(topics[i + 1])),
+                ],
+              ),
+            ),
+        ],
+      ],
     );
   }
 }
 
-class DomainScreen extends StatelessWidget {
+class _TopicCard extends ConsumerWidget {
+  const _TopicCard(this.domain, {this.isWide = false});
+  final Domain domain;
+  final bool isWide;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 2,
+      children: [
+        CoverText(domain.label, style: context.text.titleMedium),
+        CoverText(_answered(ref, domain), style: context.text.bodyMedium),
+      ],
+    );
+    return Semantics(
+      button: true,
+      child: CoverCard(
+        domain: domain,
+        artSize: isWide ? 112 : 76,
+        beside: isWide ? words : null,
+        below: isWide ? const [] : [words],
+        onTap: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => DomainScreen(domain))),
+      ),
+    );
+  }
+}
+
+String _answered(WidgetRef ref, Domain domain) {
+  final record = ref.watch(learningRecordProvider).valueOrNull;
+  final all = quests.where((quest) => quest.domain == domain);
+  final answered = all.where((quest) => record?.latest(quest.id) != null);
+  return answered.isEmpty
+      ? '${all.length} quests'
+      : '${answered.length} of ${all.length} answered';
+}
+
+class DomainScreen extends ConsumerWidget {
   const DomainScreen(this.domain, {super.key});
   final Domain domain;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(titleSpacing: 0, title: Text(domain.label)),
-    body: ReadingList(
-      children: [
-        for (final quest in quests)
-          if (quest.domain == domain) QuestRow(quest),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) => CoverTheme(
+    domain: domain,
+    child: Scaffold(
+      appBar: AppBar(titleSpacing: 0, title: Text(domain.label)),
+      body: CoverPage(
+        beside: CoverText(
+          _answered(ref, domain),
+          style: context.text.headlineSmall,
+        ),
+        top: const [],
+        sheet: [
+          for (final quest in quests)
+            if (quest.domain == domain) QuestRow(quest, hasThumb: false),
+        ],
+      ),
     ),
   );
 }

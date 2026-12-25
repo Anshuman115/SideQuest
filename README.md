@@ -64,4 +64,4 @@ More detail: [what the app does](docs/APP_GUIDE.md) and [how the code is arrange
 
 - **Code:** [MIT](LICENSE). Use it for anything, and keep the license text.
 - **Quests, ideas and design briefs:** [CC BY-NC-SA 4.0](LICENSE-CONTENT). Share and adapt them with credit and under the same license, but not commercially. They are in `lib/content/quests`, `lib/content/concepts` and `lib/practice/briefs`.
-- **IBM Plex Sans:** [SIL Open Font License](assets/fonts/OFL.txt).
+- **Familjen Grotesk:** [SIL Open Font License](assets/fonts/OFL.txt).

@@ -134,7 +134,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
               top: 8,
             ),
             const GroupTitle('Provider'),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             for (final provider in AiProvider.values)
               OptionRow(
                 label: provider.label,
@@ -145,7 +145,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
                 onTap: () => _chooseProvider(provider),
               ),
             if (_isCustom) ...[
-              const GroupTitle('Address'),
+              const GroupTitle('Address', top: 18),
               _field(
                 _address,
                 hint: 'https://api.openai.com/v1',
@@ -161,7 +161,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
               const GroupTitle('Model'),
               _field(_model, hint: 'The exact name of the model'),
             ],
-            const GroupTitle('Your key'),
+            const GroupTitle('Your key', top: 18),
             _field(
               _key,
               hint: _isCustom
@@ -205,7 +205,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
             ),
             if (!_isCustom) ...[
               const GroupTitle('Model'),
-              const SizedBox(height: 4),
+              const SizedBox(height: 10),
               for (final model in _provider.models)
                 OptionRow(
                   label: model.label,
@@ -246,7 +246,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
     bool isHidden = false,
     Widget? button,
   }) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
     child: TextField(
       controller: controller,
       obscureText: isHidden,

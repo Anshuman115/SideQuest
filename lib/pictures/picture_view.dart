@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart' hide Step;
 
 import '../content/picture.dart';
-import '../ui/layout.dart';
 import '../ui/theme.dart';
 import '../ui/verdict_style.dart';
 import 'bars_view.dart';
@@ -16,7 +15,7 @@ const _stepTime = Duration(milliseconds: 280);
 /// Above this text size, labels no longer fit a drawing and it becomes a list.
 const _largestDrawnText = 1.3;
 
-/// Draws a [Picture] across the full width, one step after another. Tapping
+/// Draws a [Picture] on its own panel, one step after another. Tapping
 /// finishes the drawing at once.
 class PictureView extends StatefulWidget {
   const PictureView(this.picture, {super.key});
@@ -64,13 +63,12 @@ class _PictureViewState extends State<PictureView>
         onTap: () => _shown.value = 1,
         child: Container(
           width: double.infinity,
+          margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: context.colors.band,
-            border: Border.symmetric(
-              horizontal: BorderSide(color: context.colors.line),
-            ),
+            color: context.colors.canvas,
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14) + sideMargin,
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,

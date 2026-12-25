@@ -46,7 +46,7 @@ class BarsView extends StatelessWidget {
                   ],
                 ),
                 CustomPaint(
-                  size: const Size.fromHeight(14),
+                  size: const Size.fromHeight(16),
                   painter: _BarPainter(
                     start: bar.start / longest,
                     end: bar.end / longest,
@@ -63,7 +63,7 @@ class BarsView extends StatelessWidget {
             spacing: 8,
             children: [
               SizedBox(
-                width: 2,
+                width: 3,
                 height: 14,
                 child: ColoredBox(color: context.colors.costs),
               ),
@@ -98,23 +98,28 @@ class _BarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final middle = size.height / 2;
+    const round = Radius.circular(5);
     final width = size.width - 2;
     final left = start * width;
     canvas
-      ..drawLine(
-        Offset(0, middle),
-        Offset(size.width, middle),
+      ..drawRRect(
+        RRect.fromLTRBR(0, 2, size.width, size.height - 2, round),
         Paint()..color = colors.line,
       )
-      ..drawRect(
+      ..drawRRect(
         // Even the shortest bar stays visible.
-        Rect.fromLTRB(left, 3, max(left + 2, end * width), size.height - 3),
+        RRect.fromLTRBR(
+          left,
+          2,
+          max(left + 4, end * width),
+          size.height - 2,
+          round,
+        ),
         Paint()..color = color,
       );
     if (limit case final limit?) {
       canvas.drawRect(
-        Rect.fromLTWH(limit * width, 0, 2, size.height),
+        Rect.fromLTWH(limit * width - 1, 0, 3, size.height),
         Paint()..color = colors.costs,
       );
     }

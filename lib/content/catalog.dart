@@ -1,3 +1,4 @@
+import 'concept.dart';
 import 'quest.dart';
 import 'quests/ab_test_experiment_store.dart';
 import 'quests/ad_auction_latency_budget.dart';
@@ -165,3 +166,12 @@ final lessons = <String, Lesson>{
   for (final quest in quests)
     for (final scene in quest.stories) scene.id: Lesson(quest, scene),
 };
+
+/// The topic an idea is met in.
+Domain domainOf(Concept concept) => quests
+    .firstWhere(
+      (quest) => quest.concept == concept,
+      orElse: () =>
+          quests.firstWhere((quest) => quest.related.contains(concept)),
+    )
+    .domain;

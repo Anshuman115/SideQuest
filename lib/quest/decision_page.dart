@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../content/quest.dart';
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/facts.dart';
 import '../ui/layout.dart';
 import '../ui/option_row.dart';
@@ -32,29 +34,26 @@ class DecisionPage extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       Expanded(
-        child: ReadingList(
-          children: [
-            if (notice != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Para(notice!, style: context.text.bodySmall),
-              ),
-            Para(scene.story, style: context.text.headlineSmall),
-            Padding(padding: sideMargin, child: Facts(scene.facts)),
-            const SizedBox(height: 24),
-            const Divider(),
-            GroupTitle(scene.question, top: 20),
-            const SizedBox(height: 8),
-            for (final choice in scene.inOrder(attempt)) ...[
+        child: CoverPage(
+          beside: notice == null
+              ? null
+              : CoverText(notice!, style: context.text.bodyMedium),
+          top: [CoverText(scene.story, style: context.text.headlineSmall)],
+          sheet: [
+            if (scene.facts.isNotEmpty) ...[
+              Padding(padding: sideMargin, child: Facts(scene.facts)),
+              const SizedBox(height: 20),
+            ],
+            GroupTitle(scene.question, top: 0),
+            const SizedBox(height: 12),
+            for (final choice in scene.inOrder(attempt))
               OptionRow(
                 label: choice.text,
                 isSelected: choice == selected,
                 onTap: () => onSelect(choice),
               ),
-              const Divider(indent: 20, endIndent: 20),
-            ],
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(

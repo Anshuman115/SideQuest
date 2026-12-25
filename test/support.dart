@@ -76,12 +76,12 @@ class FakeNotifications implements DeviceNotifications {
 /// The default test font draws every letter as a full square, about twice the
 /// real width.
 Future<void> loadFonts(WidgetTester tester) => tester.runAsync(() async {
-  final plex = FontLoader('IBM Plex Sans');
-  for (final weight in ['Regular', 'Medium', 'SemiBold']) {
-    final file = File('assets/fonts/IBMPlexSans-$weight.ttf');
-    plex.addFont(file.readAsBytes().then(ByteData.sublistView));
+  final familjen = FontLoader('Familjen Grotesk');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    final file = File('assets/fonts/FamiljenGrotesk-$weight.ttf');
+    familjen.addFont(file.readAsBytes().then(ByteData.sublistView));
   }
-  await plex.load();
+  await familjen.load();
   final icons = File(
     '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/'
     'material_fonts/MaterialIcons-Regular.otf',

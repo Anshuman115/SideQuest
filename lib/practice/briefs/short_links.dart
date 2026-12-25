@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const shortLinks = Brief(
   id: 'short-links',
   title: 'Short links',
+  look: Domain.caching,
   story:
       'Marketing teams paste a long web address and get a short one to print on posters. People scan it and land on the right page.',
   facts: [

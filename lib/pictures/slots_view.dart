@@ -43,6 +43,7 @@ class _SlotRowView extends StatelessWidget {
                 width: 18,
                 height: 18,
                 decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(5)),
                   color: place < row.used ? color : null,
                   border: Border.all(
                     color: place < row.used ? color : context.colors.edge,

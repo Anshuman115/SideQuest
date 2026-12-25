@@ -22,6 +22,7 @@ import 'package:sidequest/quest/why_page.dart';
 import 'package:sidequest/settings/ai_settings_screen.dart';
 import 'package:sidequest/settings/settings_screen.dart';
 import 'package:sidequest/storage/database.dart';
+import 'package:sidequest/ui/cover.dart';
 import 'package:sidequest/ui/theme.dart';
 
 import 'support.dart';
@@ -29,27 +30,35 @@ import 'support.dart';
 final _quest = quests.first;
 final _lesson = Lesson(_quest, _quest.scene);
 
+final _decide = Scaffold(
+  appBar: AppBar(title: const Text('Decide')),
+  body: DecisionPage(
+    scene: _quest.scene,
+    attempt: 0,
+    notice: 'Read what happened, then decide.',
+    selected: _quest.scene.best,
+    onSelect: (_) {},
+    onAnswer: ([_]) {},
+  ),
+);
+
+final _result = Scaffold(
+  appBar: AppBar(title: const Text('Result')),
+  body: ResultPage(
+    choice: _quest.scene.choices[1],
+    best: _quest.scene.best,
+    isOwn: true,
+    next: 'See what works',
+    onNext: () {},
+    other: 'Try it again',
+    onOther: () {},
+    onRetrySave: () {},
+  ),
+);
+
 final _screens = <String, Widget>{
-  'decide': Scaffold(
-    body: DecisionPage(
-      scene: _quest.scene,
-      attempt: 0,
-      selected: _quest.scene.best,
-      onSelect: (_) {},
-      onAnswer: ([_]) {},
-    ),
-  ),
-  'result': Scaffold(
-    body: ResultPage(
-      choice: _quest.scene.choices[1],
-      isOwn: true,
-      next: 'See what works',
-      onNext: () {},
-      other: 'Try it again',
-      onOther: () {},
-      onRetrySave: () {},
-    ),
-  ),
+  'decide': _decide,
+  'result': _result,
   'why': Scaffold(
     body: WhyPage(
       lesson: _lesson,
@@ -129,6 +138,32 @@ void main() {
       semantics.dispose();
     });
   }
+
+  testWidgets('every topic and outcome can be read on its color', (
+    tester,
+  ) async {
+    await loadFonts(tester);
+    useScreenSize(tester, const Size(400, 3000));
+    final database = await _usedDatabase();
+    final covers = [
+      for (final domain in Domain.values)
+        CoverTheme(domain: domain, child: _decide),
+      for (final verdict in Verdict.values)
+        CoverTheme(domain: Domain.data, verdict: verdict, child: _result),
+    ];
+    for (final cover in covers) {
+      for (final brightness in Brightness.values) {
+        await pumpScreen(
+          tester,
+          cover,
+          database: database,
+          brightness: brightness,
+        );
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await closeScreen(tester);
+      }
+    }
+  });
 
   testWidgets('every picture fits a narrow phone and says what it shows', (
     tester,

@@ -7,8 +7,11 @@ import '../quest/quest_screen.dart';
 import '../ui/layout.dart';
 
 class QuestRow extends ConsumerWidget {
-  const QuestRow(this.quest, {super.key});
+  const QuestRow(this.quest, {this.hasThumb = true, super.key});
   final Quest quest;
+
+  /// Off where every row has the same topic.
+  final bool hasThumb;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -18,6 +21,7 @@ class QuestRow extends ConsumerWidget {
       title: quest.title,
       detail: quest.scene.story,
       status: isAnswered ? 'Answered' : null,
+      domain: hasThumb ? quest.domain : null,
       onTap: () => openQuest(context, Lesson(quest, quest.scene)),
     );
   }

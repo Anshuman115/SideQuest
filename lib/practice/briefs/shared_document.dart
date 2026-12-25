@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const sharedDocument = Brief(
   id: 'shared-document',
   title: 'Shared document',
+  look: Domain.reliability,
   story:
       "Three teachers plan a school trip in one document. Each sees the others' words appear as they type. One goes through a tunnel on the bus and keeps writing.",
   facts: [

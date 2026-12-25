@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/facts.dart';
 import '../ui/layout.dart';
 import '../ui/theme.dart';
@@ -33,6 +35,7 @@ class PracticeScreen extends ConsumerWidget {
             LinkRow(
               title: brief.title,
               detail: brief.story,
+              domain: brief.look,
               status: switch (Part.values
                   .where((part) => answers.containsKey((brief.id, part.id)))
                   .length) {
@@ -56,27 +59,28 @@ class BriefScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final answers = ref.watch(designAnswersProvider).valueOrNull ?? const {};
-    return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: Text(brief.title)),
-      body: ReadingList(
-        children: [
-          Para(brief.story, style: context.text.headlineSmall, top: 8),
-          Padding(padding: sideMargin, child: Facts(brief.facts)),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 8),
-          for (final part in Part.values)
-            LinkRow(
-              title: part.label,
-              detail: brief.tasks[part]!.question,
-              status: answers.containsKey((brief.id, part.id))
-                  ? 'Written'
-                  : null,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => PartScreen(brief, part)),
+    return CoverTheme(
+      domain: brief.look,
+      child: Scaffold(
+        appBar: AppBar(titleSpacing: 0, title: Text(brief.title)),
+        body: CoverPage(
+          top: [CoverText(brief.story, style: context.text.headlineSmall)],
+          sheet: [
+            Padding(padding: sideMargin, child: Facts(brief.facts)),
+            const SizedBox(height: 24),
+            for (final part in Part.values)
+              LinkRow(
+                title: part.label,
+                detail: brief.tasks[part]!.question,
+                status: answers.containsKey((brief.id, part.id))
+                    ? 'Written'
+                    : null,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => PartScreen(brief, part)),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

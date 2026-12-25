@@ -20,7 +20,7 @@ answers -> LearningRecord -> nextLesson -> Today
 | `content` | Quests, ideas, pictures as data, and the catalog |
 | `storage` | Tables, upgrades and the connection |
 | `progress` | Answers, and what they say about each idea |
-| `ui` | Theme and small shared widgets |
+| `ui` | Theme, the colors and shapes of each topic, and small shared widgets |
 | `pictures` | Draws the four kinds of picture |
 | `ai` | Providers, keys and the HTTP client |
 | `quest`, `concept` | The quest steps, and the page of one idea |

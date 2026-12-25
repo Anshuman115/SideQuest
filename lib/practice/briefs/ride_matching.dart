@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const rideMatching = Brief(
   id: 'ride-matching',
   title: 'Ride matching',
+  look: Domain.realTime,
   story:
       'Arjun stands outside a station in the rain and taps to book. A driver two streets away gets the offer and accepts. Arjun watches the car move closer on his map.',
   facts: [

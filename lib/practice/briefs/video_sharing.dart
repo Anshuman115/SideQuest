@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const videoSharing = Brief(
   id: 'video-sharing',
   title: 'Video sharing',
+  look: Domain.networking,
   story:
       'Meera films her dance class and uploads it from her phone. Later her aunt watches it on a weak village connection, and her cousin puts it on the TV.',
   facts: [

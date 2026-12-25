@@ -7,6 +7,7 @@ import '../reminders/reminder_offer.dart';
 import '../ui/layout.dart';
 import '../ui/option_row.dart';
 import '../ui/theme.dart';
+import '../ui/tile.dart';
 import 'ai_settings_screen.dart';
 import 'theme_setting.dart';
 
@@ -28,7 +29,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ReadingList(
         children: [
           const GroupTitle('Theme', top: 8),
-          const SizedBox(height: 4),
+          const SizedBox(height: 10),
           for (final MapEntry(key: mode, value: label) in _themes.entries)
             OptionRow(
               label: label,
@@ -36,24 +37,25 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => ref.read(themeModeProvider.notifier).choose(mode),
             ),
           if (ref.watch(notificationsProvider).isAvailable) ...[
-            const GroupTitle('Reminder'),
+            const GroupTitle('Reminder', top: 18),
+            const SizedBox(height: 10),
             const _ReminderRows(),
           ],
-          const GroupTitle('AI'),
-          const SizedBox(height: 4),
+          const GroupTitle('AI', top: 18),
+          const SizedBox(height: 10),
           LinkRow(
             title: 'AI provider',
             detail: 'For questions about a quest and checking your designs',
             status: ai == null || !ai.isReady ? 'Off' : ai.provider.label,
             onTap: () => openAiSettings(context),
           ),
-          const GroupTitle('About'),
+          const GroupTitle('About', top: 18),
           const Para(
             'Everything you do stays on this phone. There is no account. '
             'Clearing the app data in the phone settings deletes it all.',
             top: 4,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           LinkRow(
             title: 'Licenses',
             onTap: () =>
@@ -76,13 +78,15 @@ class _ReminderRows extends ConsumerWidget {
         ref.watch(notificationsAllowedProvider).valueOrNull == false;
     return Column(
       children: [
-        SwitchListTile(
-          contentPadding: sideMargin,
-          title: Text('One reminder a day', style: context.text.bodyLarge),
-          value: time != null,
-          onChanged: (isOn) => isOn
-              ? pickReminderTime(context, ref)
-              : ref.read(reminderProvider.notifier).turnOff(),
+        Tile(
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            title: Text('One reminder a day', style: context.text.bodyLarge),
+            value: time != null,
+            onChanged: (isOn) => isOn
+                ? pickReminderTime(context, ref)
+                : ref.read(reminderProvider.notifier).turnOff(),
+          ),
         ),
         if (time != null) ...[
           LinkRow(

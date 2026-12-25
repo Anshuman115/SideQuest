@@ -5,6 +5,8 @@ import '../concept/concept_screen.dart';
 import '../content/quest.dart';
 import '../mentor/mentor_screen.dart';
 import '../progress/progress_repository.dart';
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/layout.dart';
 import '../ui/links.dart';
 import '../ui/theme.dart';
@@ -41,23 +43,27 @@ class WhyPage extends ConsumerWidget {
     return Column(
       children: [
         Expanded(
-          child: ReadingList(
-            children: [
+          child: CoverPage(
+            top: [
               Semantics(
                 header: true,
-                child: Para(quest.takeaway, style: context.text.titleLarge),
+                child: CoverText(
+                  quest.takeaway,
+                  style: context.text.headlineSmall!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              const GroupTitle('Where it stops working', top: 24),
+            ],
+            sheet: [
+              const GroupTitle('Where it stops working', top: 0),
               Para(quest.limit, top: 4),
               const GroupTitle('When another choice is better', top: 20),
               Para(quest.alternative, top: 4),
               const SizedBox(height: 24),
-              const Divider(),
-              for (final Explanation(:question, :answer) in quest.why) ...[
+              for (final Explanation(:question, :answer) in quest.why)
                 ExplainRow(title: question, children: [Para(answer)]),
-                const Divider(indent: 20, endIndent: 20),
-              ],
-              if (others.isNotEmpty) ...[
+              if (others.isNotEmpty)
                 ExplainRow(
                   title: others.length == 1
                       ? 'What about the other answer?'
@@ -65,20 +71,12 @@ class WhyPage extends ConsumerWidget {
                   children: [
                     for (final (index, choice) in others.indexed) ...[
                       if (index > 0) const SizedBox(height: 24),
-                      Para(
-                        choice.text,
-                        style: context.text.bodyLarge!.copyWith(
-                          color: context.colors.inkSoft,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
                       Outcome(choice),
                     ],
                   ],
                 ),
-                const Divider(),
-              ],
-              const GroupTitle('The idea behind it', top: 24),
+              const GroupTitle('The idea behind it', top: 18),
+              const SizedBox(height: 10),
               LinkRow(
                 title: quest.concept.name,
                 detail: quest.concept.summary,
@@ -90,7 +88,8 @@ class WhyPage extends ConsumerWidget {
                   style: context.text.bodySmall,
                   top: 4,
                 ),
-              const GroupTitle('Go further'),
+              const GroupTitle('Go further', top: 20),
+              const SizedBox(height: 10),
               LinkRow(
                 title: 'Ask about this',
                 leading: Icons.chat_bubble_outline,
@@ -104,7 +103,7 @@ class WhyPage extends ConsumerWidget {
                 LinkRow(
                   title: source.title,
                   detail: Uri.parse(source.url).host,
-                  leading: Icons.open_in_new,
+                  trailing: Icons.open_in_new,
                   onTap: () => openLink(context, source.url),
                 ),
               if (quest.sources.isEmpty)

@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const ticketSales = Brief(
   id: 'ticket-sales',
   title: 'Ticket sales',
+  look: Domain.payments,
   story:
       'At 9:55 Nadia has the page open and her card ready. At 10:00 the concert goes on sale. She wants to pick two seats next to each other, pay, and know they are hers.',
   facts: [

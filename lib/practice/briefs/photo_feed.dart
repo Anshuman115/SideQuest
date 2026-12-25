@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const photoFeed = Brief(
   id: 'photo-feed',
   title: 'Photo feed',
+  look: Domain.data,
   story:
       'Priya opens the app on the bus and scrolls through new photos from friends and a few famous people. She posts a picture of her lunch and expects her followers to see it soon.',
   facts: [

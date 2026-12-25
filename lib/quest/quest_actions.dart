@@ -57,7 +57,8 @@ class _StorySheet extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(scene.story, style: context.text.bodyLarge),
+          Text(scene.story, style: context.text.headlineSmall),
+          const SizedBox(height: 20),
           Facts(scene.facts),
           const SizedBox(height: 20),
           Text(scene.question, style: context.text.titleMedium),

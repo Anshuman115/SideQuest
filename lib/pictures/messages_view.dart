@@ -40,9 +40,11 @@ class _MessagesPainter extends CustomPainter {
   final TextScaler scaler;
 
   static const _noteEdge = 6.0;
+  static const _nameEdge = 9.0;
+  static const _nameGap = 6.0;
 
   double get _line => scaler.scale(16);
-  double get _header => _line + 10;
+  double get _header => _line + 22;
   double get _signalRow => _line + 20;
   double get _noteRow => _line + 2 * _noteEdge + 8;
 
@@ -59,34 +61,58 @@ class _MessagesPainter extends CustomPainter {
       for (final actor in picture.actors)
         _text(actor, colors.ink, FontWeight.w600),
     ];
-    // The outer lanes sit under the middle of their names, so the names start
-    // and end at the edges of the drawing.
-    final first = names.first.width / 2;
-    final last = size.width - names.last.width / 2;
-    double lane(int actor) =>
-        first + (last - first) * actor / (picture.actors.length - 1);
+    // The names share the full width with equal gaps. In a crowd they give up
+    // their padding first.
+    final gaps = names.length - 1;
+    final spare = names.fold(size.width, (left, name) => left - name.width);
+    final edge = ((spare - _nameGap * gaps) / (2 * names.length)).clamp(
+      0.0,
+      _nameEdge,
+    );
+    final gap = (spare - 2 * edge * names.length) / gaps;
+    final lanes = <double>[];
+    var start = 0.0;
+    for (final name in names) {
+      final width = name.width + 2 * edge;
+      lanes.add(start + width / 2);
+      start += width + gap;
+    }
 
     final lanePaint = Paint()
       ..color = colors.line
-      ..strokeWidth = 1;
+      ..strokeWidth = 2;
     for (final (index, name) in names.indexed) {
-      final x = lane(index);
-      name.paint(canvas, Offset(x - name.width / 2, 0));
-      canvas.drawLine(
-        Offset(x, _header - 4),
-        Offset(x, size.height),
-        lanePaint,
+      final x = lanes[index];
+      final pill = Rect.fromLTWH(
+        x - name.width / 2 - edge,
+        0,
+        name.width + 2 * edge,
+        _line + 8,
       );
+      canvas
+        ..drawLine(Offset(x, pill.bottom), Offset(x, size.height), lanePaint)
+        ..drawRRect(
+          RRect.fromRectAndRadius(pill, const Radius.circular(8)),
+          Paint()..color = colors.line,
+        );
+      name.paint(canvas, Offset(x - name.width / 2, 4));
       name.dispose();
     }
 
     var top = _header;
     for (final signal in picture.signals.take(shown)) {
       if (signal.isNote) {
-        _note(canvas, size, signal, lane(signal.from), top);
+        _note(canvas, size, signal, lanes[signal.from], top);
         top += _noteRow;
       } else {
-        _signal(canvas, size, signal, lane(signal.from), lane(signal.to), top);
+        _signal(
+          canvas,
+          size,
+          signal,
+          lanes[signal.from],
+          lanes[signal.to],
+          top,
+        );
         top += _signalRow;
       }
     }
@@ -97,13 +123,17 @@ class _MessagesPainter extends CustomPainter {
     final label = _text(signal.tone.mark(signal.text), color, FontWeight.w600);
     final width = label.width + 16;
     final left = _within(x - width / 2, width, size);
-    final box = Rect.fromLTWH(left, top + 6, width, _line + _noteEdge);
+    final box = RRect.fromRectAndRadius(
+      Rect.fromLTWH(left, top + 6, width, _line + _noteEdge),
+      const Radius.circular(7),
+    );
     canvas
-      ..drawRect(box, Paint()..color = colors.band)
-      ..drawRect(
+      ..drawRRect(box, Paint()..color = colors.canvas)
+      ..drawRRect(
         box,
         Paint()
           ..color = signal.tone == Tone.plain ? colors.edge : color
+          ..strokeWidth = 1.5
           ..style = PaintingStyle.stroke,
       );
     label
@@ -128,7 +158,7 @@ class _MessagesPainter extends CustomPainter {
     final left = _within((from + to) / 2 - label.width / 2, label.width, size);
     canvas.drawRect(
       Rect.fromLTWH(left - 3, top, label.width + 6, label.height),
-      Paint()..color = colors.band,
+      Paint()..color = colors.canvas,
     );
     label
       ..paint(canvas, Offset(left, top))
@@ -137,7 +167,7 @@ class _MessagesPainter extends CustomPainter {
     final y = top + _line + 6;
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 1.5
+      ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke;
     final way = to > from ? 1.0 : -1.0;
     if (signal.lost) {
@@ -153,13 +183,14 @@ class _MessagesPainter extends CustomPainter {
       return;
     }
     canvas
-      ..drawLine(Offset(from, y), Offset(to - 1.5 * way, y), paint)
+      ..drawLine(Offset(from, y), Offset(to - 9 * way, y), paint)
       ..drawPath(
         Path()
-          ..moveTo(to - 7 * way, y - 4)
-          ..lineTo(to - 1.5 * way, y)
-          ..lineTo(to - 7 * way, y + 4),
-        paint,
+          ..moveTo(to - 10 * way, y - 6)
+          ..lineTo(to - way, y)
+          ..lineTo(to - 10 * way, y + 6)
+          ..close(),
+        Paint()..color = color,
       );
   }
 

@@ -1,8 +1,10 @@
+import '../../content/quest.dart';
 import '../brief.dart';
 
 const fileSync = Brief(
   id: 'file-sync',
   title: 'File sync',
+  look: Domain.releases,
   story:
       'Sam edits a budget on a laptop and later opens the same folder on the office desktop. The change should be there. Some days both machines were edited with no internet.',
   facts: [

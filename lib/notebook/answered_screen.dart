@@ -6,6 +6,7 @@ import '../progress/learning_record.dart';
 import '../progress/progress_repository.dart';
 import '../quest/quest_flow.dart';
 import '../quest/quest_screen.dart';
+import '../ui/cover_art.dart';
 import '../ui/layout.dart';
 import '../ui/theme.dart';
 import '../ui/verdict_style.dart';
@@ -20,10 +21,9 @@ class AnsweredScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(titleSpacing: 0, title: const Text('Answered')),
       body: ReadingWidth(
-        child: ListView.separated(
+        child: ListView.builder(
           padding: const EdgeInsets.only(bottom: 32),
           itemCount: answers.length,
-          separatorBuilder: (_, _) => const Divider(indent: 20, endIndent: 20),
           itemBuilder: (_, index) =>
               _AnswerRow(answers[answers.length - 1 - index]),
         ),
@@ -49,36 +49,48 @@ class _AnswerRow extends StatelessWidget {
       child: InkWell(
         onTap: lesson == null ? null : () => openQuest(context, lesson),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 14,
             children: [
-              Text(
-                lesson?.quest.title ?? 'No longer in the app',
-                style: text.bodyLarge!.copyWith(fontWeight: FontWeight.w500),
-              ),
-              if (lesson != null)
-                Text(
-                  choice?.text ?? 'The quest has changed since.',
-                  style: text.bodySmall,
-                ),
-              Row(
-                spacing: 4,
-                children: [
-                  Icon(
-                    verdict.icon,
-                    applyTextScaling: true,
-                    size: 18,
-                    color: verdict.color(context.colors),
-                  ),
-                  Text(
-                    verdict.label,
-                    style: text.bodyMedium!.copyWith(
-                      color: verdict.color(context.colors),
+              if (lesson != null) TopicThumb(lesson.quest.domain),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      lesson?.quest.title ?? 'No longer in the app',
+                      style: text.bodyLarge!.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                ],
+                    if (lesson != null)
+                      Text(
+                        choice?.text ?? 'The quest has changed since.',
+                        style: text.bodySmall,
+                      ),
+                    Row(
+                      spacing: 4,
+                      children: [
+                        Icon(
+                          verdict.icon,
+                          applyTextScaling: true,
+                          size: 18,
+                          color: verdict.color(context.colors),
+                        ),
+                        Text(
+                          verdict.label,
+                          style: text.bodyMedium!.copyWith(
+                            color: verdict.color(context.colors),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

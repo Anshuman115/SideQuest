@@ -51,11 +51,12 @@ class _HolderBox extends StatelessWidget {
     final color = holder.tone.color(context.colors);
     final label = context.text.labelMedium!;
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(
           color: holder.tone == Tone.plain ? context.colors.edge : color,
-          width: holder.tone == Tone.plain ? 1 : 1.5,
+          width: holder.tone == Tone.plain ? 1 : 2,
         ),
       ),
       child: Column(

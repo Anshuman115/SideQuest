@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../content/quest.dart';
+import 'cover_art.dart';
 import 'theme.dart';
+import 'tile.dart';
 
 /// The space on both sides of everything that is not a full-width drawing.
 const sideMargin = EdgeInsets.symmetric(horizontal: 20);
@@ -46,6 +49,9 @@ class SheetButton extends StatelessWidget {
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
     maxScaleFactor: 1.34,
     child: TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: AppBarTheme.of(context).foregroundColor,
+      ),
       onPressed: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
@@ -86,14 +92,20 @@ class ActionBar extends StatelessWidget {
           );
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: context.colors.page,
-        border: Border(top: BorderSide(color: context.colors.line)),
+        color: context.colors.bar,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            offset: Offset(0, -4),
+            blurRadius: 12,
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
         child: ReadingWidth(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: other == null || context.hasLargeText
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
@@ -102,7 +114,7 @@ class ActionBar extends StatelessWidget {
                     children: [main, if (other != null) other],
                   )
                 : Row(
-                    spacing: 12,
+                    spacing: 10,
                     children: [
                       Expanded(child: other),
                       Expanded(child: main),
@@ -142,14 +154,17 @@ class GroupTitle extends StatelessWidget {
   );
 }
 
-/// One row of a list that opens something.
+/// One row of a list that opens something. With a [domain] it starts with the
+/// shapes of that topic, and without one it is a raised block.
 class LinkRow extends StatelessWidget {
   const LinkRow({
     required this.title,
     required this.onTap,
     this.detail,
     this.status,
+    this.domain,
     this.leading,
+    this.trailing = Icons.chevron_right,
     super.key,
   });
 
@@ -158,61 +173,56 @@ class LinkRow extends StatelessWidget {
 
   /// One or two words at the end, such as "Due".
   final String? status;
+  final Domain? domain;
   final IconData? leading;
+  final IconData trailing;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final isStacked = context.hasLargeText;
     final small = context.text.bodySmall;
+    final soft = context.colors.inkSoft;
+    final row = Container(
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        spacing: 14,
+        children: [
+          if (domain case final domain?) TopicThumb(domain),
+          if (leading != null) Icon(leading, applyTextScaling: true),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  title,
+                  style: context.text.bodyLarge!.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (detail != null)
+                  Text(
+                    detail!,
+                    maxLines: isStacked ? 4 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: small,
+                  ),
+                if (status != null && isStacked) Text(status!, style: small),
+              ],
+            ),
+          ),
+          if (status != null && !isStacked) Text(status!, style: small),
+          if (domain == null && onTap != null) Icon(trailing, color: soft),
+        ],
+      ),
+    );
     return Semantics(
       button: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                Icon(
-                  leading,
-                  color: context.colors.inkSoft,
-                  applyTextScaling: true,
-                ),
-                const SizedBox(width: 16),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(
-                      title,
-                      style: context.text.bodyLarge!.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (detail != null)
-                      Text(
-                        detail!,
-                        maxLines: isStacked ? 4 : 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: small,
-                      ),
-                    if (status != null && isStacked)
-                      Text(status!, style: small),
-                  ],
-                ),
-              ),
-              if (status != null && !isStacked) ...[
-                const SizedBox(width: 12),
-                Text(status!, style: small),
-              ],
-            ],
-          ),
-        ),
-      ),
+      child: domain == null
+          ? Tile(onTap: onTap, child: row)
+          : InkWell(onTap: onTap, child: row),
     );
   }
 }
@@ -224,23 +234,25 @@ class ExplainRow extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-    child: ExpansionTile(
-      tilePadding: sideMargin,
-      childrenPadding: const EdgeInsets.only(bottom: 16),
-      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      minTileHeight: 56,
-      iconColor: context.colors.ink,
-      collapsedIconColor: context.colors.inkSoft,
-      expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)
-          ? AnimationStyle.noAnimation
-          : const AnimationStyle(duration: Duration(milliseconds: 180)),
-      title: Text(
-        title,
-        style: context.text.bodyLarge!.copyWith(fontWeight: FontWeight.w500),
+  Widget build(BuildContext context) => Tile(
+    child: Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+        childrenPadding: const EdgeInsets.only(bottom: 16),
+        expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+        minTileHeight: 60,
+        iconColor: context.colors.ink,
+        collapsedIconColor: context.colors.inkSoft,
+        expansionAnimationStyle: MediaQuery.disableAnimationsOf(context)
+            ? AnimationStyle.noAnimation
+            : const AnimationStyle(duration: Duration(milliseconds: 180)),
+        title: Text(
+          title,
+          style: context.text.bodyLarge!.copyWith(fontWeight: FontWeight.w600),
+        ),
+        children: children,
       ),
-      children: children,
     ),
   );
 }

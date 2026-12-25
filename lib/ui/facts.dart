@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'cover.dart';
 import 'theme.dart';
 
 /// What is known, before a decision is made.
@@ -8,23 +9,26 @@ class Facts extends StatelessWidget {
   final List<String> facts;
 
   @override
-  Widget build(BuildContext context) => facts.isEmpty
-      ? const SizedBox.shrink()
-      : Container(
-          margin: const EdgeInsets.only(top: 20),
-          padding: const EdgeInsets.only(left: 14),
-          decoration: BoxDecoration(
-            border: Border(
-              left: BorderSide(color: context.colors.edge, width: 2),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
+  Widget build(BuildContext context) {
+    final style = context.text.bodyMedium!;
+    final line = MediaQuery.textScalerOf(context).scale(20);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        for (final fact in facts)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
             children: [
-              for (final fact in facts)
-                Text(fact, style: context.text.bodyLarge),
+              SizedBox(
+                height: line,
+                child: Icon(Icons.circle, size: 8, color: context.cover.accent),
+              ),
+              Expanded(child: Text(fact, style: style)),
             ],
           ),
-        );
+      ],
+    );
+  }
 }

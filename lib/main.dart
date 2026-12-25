@@ -11,7 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [
-      'IBM Plex Sans',
+      'Familjen Grotesk',
     ], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   final database = SideQuestDatabase();

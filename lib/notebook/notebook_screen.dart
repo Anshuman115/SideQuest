@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../concept/concept_screen.dart';
 import '../content/catalog.dart';
 import '../content/concept.dart';
+import '../content/quest.dart';
 import '../progress/learning_record.dart';
 import '../progress/progress_repository.dart';
 import '../quest/quest_screen.dart';
 import '../settings/settings_screen.dart';
 import '../today/plan.dart';
+import '../ui/cover.dart';
+import '../ui/cover_page.dart';
 import '../ui/layout.dart';
 import '../ui/theme.dart';
 import 'answered_screen.dart';
@@ -41,17 +44,26 @@ class NotebookScreen extends ConsumerWidget {
           : ReadingList(
               children: [
                 if (record.answers.isEmpty)
-                  const Para(
-                    'Nothing here yet. Every idea you meet is kept here, with '
-                    'how well you know it.',
-                    top: 8,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: CoverCard(
+                      domain: Domain.data,
+                      artSize: 112,
+                      below: [
+                        CoverText(
+                          'Nothing here yet. Every idea you meet is kept here, '
+                          'with how well you know it.',
+                          style: context.text.titleMedium,
+                        ),
+                      ],
+                    ),
                   )
                 else ...[
                   _Due(record),
                   for (final strength in Strength.values)
                     ..._ideas(context, strength, record),
                   const GroupTitle('Quests'),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 10),
                   LinkRow(
                     title: 'Answered',
                     status: '${record.answers.length}',
@@ -110,17 +122,16 @@ class _Due extends StatelessWidget {
       };
     }
     return Padding(
-      padding: sideMargin + const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          Text(
-            due.length == 1
-                ? 'One idea is ready for review.'
-                : '${due.length} ideas are ready for review.',
-            style: context.text.titleMedium,
-          ),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: CoverCard(
+        domain: domainOf(due.first),
+        beside: CoverText(
+          due.length == 1
+              ? 'One idea is ready for review.'
+              : '${due.length} ideas are ready for review.',
+          style: context.text.titleLarge,
+        ),
+        below: [
           FilledButton(
             onPressed: () =>
                 openQuest(context, reviewLesson(due.first, quests, record)),
@@ -140,6 +151,7 @@ class _IdeaRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LinkRow(
     title: concept.name,
+    domain: domainOf(concept),
     detail: record.isDue(concept)
         ? 'Ready for review'
         : 'Comes back '
