@@ -14,12 +14,54 @@ class ReadingWidth extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 640),
-      child: child,
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    bottom: false,
+    child: Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: child,
+      ),
     ),
+  );
+}
+
+/// A page with something to type. When the keyboard leaves little room, only
+/// the text stays.
+class WritingPage extends StatelessWidget {
+  const WritingPage({
+    required this.appBar,
+    required this.body,
+    this.bottom,
+    super.key,
+  });
+
+  final AppBar appBar;
+  final Widget body;
+  final Widget? bottom;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      final isTight = constraints.maxHeight - keyboard < 240;
+      return Scaffold(
+        appBar: isTight ? null : appBar,
+        body: SafeArea(
+          left: false,
+          right: false,
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: body),
+              if (!isTight && bottom != null) bottom!,
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -109,7 +151,7 @@ class ActionBar extends StatelessWidget {
         child: ReadingWidth(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-            child: other == null || context.hasLargeText
+            child: other == null || (context.hasLargeText && !context.isWide)
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,

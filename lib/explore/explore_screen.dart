@@ -28,7 +28,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => WritingPage(
     appBar: AppBar(title: const Text('Explore')),
     body: ValueListenableBuilder(
       valueListenable: _search,
@@ -41,6 +41,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               child: TextField(
                 controller: _search,
                 textInputAction: TextInputAction.search,
+                onTapOutside: (_) =>
+                    FocusManager.instance.primaryFocus?.unfocus(),
                 decoration: InputDecoration(
                   hintText: 'Search quests and ideas',
                   prefixIcon: const Icon(Icons.search),

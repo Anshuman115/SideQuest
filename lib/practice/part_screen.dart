@@ -102,7 +102,7 @@ class _PartScreenState extends ConsumerState<PartScreen> {
     final isComparing = _isComparing || checks.isNotEmpty;
     return CoverTheme(
       domain: _brief.look,
-      child: Scaffold(
+      child: WritingPage(
         appBar: AppBar(
           titleSpacing: 0,
           title: Text(widget.part.label),
@@ -111,42 +111,27 @@ class _PartScreenState extends ConsumerState<PartScreen> {
             const SizedBox(width: 8),
           ],
         ),
-        body: Column(
+        body: ReadingList(
           children: [
-            Expanded(
-              child: ReadingList(
-                children: [
-                  Para(_task.question, style: context.text.titleLarge, top: 16),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    child: TextField(
-                      controller: _answer,
-                      minLines: 6,
-                      maxLines: null,
-                      textCapitalization: TextCapitalization.sentences,
-                      onChanged: (_) => _onChanged(),
-                      decoration: const InputDecoration(
-                        hintText:
-                            'Notes are fine. Say what you would do and why.',
-                      ),
-                    ),
-                  ),
-                  if (isComparing) ..._checklist(checks),
-                ],
+            Para(_task.question, style: context.text.titleLarge, top: 16),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: TextField(
+                controller: _answer,
+                minLines: context.isWide ? 3 : 6,
+                maxLines: null,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) => _onChanged(),
+                decoration: const InputDecoration(
+                  hintText: 'Notes are fine. Say what you would do and why.',
+                ),
               ),
             ),
-            if (!isComparing)
-              ActionBar(
-                label: 'Compare with the checklist',
-                onPressed: isEmpty
-                    ? null
-                    : () {
-                        FocusScope.of(context).unfocus();
-                        setState(() => _isComparing = true);
-                      },
-              )
-            else
-              ActionBar(
+            if (isComparing) ..._checklist(checks),
+          ],
+        ),
+        bottom: isComparing
+            ? ActionBar(
                 label: next == null ? 'Done' : 'Next: ${next.label}',
                 onPressed: () => next == null
                     ? Navigator.of(context).pop()
@@ -155,9 +140,16 @@ class _PartScreenState extends ConsumerState<PartScreen> {
                           builder: (_) => PartScreen(_brief, next),
                         ),
                       ),
+              )
+            : ActionBar(
+                label: 'Compare with the checklist',
+                onPressed: isEmpty
+                    ? null
+                    : () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        setState(() => _isComparing = true);
+                      },
               ),
-          ],
-        ),
       ),
     );
   }

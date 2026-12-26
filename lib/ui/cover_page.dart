@@ -22,11 +22,9 @@ class CoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Small phones keep more of their height for the text.
-    final artSize = (MediaQuery.sizeOf(context).height * .11).clamp(
-      72.0,
-      112.0,
-    );
+    final words = [
+      for (final item in top) Padding(padding: sideMargin, child: item),
+    ];
     return SingleChildScrollView(
       child: ColoredBox(
         color: context.cover.field,
@@ -37,9 +35,11 @@ class CoverPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Head(beside: beside, artSize: artSize),
-                  for (final item in top)
-                    Padding(padding: sideMargin, child: item),
+                  if (context.hasLargeText || !context.isWide) ...[
+                    _Head(beside: beside),
+                    ...words,
+                  ] else
+                    _WideHead(beside: beside, words: words),
                   const SizedBox(height: 18),
                 ],
               ),
@@ -70,9 +70,8 @@ class CoverPage extends StatelessWidget {
 }
 
 class _Head extends StatelessWidget {
-  const _Head({required this.beside, required this.artSize});
+  const _Head({required this.beside});
   final Widget? beside;
-  final double artSize;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +81,11 @@ class _Head extends StatelessWidget {
         child: beside,
       );
     }
+    // Small phones keep more of their height for the text.
+    final artSize = (MediaQuery.sizeOf(context).height * .11).clamp(
+      72.0,
+      112.0,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -105,6 +109,35 @@ class _Head extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WideHead extends StatelessWidget {
+  const _WideHead({required this.beside, required this.words});
+  final Widget? beside;
+  final List<Widget> words;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (beside != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: beside,
+              ),
+            ...words,
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(right: 20),
+        child: CoverArt(context.cover, size: 104),
+      ),
+    ],
+  );
 }
 
 /// A block in the color of its topic, with its shapes in the top corner.

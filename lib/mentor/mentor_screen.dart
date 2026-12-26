@@ -60,7 +60,7 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
     });
     return CoverTheme(
       domain: widget.lesson.quest.domain,
-      child: Scaffold(
+      child: WritingPage(
         appBar: AppBar(titleSpacing: 0, title: const Text('Ask about this')),
         body: Column(
           children: [
@@ -86,71 +86,76 @@ class _MentorScreenState extends ConsumerState<MentorScreen> {
                 ),
               ),
             ),
-            if (configuration != null && !isReady)
-              ActionBar(
-                label: 'Set up AI',
-                onPressed: () => openAiSettings(context),
-              ),
             if (configuration != null && isReady)
               _input(configuration, ref.watch(_open)),
           ],
         ),
+        bottom: configuration == null || isReady
+            ? null
+            : ActionBar(
+                label: 'Set up AI',
+                onPressed: () => openAiSettings(context),
+              ),
       ),
     );
   }
 
-  Widget _input(AiConfiguration configuration, OpenQuestion open) =>
-      DecoratedBox(
-        decoration: BoxDecoration(color: context.colors.bar),
-        child: SafeArea(
-          top: false,
-          child: ReadingWidth(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _question,
-                      enabled: !open.isWaiting,
-                      minLines: 1,
-                      maxLines: 4,
-                      maxLength: _longestQuestion,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        hintText: 'Your question',
-                        counterText: '',
-                        errorText: open.error,
-                      ),
+  Widget _input(AiConfiguration configuration, OpenQuestion open) {
+    // A phone on its side has room for one line above the keyboard.
+    final isTight =
+        context.isShort && MediaQuery.viewInsetsOf(context).bottom > 0;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: context.colors.bar),
+      child: SafeArea(
+        top: false,
+        child: ReadingWidth(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _question,
+                    enabled: !open.isWaiting,
+                    minLines: 1,
+                    maxLines: isTight ? 1 : 4,
+                    maxLength: _longestQuestion,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'Your question',
+                      counterText: '',
+                      errorText: isTight ? null : open.error,
                     ),
                   ),
-                  if (open.isWaiting)
-                    const Padding(
-                      padding: EdgeInsets.all(14),
-                      child: SizedBox.square(
-                        dimension: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          semanticsLabel: 'Waiting for a reply',
-                        ),
+                ),
+                if (open.isWaiting)
+                  const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox.square(
+                      dimension: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        semanticsLabel: 'Waiting for a reply',
                       ),
-                    )
-                  else
-                    IconButton(
-                      tooltip: 'Send',
-                      padding: const EdgeInsets.all(14),
-                      icon: const Icon(Icons.send_outlined),
-                      onPressed: _question.text.trim().isEmpty
-                          ? null
-                          : () => _ask(configuration),
                     ),
-                ],
-              ),
+                  )
+                else
+                  IconButton(
+                    tooltip: 'Send',
+                    padding: const EdgeInsets.all(14),
+                    icon: const Icon(Icons.send_outlined),
+                    onPressed: _question.text.trim().isEmpty
+                        ? null
+                        : () => _ask(configuration),
+                  ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _Message extends StatelessWidget {

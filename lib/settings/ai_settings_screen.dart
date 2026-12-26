@@ -14,16 +14,15 @@ Future<void> openAiSettings(BuildContext context) => Navigator.of(
   context,
 ).push(MaterialPageRoute(builder: (_) => const AiSettingsScreen()));
 
+final _bar = AppBar(titleSpacing: 0, title: const Text('AI provider'));
+
 class AiSettingsScreen extends ConsumerWidget {
   const AiSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saved = ref.watch(aiConfigurationProvider).valueOrNull;
-    return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: const Text('AI provider')),
-      body: saved == null ? const SizedBox.expand() : _AiForm(saved),
-    );
+    return saved == null ? Scaffold(appBar: _bar) : _AiForm(saved);
   }
 }
 
@@ -121,122 +120,128 @@ class _AiFormState extends ConsumerState<_AiForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(
-        child: ReadingList(
-          children: [
-            const Para(
-              'Everything in SideQuest works without AI. With a provider of '
-              'your own you can also ask questions about a quest and have a '
-              'design checked.',
-              top: 8,
-            ),
-            const GroupTitle('Provider'),
-            const SizedBox(height: 10),
-            for (final provider in AiProvider.values)
-              OptionRow(
-                label: provider.label,
-                detail: provider == AiProvider.custom
-                    ? 'Any service that works like the OpenAI API'
-                    : null,
-                isSelected: provider == _provider,
-                onTap: () => _chooseProvider(provider),
-              ),
-            if (_isCustom) ...[
-              const GroupTitle('Address', top: 18),
-              _field(
-                _address,
-                hint: 'https://api.openai.com/v1',
-                keyboard: TextInputType.url,
-              ),
-              Para(
-                'The provider calls this the base URL. OpenAI, OpenRouter, xAI '
-                'and DeepSeek each have one. For Ollama on your computer, use '
-                'the address of that computer:\nhttp://192.168.1.5:11434/v1',
-                style: context.text.bodySmall,
-                top: 8,
-              ),
-              const GroupTitle('Model'),
-              _field(_model, hint: 'The exact name of the model'),
-            ],
-            const GroupTitle('Your key', top: 18),
-            _field(
-              _key,
-              hint: _isCustom
-                  ? 'API key, if it needs one'
-                  : '${_provider.label} API key',
-              isHidden: _isHidden,
-              button: IconButton(
-                tooltip: _isHidden ? 'Show key' : 'Hide key',
-                icon: Icon(
-                  _isHidden
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-                onPressed: () => setState(() => _isHidden = !_isHidden),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Wrap(
-                children: [
-                  if (_provider.keyPage case final page?)
-                    TextButton(
-                      onPressed: () => openLink(context, page),
-                      child: const Text('Get a key'),
-                    ),
-                  if (_configuration.isReady)
-                    TextButton(
-                      onPressed: _isTesting ? null : _remove,
-                      child: Text(_isCustom ? 'Remove all' : 'Remove key'),
-                    ),
-                ],
-              ),
-            ),
-            Para(
-              'The key is kept in the secure storage of this phone. Your '
-              'questions and answers go straight to '
-              '${_isCustom ? 'the address above' : _provider.label}, and only '
-              'when you ask.',
-              style: context.text.bodySmall,
-              top: 4,
-            ),
-            if (!_isCustom) ...[
-              const GroupTitle('Model'),
-              const SizedBox(height: 10),
-              for (final model in _provider.models)
-                OptionRow(
-                  label: model.label,
-                  detail: model.description,
-                  isSelected: model.id == _account.model,
-                  onTap: () => _chooseModel(model),
-                ),
-            ],
-          ],
+  Widget build(BuildContext context) => WritingPage(
+    appBar: _bar,
+    body: ReadingList(
+      children: [
+        const Para(
+          'Everything in SideQuest works without AI. With a provider of '
+          'your own you can also ask questions about a quest and have a '
+          'design checked.',
+          top: 8,
         ),
-      ),
-      if (_status case final status?)
-        Semantics(
-          liveRegion: true,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-            child: Text(
-              status.text,
-              style: context.text.bodyMedium!.copyWith(
-                color: status.isError
-                    ? context.colors.fails
-                    : context.colors.fits,
+        const GroupTitle('Provider'),
+        const SizedBox(height: 10),
+        for (final provider in AiProvider.values)
+          OptionRow(
+            label: provider.label,
+            detail: provider == AiProvider.custom
+                ? 'Any service that works like the OpenAI API'
+                : null,
+            isSelected: provider == _provider,
+            onTap: () => _chooseProvider(provider),
+          ),
+        if (_isCustom) ...[
+          const GroupTitle('Address', top: 18),
+          _field(
+            _address,
+            hint: 'https://api.openai.com/v1',
+            keyboard: TextInputType.url,
+          ),
+          Para(
+            'The provider calls this the base URL. OpenAI, OpenRouter, xAI '
+            'and DeepSeek each have one. For Ollama on your computer, use '
+            'the address of that computer:\nhttp://192.168.1.5:11434/v1',
+            style: context.text.bodySmall,
+            top: 8,
+          ),
+          const GroupTitle('Model'),
+          _field(_model, hint: 'The exact name of the model'),
+        ],
+        const GroupTitle('Your key', top: 18),
+        _field(
+          _key,
+          hint: _isCustom
+              ? 'API key, if it needs one'
+              : '${_provider.label} API key',
+          isHidden: _isHidden,
+          button: IconButton(
+            tooltip: _isHidden ? 'Show key' : 'Hide key',
+            icon: Icon(
+              _isHidden
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+            ),
+            onPressed: () => setState(() => _isHidden = !_isHidden),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Wrap(
+            children: [
+              if (_provider.keyPage case final page?)
+                TextButton(
+                  onPressed: () => openLink(context, page),
+                  child: const Text('Get a key'),
+                ),
+              if (_configuration.isReady)
+                TextButton(
+                  onPressed: _isTesting ? null : _remove,
+                  child: Text(_isCustom ? 'Remove all' : 'Remove key'),
+                ),
+            ],
+          ),
+        ),
+        Para(
+          'The key is kept in the secure storage of this phone. Your '
+          'questions and answers go straight to '
+          '${_isCustom ? 'the address above' : _provider.label}, and only '
+          'when you ask.',
+          style: context.text.bodySmall,
+          top: 4,
+        ),
+        if (!_isCustom) ...[
+          const GroupTitle('Model'),
+          const SizedBox(height: 10),
+          for (final model in _provider.models)
+            OptionRow(
+              label: model.label,
+              detail: model.description,
+              isSelected: model.id == _account.model,
+              onTap: () => _chooseModel(model),
+            ),
+        ],
+      ],
+    ),
+    bottom: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_status case final status?)
+          Semantics(
+            liveRegion: true,
+            child: ReadingWidth(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    status.text,
+                    style: context.text.bodyMedium!.copyWith(
+                      color: status.isError
+                          ? context.colors.fails
+                          : context.colors.fits,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
+        ActionBar(
+          label: _isTesting ? 'Checking...' : 'Save and check',
+          onPressed: _isTesting || !_configuration.isReady ? null : _save,
         ),
-      ActionBar(
-        label: _isTesting ? 'Checking...' : 'Save and check',
-        onPressed: _isTesting || !_configuration.isReady ? null : _save,
-      ),
-    ],
+      ],
+    ),
   );
 
   Widget _field(

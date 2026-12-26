@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ui/layout.dart';
+import '../ui/theme.dart';
 import 'reminder.dart';
 
 /// Asks once, after the first finished day, whether to send a reminder.
@@ -55,6 +56,10 @@ Future<void> pickReminderTime(
   final time = await showTimePicker(
     context: context,
     initialTime: start,
+    // The clock would push the buttons off a short screen.
+    initialEntryMode: context.isShort
+        ? TimePickerEntryMode.input
+        : TimePickerEntryMode.dial,
     // AM and PM have a fixed width.
     builder: (_, picker) =>
         MediaQuery.withClampedTextScaling(maxScaleFactor: 1.34, child: picker!),

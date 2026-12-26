@@ -92,6 +92,13 @@ extension AppThemeContext on BuildContext {
 
   /// Whether things that normally sit side by side have to stack.
   bool get hasLargeText => MediaQuery.textScalerOf(this).scale(16) > 22;
+
+  /// A phone on its side or a tablet, where things go beside each other to
+  /// save height.
+  bool get isWide => MediaQuery.sizeOf(this).width >= 600;
+
+  /// A phone on its side.
+  bool get isShort => MediaQuery.sizeOf(this).height < 480;
 }
 
 ThemeData appTheme(Brightness brightness) {

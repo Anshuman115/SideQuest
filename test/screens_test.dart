@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sidequest/ai/ai_configuration.dart';
+import 'package:sidequest/ai/ai_provider.dart';
+import 'package:sidequest/app/home_screen.dart';
 import 'package:sidequest/concept/concept_screen.dart';
 import 'package:sidequest/content/catalog.dart';
 import 'package:sidequest/content/picture.dart';
@@ -96,13 +99,18 @@ Future<SideQuestDatabase> _usedDatabase() async {
 
 void main() {
   for (final MapEntry(key: name, value: screen) in _screens.entries) {
-    testWidgets('$name fits a small phone at normal and double text', (
+    testWidgets('$name fits a small phone, upright and on its side', (
       tester,
     ) async {
       await loadFonts(tester);
-      useScreenSize(tester, const Size(360, 640));
       final database = await _usedDatabase();
-      for (final scale in [1.0, 2.0]) {
+      for (final (size, scale) in [
+        (const Size(360, 640), 1.0),
+        (const Size(360, 640), 2.0),
+        (const Size(640, 360), 1.0),
+        (const Size(640, 360), 2.0),
+      ]) {
+        useScreenSize(tester, size);
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await pumpScreen(tester, screen, database: database);
@@ -111,7 +119,7 @@ void main() {
           await tester.drag(scrollable, const Offset(0, -400));
           await tester.pumpAndSettle();
         }
-        expect(tester.takeException(), isNull, reason: 'at $scale');
+        expect(tester.takeException(), isNull, reason: '$size at $scale');
         await closeScreen(tester);
       }
     });
@@ -216,6 +224,95 @@ void main() {
     }
   });
 
+  for (final (name, screen) in [
+    ('design', PartScreen(briefs.first, Part.numbers)),
+    ('question', MentorScreen(_lesson, null)),
+    ('key', const AiSettingsScreen()),
+    ('search', const HomeScreen()),
+  ]) {
+    testWidgets('a $name can be typed with the phone on its side', (
+      tester,
+    ) async {
+      useScreenSize(tester, const Size(780, 360));
+      tester.view.padding = const FakeViewPadding(top: 24, left: 42);
+      await pumpScreen(
+        tester,
+        screen,
+        database: openTestDatabase(),
+        overrides: [
+          aiConfigurationProvider.overrideWith(_ReadyConfiguration.new),
+        ],
+      );
+      if (screen is HomeScreen) {
+        await tester.tap(find.text('Explore'));
+        await tester.pumpAndSettle();
+      }
+      final field = find.byType(TextField);
+      await scrollTo(tester, field);
+      await tester.tap(field);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 210);
+      await tester.pumpAndSettle();
+      await tester.enterText(field, 'Ten million links');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final line = tester.getRect(find.byType(EditableText).first);
+      expect(line.top, greaterThanOrEqualTo(24));
+      expect(line.top + 23, lessThanOrEqualTo(150));
+      expect(
+        find.byType(EditableText).first.hitTestable(at: Alignment.topCenter),
+        findsOneWidget,
+      );
+      await closeScreen(tester);
+    });
+  }
+
+  testWidgets('turning the phone keeps the open tab and what was typed', (
+    tester,
+  ) async {
+    await loadFonts(tester);
+    useScreenSize(tester, const Size(360, 780));
+    await pumpScreen(tester, const HomeScreen(), database: openTestDatabase());
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'idempotency');
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(780, 360);
+    await tester.pumpAndSettle();
+    expect(find.text('idempotency'), findsOneWidget);
+    expect(find.text('One payment, two taps'), findsOneWidget);
+
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('A customer pays').hitTestable(),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await closeScreen(tester);
+  });
+
+  testWidgets('the keyboard stays closed on the way back to a search', (
+    tester,
+  ) async {
+    await loadFonts(tester);
+    useScreenSize(tester, const Size(400, 900));
+    await pumpScreen(tester, const HomeScreen(), database: openTestDatabase());
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'idempotency');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One payment, two taps'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('One payment, two taps'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isFalse);
+    await closeScreen(tester);
+  });
+
   testWidgets('search finds an idea by name and offers a way back', (
     tester,
   ) async {
@@ -253,6 +350,11 @@ void main() {
 }
 
 bool _isCaching(Quest quest) => quest.domain == Domain.caching;
+
+class _ReadyConfiguration extends AiConfigurationNotifier {
+  @override
+  Future<AiConfiguration> build() async => configured(AiProvider.gemini);
+}
 
 class _Plain extends StatelessWidget {
   const _Plain(this.picture);
