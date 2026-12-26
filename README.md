@@ -58,6 +58,15 @@ keyPassword=...
 flutter build apk --release
 ```
 
+You do not need that to publish. Raise `version` in `pubspec.yaml`, commit to `main`, then push a tag with the same version:
+
+```bash
+git tag v2.3.0
+git push origin v2.3.0
+```
+
+GitHub tests, builds, signs and publishes the APK. It keeps its own copy of the key in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`.
+
 More detail: [what the app does](docs/APP_GUIDE.md) and [how the code is arranged](docs/ARCHITECTURE.md).
 
 ## License

@@ -1,0 +1,115 @@
+name: release
+
+# A tag such as v2.3.0 builds the signed APK and publishes it as a GitHub release.
+# Run it by hand from the Actions tab to build and sign without publishing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # The contrast tests measure drawn text, and Linux draws it thinner than a Mac.
+  test:
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      app: ${{ steps.version.outputs.app }}
+      flutter: ${{ steps.version.outputs.flutter }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the versions
+        id: version
+        run: |
+          app=$(sed -n 's/^version: \([^+]*\)+.*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$app" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::pubspec.yaml says $app, the tag says $GITHUB_REF_NAME"
+            exit 1
+          fi
+          # .fvmrc names the Flutter version. Without that file, use the one that built 2.2.2.
+          flutter=3.32.8
+          if [ -f .fvmrc ]; then flutter=$(jq -r .flutter .fvmrc); fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "flutter=$flutter" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ steps.version.outputs.flutter }}
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Test
+        run: flutter test
+
+  apk:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ needs.test.outputs.flutter }}
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get --enforce-lockfile
+
+      # Only this job can read the key. The tests run in the other one.
+      - name: Restore the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD in the repository secrets"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          printf '%s\n' \
+            "storeFile=$RUNNER_TEMP/release.keystore" \
+            "storePassword=$KEYSTORE_PASSWORD" \
+            "keyPassword=$KEYSTORE_PASSWORD" \
+            "keyAlias=sidequest" > android/key.properties
+
+      - name: Build
+        env:
+          VERSION: ${{ needs.test.outputs.app }}
+        run: |
+          flutter build apk --release
+          mkdir dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/SideQuest-$VERSION.apk"
+          (cd dist && sha256sum *.apk | tee SHA256SUMS.txt)
+
+      # Phones refuse an update signed with any other key.
+      - name: Check the signature
+        env:
+          CERTIFICATE: bc845dd0a84265ebb6b25023132a39b7076f1a96f897f8fba69d3cad0b66846b
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs dist/*.apk | tee certs.txt
+          grep -q "certificate SHA-256 digest: $CERTIFICATE" certs.txt
+
+      - name: Publish
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "SideQuest ${GITHUB_REF_NAME#v}" --generate-notes
