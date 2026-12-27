@@ -30,11 +30,8 @@ jobs:
             echo "::error::pubspec.yaml says $app, the tag says $GITHUB_REF_NAME"
             exit 1
           fi
-          # .fvmrc names the Flutter version. Without that file, use the one that built 2.2.2.
-          flutter=3.32.8
-          if [ -f .fvmrc ]; then flutter=$(jq -r .flutter .fvmrc); fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
-          echo "flutter=$flutter" >> "$GITHUB_OUTPUT"
+          echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -61,7 +58,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Set up Flutter
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
