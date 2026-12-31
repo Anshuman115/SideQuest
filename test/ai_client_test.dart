@@ -118,6 +118,7 @@ void main() {
     expect(reply, '{}');
     expect(sent.url.toString(), 'http://192.168.1.5:11434/v1/chat/completions');
     expect(sent.headers, isNot(contains('authorization')));
+    expect(sent.headers['x-session-id'], matches(r'^[0-9a-f]{32}$'));
     final body = jsonDecode(sent.body) as Map<String, dynamic>;
     expect(body.keys, ['model', 'messages']);
     expect(body['model'], 'llama3.2');
@@ -126,6 +127,52 @@ void main() {
       allOf(startsWith('Be brief.'), endsWith('{"type":"object"}')),
     );
   });
+
+  test('the models of another server are listed with its key', () async {
+    late http.Request sent;
+    final client = aiClient((request) async {
+      sent = request;
+      return http.Response(
+        '{"data": [{"id": "b/two"}, {"id": "a/one"}, {"name": "no id"}]}',
+        200,
+      );
+    });
+
+    final models = await client.models(
+      configured(
+        AiProvider.custom,
+        apiKey: 'sk-bf-1',
+        address: 'https://gateway.example/v1/chat/completions',
+      ),
+    );
+
+    expect(models, ['a/one', 'b/two']);
+    expect(sent.method, 'GET');
+    expect(sent.url.toString(), 'https://gateway.example/v1/models');
+    expect(sent.headers['authorization'], 'Bearer sk-bf-1');
+  });
+
+  for (final (:status, :body, :message) in [
+    (
+      status: 401,
+      body: '{"error": {"message": "virtual key is required"}}',
+      message:
+          'gateway.example rejected the API key. '
+          'It said: "virtual key is required"',
+    ),
+    (status: 404, body: '', message: 'It often ends in /v1.'),
+    (status: 200, body: '<html>', message: 'invalid response'),
+    (status: 200, body: '{"ok": true}', message: 'invalid response'),
+  ]) {
+    test('a list of models that fails with $status says "$message"', () async {
+      await expectLater(
+        aiClient((_) async => http.Response(body, status)).models(
+          configured(AiProvider.custom, address: 'https://gateway.example/v1'),
+        ),
+        _fails(message),
+      );
+    });
+  }
 
   for (final (address, endpoint) in [
     ('https://api.x.ai/v1', 'https://api.x.ai/v1/chat/completions'),
@@ -191,6 +238,21 @@ void main() {
       respond: () => http.Response('{}', 401),
       attempts: 1,
       message: 'rejected the API key',
+    ),
+    (
+      name: 'a refused request, in the words of the server,',
+      respond: () => http.Response(
+        '{"error": {"message": "Missing session ID.", "code": "x"}}',
+        400,
+      ),
+      attempts: 1,
+      message: 'Groq refused the request. It said: "Missing session ID."',
+    ),
+    (
+      name: 'a refused request without a reason',
+      respond: () => http.Response('<html>', 400),
+      attempts: 1,
+      message: 'Groq refused the request.',
     ),
     (
       name: 'a model that does not exist',

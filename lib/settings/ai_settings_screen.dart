@@ -9,6 +9,7 @@ import '../ui/layout.dart';
 import '../ui/links.dart';
 import '../ui/option_row.dart';
 import '../ui/theme.dart';
+import 'model_picker_screen.dart';
 
 Future<void> openAiSettings(BuildContext context) => Navigator.of(
   context,
@@ -46,9 +47,6 @@ class _AiFormState extends ConsumerState<_AiForm> {
   late final _address = TextEditingController(
     text: _accounts[AiProvider.custom]!.address,
   );
-  late final _model = TextEditingController(
-    text: _accounts[AiProvider.custom]!.model,
-  );
   bool _isHidden = true;
   bool _isTesting = false;
   ({String text, bool isError})? _status;
@@ -62,7 +60,6 @@ class _AiFormState extends ConsumerState<_AiForm> {
   void dispose() {
     _key.dispose();
     _address.dispose();
-    _model.dispose();
     super.dispose();
   }
 
@@ -72,14 +69,28 @@ class _AiFormState extends ConsumerState<_AiForm> {
     _status = null;
   });
 
-  void _chooseModel(AiModel model) => setState(() {
-    _accounts[_provider] = AiAccount(model: model.id, apiKey: _account.apiKey);
+  void _chooseModel(String model) => setState(() {
+    _accounts[_provider] = AiAccount(
+      model: model,
+      apiKey: _account.apiKey,
+      address: _account.address,
+    );
     _status = null;
   });
 
+  Future<void> _pickModel() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final model = await Navigator.of(context).push(
+      MaterialPageRoute<String>(
+        builder: (_) => ModelPickerScreen(_configuration),
+      ),
+    );
+    if (mounted && model != null) _chooseModel(model);
+  }
+
   void _keepFields() => setState(() {
     _accounts[_provider] = AiAccount(
-      model: _isCustom ? _model.text.trim() : _account.model,
+      model: _account.model,
       apiKey: _key.text.trim(),
       address: _isCustom ? _address.text.trim() : '',
     );
@@ -112,7 +123,7 @@ class _AiFormState extends ConsumerState<_AiForm> {
     _key.clear();
     if (_isCustom) {
       _address.clear();
-      _model.clear();
+      _chooseModel('');
     }
     _keepFields();
     await ref.read(aiConfigurationProvider.notifier).save(_configuration);
@@ -155,8 +166,6 @@ class _AiFormState extends ConsumerState<_AiForm> {
             style: context.text.bodySmall,
             top: 8,
           ),
-          const GroupTitle('Model'),
-          _field(_model, hint: 'The exact name of the model'),
         ],
         const GroupTitle('Your key', top: 18),
         _field(
@@ -200,17 +209,24 @@ class _AiFormState extends ConsumerState<_AiForm> {
           style: context.text.bodySmall,
           top: 4,
         ),
-        if (!_isCustom) ...[
-          const GroupTitle('Model'),
-          const SizedBox(height: 10),
+        const GroupTitle('Model'),
+        const SizedBox(height: 10),
+        if (_isCustom)
+          LinkRow(
+            title: _account.model.isEmpty ? 'Choose a model' : _account.model,
+            detail: _account.address.isEmpty
+                ? 'Fill in the address and the key first'
+                : 'Tap to see every model your provider offers',
+            onTap: _account.address.isEmpty ? null : _pickModel,
+          )
+        else
           for (final model in _provider.models)
             OptionRow(
               label: model.label,
               detail: model.description,
               isSelected: model.id == _account.model,
-              onTap: () => _chooseModel(model),
+              onTap: () => _chooseModel(model.id),
             ),
-        ],
       ],
     ),
     bottom: Column(
@@ -236,10 +252,13 @@ class _AiFormState extends ConsumerState<_AiForm> {
               ),
             ),
           ),
-        ActionBar(
-          label: _isTesting ? 'Checking...' : 'Save and check',
-          onPressed: _isTesting || !_configuration.isReady ? null : _save,
-        ),
+        if (_isCustom && _account.address.isNotEmpty && _account.model.isEmpty)
+          ActionBar(label: 'Choose a model', onPressed: _pickModel)
+        else
+          ActionBar(
+            label: _isTesting ? 'Checking...' : 'Save and check',
+            onPressed: _isTesting || !_configuration.isReady ? null : _save,
+          ),
       ],
     ),
   );

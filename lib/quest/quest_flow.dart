@@ -5,8 +5,9 @@ import '../content/quest.dart';
 import '../progress/progress_repository.dart';
 import '../storage/database.dart';
 
-/// The steps of a quest, in order. A review stops at [why].
-enum Stage { decide, result, best, why, twist, twistResult }
+/// The steps of a quest, in order, the same for every answer. A review stops at
+/// [why]. The names are stored on the device.
+enum Stage { decide, result, why, twist, twistResult }
 
 /// An honest answer. It counts the same as a wrong one.
 const dontKnow = Choice(
@@ -14,7 +15,7 @@ const dontKnow = Choice(
   "I don't know",
   verdict: Verdict.breaks,
   result: 'Not sure yet.',
-  because: 'That is a fair answer. See what works, and it will come back soon.',
+  because: 'That is a fair answer. What works is below, and it will come back.',
 );
 
 /// The answer stored as [id], or null when [scene] no longer has it.
@@ -167,7 +168,10 @@ class QuestFlowNotifier
   QuestFlow? _restore(String? place) {
     if (place == null) return null;
     final [stageName, answerId, twistId, selectedId] = place.split('|');
-    final stage = Stage.values.byName(stageName);
+    // Up to version 2.2.2 the best answer had a step of its own.
+    final stage = stageName == 'best'
+        ? Stage.result
+        : Stage.values.byName(stageName);
     final scene = _lesson.scene;
     final twist = _lesson.quest.twist;
     final flow = QuestFlow(

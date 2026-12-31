@@ -25,12 +25,14 @@ AiProtocol _protocolFor(AiConfiguration configuration) =>
         label: configuration.label,
         endpoint:
             chatEndpoint(configuration.account.address) ??
-            (throw const AiException(
-              'This address cannot be used. It must start with https://. Only '
-              'a computer on your own network can use http://.',
-            )),
+            (throw _unusableAddress),
       ),
     };
+
+const _unusableAddress = AiException(
+  'This address cannot be used. It must start with https://. Only a computer '
+  'on your own network can use http://.',
+);
 
 /// Sends one prompt to the configured provider. Every failure is an
 /// [AiException] that is safe to show.
@@ -52,12 +54,53 @@ class AiClient {
       throw const AiException('Set up an AI provider in Settings first.');
     }
     final protocol = _protocolFor(configuration);
-    final response = await _post(
-      protocol.encode(prompt, model: account.model, key: account.apiKey),
-      label,
+    final request = protocol.encode(
+      prompt,
+      model: account.model,
+      key: account.apiKey,
     );
-    _requireSuccess(response.statusCode, label);
-    return protocol.decode(_decodeObject(response.body, label));
+    final response = await _send(
+      () => _http.post(
+        request.uri,
+        headers: {'content-type': 'application/json', ...request.headers},
+        body: jsonEncode(request.body),
+      ),
+      label,
+      patience: const Duration(seconds: 90),
+    );
+    _requireSuccess(response, label);
+    return switch (_decode(response.body, label)) {
+      final Map<String, dynamic> body => protocol.decode(body),
+      _ => throw _invalid(label),
+    };
+  }
+
+  /// The names of the models the server of [AiProvider.custom] offers, sorted.
+  Future<List<String>> models(AiConfiguration configuration) async {
+    final AiConfiguration(:label, :account) = configuration;
+    final endpoint =
+        modelsEndpoint(account.address) ?? (throw _unusableAddress);
+    final response = await _send(
+      () => _http.get(endpoint, headers: bearer(account.apiKey)),
+      label,
+      patience: const Duration(seconds: 30),
+    );
+    if (response.statusCode == 404 || response.statusCode == 405) {
+      throw AiException(
+        '$label has no list of models at this address. Check the address. '
+        'It often ends in /v1.',
+      );
+    }
+    _requireSuccess(response, label);
+    final entries = switch (_decode(response.body, label)) {
+      {'data': final List<Object?> data} => data,
+      final List<Object?> data => data,
+      _ => throw _invalid(label),
+    };
+    return {
+      for (final entry in entries)
+        if (entry case {'id': final String id}) id,
+    }.toList()..sort();
   }
 
   Future<void> testConnection(AiConfiguration configuration) => complete(
@@ -70,19 +113,17 @@ class AiClient {
     ),
   );
 
-  Future<http.Response> _post(AiRequest request, String label) async {
+  Future<http.Response> _send(
+    Future<http.Response> Function() request,
+    String label, {
+    required Duration patience,
+  }) async {
     final unreachable = AiException(
       'Could not reach $label. Check your connection and try again.',
     );
     for (var attempt = 1; ; attempt++) {
       try {
-        final response = await _http
-            .post(
-              request.uri,
-              headers: {'content-type': 'application/json', ...request.headers},
-              body: jsonEncode(request.body),
-            )
-            .timeout(const Duration(seconds: 90));
+        final response = await request().timeout(patience);
         final status = response.statusCode;
         final transient = status == 408 || status == 429 || status >= 500;
         if (!transient || attempt == _maxAttempts) return response;
@@ -103,24 +144,47 @@ class AiClient {
   }
 }
 
-void _requireSuccess(int status, String label) {
+/// The server knows best what went wrong, so its own words are passed on.
+void _requireSuccess(http.Response response, String label) {
+  final status = response.statusCode;
   if (status == 200) return;
-  throw AiException(switch (status) {
-    401 || 403 => '$label rejected the API key. Check it in Settings.',
+  final problem = switch (status) {
+    401 => '$label rejected the API key.',
     402 => '$label needs credit on your account.',
-    404 => '$label did not find this. Check the model and address in Settings.',
+    403 => '$label does not allow this with your API key.',
+    404 => '$label did not find this. Check the model and the address.',
     429 => '$label rate limit reached. Wait briefly and retry.',
-    400 || 422 => '$label rejected this request. Check the key and the model.',
-    _ => '$label is unavailable right now.',
-  });
+    >= 500 => '$label is unavailable right now.',
+    _ => '$label refused the request.',
+  };
+  final reason = _reason(response.body);
+  throw AiException(reason == null ? problem : '$problem It said: "$reason"');
 }
 
-Map<String, dynamic> _decodeObject(String source, String label) {
-  final invalid = AiException('$label returned an invalid response.');
+String? _reason(String body) {
+  final Object? json;
   try {
-    final value = jsonDecode(source);
-    return value is Map<String, dynamic> ? value : throw invalid;
+    json = jsonDecode(body);
   } on FormatException {
-    throw invalid;
+    return null;
+  }
+  final reason = switch (json) {
+    {'error': {'message': final String message}} => message,
+    {'error': final String message} => message,
+    {'message': final String message} => message,
+    _ => '',
+  }.trim();
+  if (reason.isEmpty) return null;
+  return reason.length > 300 ? '${reason.substring(0, 300)}...' : reason;
+}
+
+AiException _invalid(String label) =>
+    AiException('$label returned an invalid response.');
+
+Object? _decode(String source, String label) {
+  try {
+    return jsonDecode(source);
+  } on FormatException {
+    throw _invalid(label);
   }
 }

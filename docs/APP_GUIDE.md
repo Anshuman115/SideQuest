@@ -8,9 +8,11 @@ It does not replace a course or real work. It gives you many small decisions, an
 
 1. **Read what happened.** A customer pays for groceries. The bank takes the money, but the reply never arrives. They tap Pay again.
 2. **Decide.** Three or four choices, each of which a sensible engineer might suggest. You can also say "I don't know".
-3. **See what happens.** Two charges, ₹2,400 taken. A small picture shows how.
-4. **See what works, and why.** One sentence to remember, where it stops working, and when another choice is better. Short questions below it go deeper.
-5. **Make it harder.** One fact changes. The best answer often changes with it.
+3. **See what happens.** Two charges, ₹2,400 taken. A small picture shows how. If something else works better, it is shown below.
+4. **See why.** One sentence to remember, where it stops working, and when another choice is better. Short questions below it go deeper.
+5. **Answer question 2.** It is the same problem, made harder. One fact changes, and the best answer often changes with it. You can skip it.
+
+The steps are the same whether you were right or wrong. The top of the page shows which one you are on.
 
 There are no points and no streaks. A choice that works but costs too much is called that, not "wrong".
 
@@ -18,13 +20,13 @@ There are no points and no streaks. A choice that works but costs too much is ca
 
 Three stories a day, about five to ten minutes. Up to two of them bring back an idea you have met. They use a new story, because knowing the answer to one story is not the same as knowing the idea.
 
-After three you are done. You can ask for one more.
+After three you are done. You can also keep going for as long as you like.
 
 ## When an idea comes back
 
 A right answer moves the next visit further away: 1 day, then 3, 7, 21 and 60. A wrong answer brings it back tomorrow.
 
-Your notebook says how well you know each idea:
+The Progress tab says how well you know each idea:
 
 - **Learning:** right on one day at most, or missed last time.
 - **Comfortable:** right on two days, and right last time.

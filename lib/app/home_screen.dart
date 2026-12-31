@@ -25,9 +25,9 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
     NavigationDestination(
-      icon: Icon(Icons.menu_book_outlined),
-      selectedIcon: Icon(Icons.menu_book),
-      label: 'Notebook',
+      icon: Icon(Icons.insights_outlined),
+      selectedIcon: Icon(Icons.insights),
+      label: 'Progress',
     ),
   ];
   int _selected = 0;

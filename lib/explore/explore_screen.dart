@@ -71,7 +71,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       leading: Icons.edit_outlined,
       onTap: () => openPractice(context),
     ),
-    const SizedBox(height: 4),
+    GroupTitle('${quests.length} quests, two questions each', top: 12),
+    const SizedBox(height: 10),
     Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: _TopicGrid(isStacked: context.hasLargeText),

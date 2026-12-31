@@ -10,7 +10,7 @@ SideQuest runs entirely on the phone. There is no server and no account. The onl
 
 ```
 answers -> LearningRecord -> nextLesson -> Today
-                          -> Notebook, Explore
+                          -> Progress, Explore
 ```
 
 ## Folders
@@ -24,7 +24,7 @@ answers -> LearningRecord -> nextLesson -> Today
 | `pictures` | Draws the four kinds of picture |
 | `ai` | Providers, keys and the HTTP client |
 | `quest`, `concept` | The quest steps, and the page of one idea |
-| `today`, `explore`, `notebook` | The three tabs |
+| `today`, `explore`, `notebook` | The three tabs. `notebook` is the Progress tab |
 | `practice` | Designing a whole product |
 | `mentor`, `reminders`, `settings` | One feature each |
 | `app` | The tabs and the app itself |
@@ -39,24 +39,24 @@ Every quest has one main scene, one harder scene and two review scenes. A scene 
 - **Works, at a cost** solves it, but costs more than it should.
 - **Breaks** does not solve it.
 
-`QuestFlow` holds the steps: decide, result, best answer, why, then the harder scene. The current step is saved after each tap in `app_settings` under `place/<scene id>`, so closing the app loses nothing.
+`QuestFlow` holds the steps: decide, result, why, then the harder scene and its result. They are the same for every answer. The current step is saved after each tap in `app_settings` under `place/<scene id>`, so closing the app loses nothing.
 
 ## What comes next
 
 `LearningRecord` gives each idea a strength and a day to come back. After each right answer in a row the wait grows: 1, 3, 7, 21, then 60 days. A wrong answer brings the idea back the next day. An answer given before its day counts only if it was wrong.
 
-`nextLesson` picks three lessons a day, and at most two of them are reviews. A review uses a story the person has not seen, when there is one. New quests start with the easiest level, from the topic met longest ago.
+`nextLesson` picks three lessons a day, and at most two of them are reviews. Someone who keeps going has no limit until they stop. A review uses a story the person has not seen, when there is one. New quests start with the easiest level, from the topic met longest ago.
 
 ## Common changes
 
 - **Add a quest:** add a file in `lib/content/quests`, list it in `lib/content/catalog.dart`, and add its ID to `test/fixtures/shipped_ids.txt`. The tests check the writing rules, the pictures and the lengths.
 - **Quest, scene, choice and idea IDs** are stored on phones, so they never change. The names of `Verdict` are stored too.
-- **Add an AI model:** add it to `AiProvider`. The first model is the default. Models of the provider `custom` are typed by the person.
+- **Add an AI model:** add it to `AiProvider`. The first model is the default. Models of the provider `custom` come from the server's own list.
 - **Change a table:** edit `lib/storage/tables.dart`, raise `schemaVersion`, add the upgrade, and run `dart run build_runner build`.
 
 ## AI
 
-`AiClient` sends the request, tries again after 408, 429 and server errors, and turns every failure into an `AiException` with a message for the person. An `AiProtocol` translates to one format. `OpenAiProtocol` serves Groq and every server a person adds. Those servers get only the model and the messages, because they disagree on everything else.
+`AiClient` sends the request, tries again after 408, 429 and server errors, and turns every failure into an `AiException` with a message for the person, including the reason the server gave. An `AiProtocol` translates to one format. `OpenAiProtocol` serves Groq and every server a person adds. Those servers get only the model and the messages, because they disagree on everything else. They also get an `x-session-id` header, one value per conversation, because Command Code refuses a chat without it.
 
 A question about a quest is stored only once its reply arrives. If it fails, the text stays in the box. A design check returns one mark and one note for each point of the checklist, and is thrown away if the text changed while it ran.
 

@@ -18,6 +18,7 @@ import 'answered_screen.dart';
 import 'bookmarks.dart';
 import 'saved_screen.dart';
 
+/// The Progress tab: how well each idea is known, and what comes back when.
 class NotebookScreen extends ConsumerWidget {
   const NotebookScreen({super.key});
 
@@ -27,7 +28,7 @@ class NotebookScreen extends ConsumerWidget {
     final saved = ref.watch(bookmarksProvider).valueOrNull ?? const [];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notebook'),
+        title: const Text('Progress'),
         actions: [
           IconButton(
             tooltip: 'Settings',

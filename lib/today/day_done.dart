@@ -26,6 +26,9 @@ class DayDone extends ConsumerWidget {
         .nonNulls
         .toSet();
     final hasMore = nextLesson(quests, record, more: true) != null;
+    final untried = quests
+        .where((quest) => record.latest(quest.id) == null)
+        .length;
     final text = context.text;
     return Column(
       children: [
@@ -40,7 +43,16 @@ class DayDone extends ConsumerWidget {
                   top: 8,
                 ),
               ),
-              if (learned.isEmpty) Para(_nextReview(record), top: 8),
+              if (learned.isEmpty)
+                Para(_nextReview(record), top: 8)
+              else if (untried > 0)
+                Para(
+                  untried == 1
+                      ? 'One quest is left that you have not tried.'
+                      : 'There are $untried more quests you have not tried. '
+                            'Stop here, or do as many as you like.',
+                  top: 8,
+                ),
               const SizedBox(height: 8),
               for (final quest in learned)
                 Padding(
@@ -67,8 +79,8 @@ class DayDone extends ConsumerWidget {
         ),
         if (hasMore)
           ActionBar(
-            label: learned.isEmpty ? 'Start' : 'One more',
-            onPressed: ref.read(todayLessonProvider.notifier).oneMore,
+            label: learned.isEmpty ? 'Start' : 'Keep going',
+            onPressed: ref.read(todayLessonProvider.notifier).keepGoing,
           ),
       ],
     );

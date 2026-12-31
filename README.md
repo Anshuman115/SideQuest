@@ -7,10 +7,10 @@ You read a short story about a product in trouble. You choose what to do. The ap
 ## What is inside
 
 - 78 quests across payments, data, caching, queues, reliability, networking, releases, security and real time
-- A harder version of each quest, where one fact changes and the best answer may change too
+- A second, harder question in each quest, where one fact changes and the best answer may change too
 - Two review stories for each quest, so you practice the idea and not the wording
 - Eight products to design from start to finish, with a checklist for each part
-- A notebook with every idea you have met, your saved quests and your past answers
+- A Progress tab with every idea you have met, your saved quests and your past answers
 - One reminder a day, only if you ask for it
 - Light and dark themes, screen reader support and large text
 
@@ -27,11 +27,11 @@ There is nothing to configure.
 
 ## AI, if you want it
 
-With an AI provider of your own you can ask questions about a quest and have a design checked. Set it up under **Notebook, Settings, AI provider**.
+With an AI provider of your own you can ask questions about a quest and have a design checked. Set it up under **Progress, Settings, AI provider**.
 
 - Gemini keys: [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
 - Groq keys: [console.groq.com/keys](https://console.groq.com/keys)
-- Anything else that works like the OpenAI API: choose **Other**, then type its address and the model. This covers OpenAI, OpenRouter, xAI (Grok), DeepSeek, and Ollama or LM Studio on your own computer. An address on the internet needs `https://`.
+- Anything else that works like the OpenAI API: choose **Other**, type its address and key, then pick a model from its list. This covers OpenAI, OpenRouter, xAI (Grok), DeepSeek, and Ollama or LM Studio on your own computer. An address on the internet needs `https://`.
 
 The key is kept in the Android Keystore or the iOS Keychain. Requests go straight from the phone to the provider, and only when you ask.
 

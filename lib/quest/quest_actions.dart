@@ -24,7 +24,7 @@ class QuestActions extends ConsumerWidget {
     );
     final scene = switch (stage) {
       null || Stage.decide || Stage.twist => null,
-      Stage.result || Stage.best || Stage.why => lesson.scene,
+      Stage.result || Stage.why => lesson.scene,
       Stage.twistResult => lesson.quest.twist,
     };
     return Row(

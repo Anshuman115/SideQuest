@@ -48,7 +48,7 @@ enum AiProvider {
   ),
 
   /// Any server that speaks the OpenAI format. The person types its address
-  /// and the model.
+  /// and picks one of the models it lists.
   custom(label: 'Other', keyPage: null, models: []);
 
   const AiProvider({

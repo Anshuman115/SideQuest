@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../content/quest.dart';
 import '../progress/progress_repository.dart';
+import '../ui/cover.dart';
+import '../ui/layout.dart';
 import '../ui/page_fade.dart';
+import '../ui/theme.dart';
 import 'decision_page.dart';
 import 'quest_flow.dart';
 import 'result_page.dart';
@@ -57,33 +60,23 @@ class QuestView extends ConsumerWidget {
       ),
       Stage.result => ResultPage(
         choice: flow.answer!,
-        isOwn: true,
+        best: _bestUnless(flow.answer!, lesson.scene),
         onRetrySave: flow.isUnsaved ? notifier.save : null,
-        next: flow.answer!.verdict == Verdict.fits
-            ? 'Why this fits'
-            : 'See what works',
-        onNext: () => notifier.goTo(
-          flow.answer!.verdict == Verdict.fits ? Stage.why : Stage.best,
-        ),
+        next: 'Next: why',
+        onNext: () => notifier.goTo(Stage.why),
         other: 'Try it again',
         onOther: notifier.restart,
-      ),
-      Stage.best => ResultPage(
-        choice: lesson.scene.best,
-        isOwn: false,
-        next: 'Why this fits',
-        onNext: () => notifier.goTo(Stage.why),
       ),
       Stage.why => WhyPage(
         lesson: lesson,
         answer: flow.answer!,
-        next: lesson.isReview ? doneLabel : 'Make it harder',
+        next: lesson.isReview ? doneLabel : 'Next: question 2',
         onNext: lesson.isReview
             ? () => leave(onDone)
             : () => notifier.goTo(Stage.twist),
         other: lesson.isReview
-            ? (onStop == null ? null : 'Stop here')
-            : 'Skip it',
+            ? (onStop == null ? null : 'Stop for today')
+            : 'Skip',
         onOther: lesson.isReview
             ? (onStop == null ? null : () => leave(onStop!))
             : () => leave(onDone),
@@ -98,13 +91,10 @@ class QuestView extends ConsumerWidget {
       ),
       Stage.twistResult => ResultPage(
         choice: flow.twistAnswer!,
-        best: flow.twistAnswer!.verdict == Verdict.fits
-            ? null
-            : quest.twist.best,
-        isOwn: true,
+        best: _bestUnless(flow.twistAnswer!, quest.twist),
         next: doneLabel,
         onNext: () => leave(onDone),
-        other: onStop == null ? null : 'Stop here',
+        other: onStop == null ? null : 'Stop for today',
         onOther: onStop == null ? null : () => leave(onStop!),
       ),
     };
@@ -114,21 +104,91 @@ class QuestView extends ConsumerWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) notifier.goTo(previous!);
       },
-      child: PageFade(
-        child: KeyedSubtree(
-          key: ValueKey((lesson.scene.id, flow.stage)),
-          child: page,
-        ),
+      child: Column(
+        children: [
+          _Steps(flow.stage, isReview: lesson.isReview),
+          Expanded(
+            child: PageFade(
+              child: KeyedSubtree(
+                key: ValueKey((lesson.scene.id, flow.stage)),
+                child: page,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  static Choice? _bestUnless(Choice answer, Scene scene) =>
+      answer.verdict == Verdict.fits ? null : scene.best;
+
   /// Where Android's back button goes, or null to leave the quest.
   static Stage? _previous(QuestFlow flow) => switch (flow.stage) {
     Stage.decide || Stage.result => null,
-    Stage.best => Stage.result,
-    Stage.why =>
-      flow.answer!.verdict == Verdict.fits ? Stage.result : Stage.best,
+    Stage.why => Stage.result,
     Stage.twist || Stage.twistResult => Stage.why,
   };
+}
+
+/// How far the quest is, and what this page is for.
+class _Steps extends StatelessWidget {
+  const _Steps(this.stage, {required this.isReview});
+  final Stage stage;
+  final bool isReview;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = context.cover.ink;
+    final count = isReview ? Stage.why.index + 1 : Stage.values.length;
+    final name = switch (stage) {
+      Stage.decide => isReview ? 'Question' : 'Question 1',
+      Stage.twist => 'Question 2',
+      Stage.result || Stage.twistResult => 'What happens',
+      Stage.why => 'Why',
+    };
+    final label = 'Step ${stage.index + 1} of $count: $name';
+    final field = context.cover.field;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: field,
+        // Hides a seam where the page starts between two pixels.
+        boxShadow: [BoxShadow(color: field, offset: const Offset(0, 1))],
+      ),
+      child: ReadingWidth(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
+          child: Semantics(
+            label: label,
+            excludeSemantics: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                if (!context.isShort)
+                  CoverText(label, style: context.text.bodySmall),
+                Row(
+                  spacing: 4,
+                  children: [
+                    for (var step = 0; step < count; step++)
+                      Expanded(
+                        child: Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: step <= stage.index
+                                ? ink
+                                : ink.withValues(alpha: .24),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

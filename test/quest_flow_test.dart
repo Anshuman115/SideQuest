@@ -37,7 +37,7 @@ class _FullDisk extends ProgressRepository {
 }
 
 void main() {
-  testWidgets('a wrong answer leads to what works, why, and a harder one', (
+  testWidgets('a wrong answer shows what works, then why, then question 2', (
     tester,
   ) async {
     final database = openTestDatabase();
@@ -47,14 +47,13 @@ void main() {
     await _tap(tester, 'See what happens');
     expect(find.text(_wrong.result), findsOneWidget);
     expect(find.text('Breaks'), findsOneWidget);
-
-    await _tap(tester, 'See what works');
     expect(find.text(_quest.scene.best.result), findsOneWidget);
-    await _tap(tester, 'Why this fits');
+
+    await _tap(tester, 'Next: why');
     expect(find.text(_quest.takeaway), findsOneWidget);
     expect(find.text('Comes back tomorrow, in another story.'), findsOneWidget);
 
-    await _tap(tester, 'Make it harder');
+    await _tap(tester, 'Next: question 2');
     await _tap(tester, _quest.twist.best.text);
     await _tap(tester, 'See what happens');
     expect(find.text(_quest.twist.best.result), findsOneWidget);
@@ -64,12 +63,45 @@ void main() {
     await closeScreen(tester);
   });
 
+  testWidgets('every answer goes through the same steps', (tester) async {
+    for (final choice in [..._quest.scene.choices, dontKnow]) {
+      await _open(tester, openTestDatabase());
+      expect(find.text('Step 1 of 5: Question 1'), findsOneWidget);
+      await _tap(tester, choice.text);
+      if (choice != dontKnow) await _tap(tester, 'See what happens');
+      expect(find.text('Step 2 of 5: What happens'), findsOneWidget);
+      expect(find.text(_quest.scene.best.result), findsOneWidget);
+      await _tap(tester, 'Next: why');
+      expect(find.text('Step 3 of 5: Why'), findsOneWidget);
+      await _tap(tester, 'Next: question 2');
+      expect(find.text('Step 4 of 5: Question 2'), findsOneWidget);
+      await _tap(tester, dontKnow.text);
+      expect(find.text('Step 5 of 5: What happens'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      await closeScreen(tester);
+    }
+  });
+
+  testWidgets('a quest left on the old best answer page still opens', (
+    tester,
+  ) async {
+    final database = openTestDatabase();
+    await ProgressRepository(
+      database,
+    ).add(_quest.id, _wrong, Day.of(DateTime.now()));
+    await database.saveSetting('place/${_quest.id}', 'best|${_wrong.id}||');
+    await _open(tester, database);
+
+    expect(find.text(_wrong.result), findsOneWidget);
+    expect(find.text(_quest.scene.best.result), findsOneWidget);
+    await closeScreen(tester);
+  });
+
   testWidgets('not knowing counts as an answer', (tester) async {
     final database = openTestDatabase();
     await _open(tester, database);
 
     await _tap(tester, dontKnow.text);
-    await _tap(tester, 'See what works');
 
     final answer = await database.select(database.answers).getSingle();
     expect(answer.verdict, Verdict.breaks);
@@ -83,8 +115,8 @@ void main() {
     await _open(tester, database);
     await _tap(tester, _quest.scene.best.text);
     await _tap(tester, 'See what happens');
-    await _tap(tester, 'Why this fits');
-    await _tap(tester, 'Make it harder');
+    await _tap(tester, 'Next: why');
+    await _tap(tester, 'Next: question 2');
     await _tap(tester, _quest.twist.best.text);
     await closeScreen(tester);
 
@@ -103,7 +135,7 @@ void main() {
     await _open(tester, database);
     await _tap(tester, _quest.scene.best.text);
     await _tap(tester, 'See what happens');
-    await _tap(tester, 'Why this fits');
+    await _tap(tester, 'Next: why');
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -232,9 +264,10 @@ void main() {
     );
     await _tap(tester, review.best.text);
     await _tap(tester, 'See what happens');
-    await _tap(tester, 'Why this fits');
+    expect(find.text('Step 2 of 3: What happens'), findsOneWidget);
+    await _tap(tester, 'Next: why');
 
-    expect(find.text('Make it harder'), findsNothing);
+    expect(find.text('Next: question 2'), findsNothing);
     expect(find.text('Done'), findsOneWidget);
     await closeScreen(tester);
   });

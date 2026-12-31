@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:sidequest/ai/ai_client.dart';
 import 'package:sidequest/ai/ai_configuration.dart';
 import 'package:sidequest/ai/ai_provider.dart';
@@ -86,6 +87,39 @@ void main() {
     await closeScreen(tester);
   });
 
+  testWidgets('a model that is not in the list can be typed', (tester) async {
+    useScreenSize(tester, const Size(400, 1600));
+    await pumpScreen(
+      tester,
+      const AiSettingsScreen(),
+      database: openTestDatabase(),
+      overrides: [
+        aiClientProvider.overrideWithValue(
+          aiClient((_) async => http.Response('', 404)),
+        ),
+      ],
+    );
+    await tester.tap(find.text('Other'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byType(TextField).first,
+      'https://gateway.example',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Choose a model'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('It often ends in /v1.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'my-model');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use "my-model"'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('my-model'), findsOneWidget);
+    expect(find.text('Save and check'), findsOneWidget);
+    await closeScreen(tester);
+  });
+
   testWidgets('another server is kept, works without a key, and can go', (
     tester,
   ) async {
@@ -96,7 +130,14 @@ void main() {
       database: openTestDatabase(),
       overrides: [
         aiClientProvider.overrideWithValue(
-          aiClient((_) async => chatReply('ok')),
+          aiClient(
+            (request) async => request.method == 'GET'
+                ? http.Response(
+                    '{"data": [{"id": "llama3.2"}, {"id": "qwen3"}]}',
+                    200,
+                  )
+                : chatReply('ok'),
+          ),
         ),
       ],
     );
@@ -105,10 +146,17 @@ void main() {
     await tester.tap(find.text('Other'));
     await tester.pumpAndSettle();
     final fields = find.byType(TextField);
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
     await tester.enterText(fields.at(0), 'http://192.168.1.5:11434/v1');
     await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await tester.enterText(fields.at(1), 'llama3.2');
+    expect(save, findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Choose a model'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'LLAMA');
+    await tester.pumpAndSettle();
+    expect(find.text('qwen3'), findsNothing);
+    await tester.tap(find.text('llama3.2'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Gemini'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Other'));

@@ -27,7 +27,12 @@ class OpenAiProtocol implements AiProtocol {
     final schema = prompt.schema;
     return AiRequest(
       uri: endpoint,
-      headers: {if (key.isNotEmpty) 'authorization': 'Bearer $key'},
+      headers: {
+        ...bearer(key),
+        // Command Code refuses a chat without one, also behind a gateway.
+        if (!takesOptions)
+          'x-session-id': prompt.conversation ?? newConversation(),
+      },
       body: {
         'model': model,
         'messages': [
@@ -81,6 +86,23 @@ class OpenAiProtocol implements AiProtocol {
   }
 }
 
+Map<String, String> bearer(String key) => {
+  if (key.isNotEmpty) 'authorization': 'Bearer $key',
+};
+
+const _chatPath = '/chat/completions';
+
+/// Where the server at [address] lists its models, or null when the address
+/// cannot be used.
+Uri? modelsEndpoint(String address) {
+  final chat = chatEndpoint(address);
+  return chat?.replace(
+    path:
+        '${chat.path.substring(0, chat.path.length - _chatPath.length)}'
+        '/models',
+  );
+}
+
 /// Where to send a chat for the [address] a person typed, or null when it
 /// cannot be used. Plain http would show the key to everyone on the way, so it
 /// is only for a computer on the same network.
@@ -93,9 +115,8 @@ Uri? chatEndpoint(String address) {
       uri.isScheme('https') ||
       uri.isScheme('http') && _nearby.hasMatch(uri.host);
   if (!isSafe) return null;
-  const path = '/chat/completions';
   final base = uri.path.replaceFirst(RegExp(r'/+$'), '');
-  return uri.replace(path: base.endsWith(path) ? base : '$base$path');
+  return uri.replace(path: base.endsWith(_chatPath) ? base : '$base$_chatPath');
 }
 
 /// Names without a dot, `.local` names and private addresses.

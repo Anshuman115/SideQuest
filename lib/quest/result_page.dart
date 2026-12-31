@@ -14,7 +14,6 @@ import 'quest_flow.dart';
 class ResultPage extends StatelessWidget {
   const ResultPage({
     required this.choice,
-    required this.isOwn,
     required this.next,
     required this.onNext,
     this.best,
@@ -26,10 +25,7 @@ class ResultPage extends StatelessWidget {
 
   final Choice choice;
 
-  /// Whether the learner picked [choice].
-  final bool isOwn;
-
-  /// Shown below [choice], when there is no page of its own for it.
+  /// What works, shown below [choice] when that is something else.
   final Choice? best;
   final String next;
   final VoidCallback onNext;
@@ -67,7 +63,7 @@ class ResultPage extends StatelessWidget {
             ],
             sheet: [
               if (onRetrySave != null) _SaveFailed(onRetry: onRetrySave!),
-              Para(isOwn ? 'You chose' : 'What works', style: text.bodySmall),
+              Para('You chose', style: text.bodySmall),
               Para(
                 choice.text,
                 style: text.bodyLarge!.copyWith(fontWeight: FontWeight.w600),

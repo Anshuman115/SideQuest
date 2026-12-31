@@ -76,6 +76,9 @@ class Mentor {
   /// Earlier messages sent along, so a follow-up question makes sense.
   static const _remembered = 6;
 
+  /// By quest ID.
+  final _conversations = <String, String>{};
+
   Stream<List<MentorMessage>> watchTranscript(String questId) =>
       _transcript(questId).watch();
 
@@ -113,6 +116,7 @@ class Mentor {
           'Learner: $question',
         ].join('\n\n'),
         maxOutputTokens: 900,
+        conversation: _conversations[questId] ??= newConversation(),
       ),
     );
     await _db.transaction(() async {

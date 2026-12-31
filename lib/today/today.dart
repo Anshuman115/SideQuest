@@ -14,6 +14,19 @@ final todayLessonProvider = AsyncNotifierProvider<TodayLesson, Lesson?>(
 class TodayLesson extends AsyncNotifier<Lesson?> {
   static const _key = 'today_lesson';
   static const _stoppedKey = 'today_stopped';
+  static const _moreKey = 'today_more';
+
+  /// Whether the person chose to go past the few that make a day.
+  bool _more = false;
+
+  /// Whether nothing follows the lesson that was just answered.
+  bool get isLast =>
+      nextLesson(
+        quests,
+        ref.read(learningRecordProvider).requireValue,
+        more: _more,
+      ) ==
+      null;
 
   /// Runs again when the date changes. A quest that was started stays, unless
   /// it was answered on an earlier day and is due again.
@@ -22,6 +35,7 @@ class TodayLesson extends AsyncNotifier<Lesson?> {
     final today = ref.watch(todayProvider);
     await ref.read(answersProvider.future);
     final database = ref.read(databaseProvider);
+    _more = await database.setting(_moreKey) == '${today.number}';
     if (await database.setting(_stoppedKey) == '${today.number}') return null;
 
     final lesson = lessons[await database.setting(_key)];
@@ -34,10 +48,13 @@ class TodayLesson extends AsyncNotifier<Lesson?> {
 
   Future<void> next() async => _show(await _choose());
 
-  /// Goes past the few that make a day.
-  Future<void> oneMore() async {
-    await ref.read(databaseProvider).saveSetting(_stoppedKey, null);
-    _show(await _choose(more: true));
+  /// Goes past the few that make a day, until the person stops.
+  Future<void> keepGoing() async {
+    _more = true;
+    final database = ref.read(databaseProvider);
+    await database.saveSetting(_stoppedKey, null);
+    await database.saveSetting(_moreKey, '${ref.read(todayProvider).number}');
+    _show(await _choose());
   }
 
   Future<void> stop() async {
@@ -49,11 +66,11 @@ class TodayLesson extends AsyncNotifier<Lesson?> {
 
   void _show(Lesson? lesson) => state = AsyncData(lesson);
 
-  Future<Lesson?> _choose({bool more = false}) async {
+  Future<Lesson?> _choose() async {
     final lesson = nextLesson(
       quests,
       ref.read(learningRecordProvider).requireValue,
-      more: more,
+      more: _more,
     );
     await ref.read(databaseProvider).saveSetting(_key, lesson?.scene.id);
     return lesson;

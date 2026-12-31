@@ -9,7 +9,7 @@ Future<void> openQuest(BuildContext context, Lesson lesson) => Navigator.of(
   context,
 ).push(MaterialPageRoute(builder: (_) => QuestScreen(lesson)));
 
-/// One quest opened from Explore, the Notebook or a concept.
+/// One quest opened from Explore, Progress or a concept.
 class QuestScreen extends StatelessWidget {
   const QuestScreen(this.lesson, {super.key});
   final Lesson lesson;

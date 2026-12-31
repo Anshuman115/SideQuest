@@ -20,9 +20,11 @@ import 'package:sidequest/practice/practice_screen.dart';
 import 'package:sidequest/progress/day.dart';
 import 'package:sidequest/progress/progress_repository.dart';
 import 'package:sidequest/quest/decision_page.dart';
+import 'package:sidequest/quest/quest_screen.dart';
 import 'package:sidequest/quest/result_page.dart';
 import 'package:sidequest/quest/why_page.dart';
 import 'package:sidequest/settings/ai_settings_screen.dart';
+import 'package:sidequest/settings/model_picker_screen.dart';
 import 'package:sidequest/settings/settings_screen.dart';
 import 'package:sidequest/storage/database.dart';
 import 'package:sidequest/ui/cover.dart';
@@ -50,8 +52,7 @@ final _result = Scaffold(
   body: ResultPage(
     choice: _quest.scene.choices[1],
     best: _quest.scene.best,
-    isOwn: true,
-    next: 'See what works',
+    next: 'Next: why',
     onNext: () {},
     other: 'Try it again',
     onOther: () {},
@@ -60,15 +61,16 @@ final _result = Scaffold(
 );
 
 final _screens = <String, Widget>{
+  'quest': QuestScreen(_lesson),
   'decide': _decide,
   'result': _result,
   'why': Scaffold(
     body: WhyPage(
       lesson: _lesson,
       answer: _quest.scene.best,
-      next: 'Make it harder',
+      next: 'Next: question 2',
       onNext: () {},
-      other: 'Skip it',
+      other: 'Skip',
       onOther: () {},
     ),
   ),
@@ -83,6 +85,9 @@ final _screens = <String, Widget>{
   'mentor': MentorScreen(_lesson, null),
   'settings': const SettingsScreen(),
   'ai settings': const AiSettingsScreen(),
+  'models': ModelPickerScreen(
+    configured(AiProvider.custom, address: 'http://api.openai.com/v1'),
+  ),
 };
 
 Future<SideQuestDatabase> _usedDatabase() async {

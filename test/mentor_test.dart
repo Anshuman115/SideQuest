@@ -23,9 +23,15 @@ final _screen = MentorScreen(
 );
 
 class _SavedKey extends AiSettingsStore {
-  const _SavedKey();
+  const _SavedKey([this.provider = AiProvider.groq]);
+  final AiProvider provider;
+
   @override
-  Future<AiConfiguration> read() async => configured(AiProvider.groq);
+  Future<AiConfiguration> read() async => configured(
+    provider,
+    model: 'a/one',
+    address: 'https://gateway.example/v1',
+  );
 }
 
 Future<void> _ask(WidgetTester tester, String question) async {
@@ -76,6 +82,35 @@ void main() {
     ]) {
       expect(sent.last.body, contains(part));
     }
+    await closeScreen(tester);
+  });
+
+  testWidgets('every question about one quest is the same conversation', (
+    tester,
+  ) async {
+    final sent = <String?>[];
+    await pumpScreen(
+      tester,
+      _screen,
+      database: openTestDatabase(),
+      overrides: [
+        aiSettingsStoreProvider.overrideWithValue(
+          const _SavedKey(AiProvider.custom),
+        ),
+        aiClientProvider.overrideWithValue(
+          aiClient((request) async {
+            sent.add(request.headers['x-session-id']);
+            return chatReply('Reply');
+          }),
+        ),
+      ],
+    );
+    await _ask(tester, 'Why not a lock?');
+    await _ask(tester, 'And then?');
+
+    expect(sent, hasLength(2));
+    expect(sent.first, isNotEmpty);
+    expect(sent.last, sent.first);
     await closeScreen(tester);
   });
 

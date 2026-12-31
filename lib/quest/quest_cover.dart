@@ -18,7 +18,6 @@ class QuestCover extends ConsumerWidget {
     final flow = ref.watch(questFlowProvider(lesson.scene.id)).valueOrNull;
     final shown = switch (flow?.stage) {
       Stage.result => flow!.answer,
-      Stage.best => lesson.scene.best,
       Stage.twistResult => flow!.twistAnswer,
       _ => null,
     };

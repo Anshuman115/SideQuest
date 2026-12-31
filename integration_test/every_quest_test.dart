@@ -45,7 +45,7 @@ void main() {
 Future<void> _finishQuest(WidgetTester tester, Quest quest) async {
   await _answer(tester, quest.scene, quest.scene.choices.first);
   await _readWhy(tester, quest);
-  await _tap(tester, find.text('Make it harder'));
+  await _tap(tester, find.text('Next: question 2'));
   final wrong = quest.twist.choices.firstWhere(
     (choice) => choice.verdict != Verdict.fits,
   );
@@ -57,11 +57,8 @@ Future<void> _finishQuest(WidgetTester tester, Quest quest) async {
 /// Answers [scene] and goes on to the page that explains it.
 Future<void> _answer(WidgetTester tester, Scene scene, Choice choice) async {
   await _choose(tester, scene, choice);
-  if (choice.verdict != Verdict.fits) {
-    await _tap(tester, find.text('See what works'));
-    expect(find.text(scene.best.result), findsOneWidget);
-  }
-  await _tap(tester, find.text('Why this fits'));
+  expect(find.text(scene.best.result), findsOneWidget);
+  await _tap(tester, find.text('Next: why'));
 }
 
 Future<void> _choose(WidgetTester tester, Scene scene, Choice choice) async {

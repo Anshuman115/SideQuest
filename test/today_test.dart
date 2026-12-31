@@ -19,10 +19,9 @@ Future<void> _tap(WidgetTester tester, String text) async {
 
 Future<void> _finishQuest(WidgetTester tester, String last) async {
   await _tap(tester, "I don't know");
-  await _tap(tester, 'See what works');
-  await _tap(tester, 'Why this fits');
-  if (last == 'Next') return _tap(tester, 'Skip it');
-  await _tap(tester, 'Make it harder');
+  await _tap(tester, 'Next: why');
+  if (last == 'Skip') return _tap(tester, last);
+  await _tap(tester, 'Next: question 2');
   await _tap(tester, "I don't know");
   await _tap(tester, last);
 }
@@ -39,18 +38,40 @@ void main() {
       );
       expect(find.text(quests.first.scene.story), findsOneWidget);
 
-      for (var i = 0; i < 3; i++) {
-        await _finishQuest(tester, 'Next');
-      }
+      await _finishQuest(tester, 'Next quest');
+      await _finishQuest(tester, 'Skip');
+      await _finishQuest(tester, 'Finish');
 
       expect(find.text('Done for today'), findsOneWidget);
       expect(find.text(quests.first.takeaway), findsOneWidget);
       expect(find.text('Comes back tomorrow.'), findsNWidgets(3));
-      await _tap(tester, 'One more');
-      expect(find.text("I don't know"), findsOneWidget);
+      expect(
+        find.textContaining('${quests.length - 3} more quests'),
+        findsOneWidget,
+      );
       await closeScreen(tester);
     },
   );
+
+  testWidgets('keeping going lasts until the person stops, also after a '
+      'restart', (tester) async {
+    useScreenSize(tester, const Size(400, 3000));
+    final database = openTestDatabase();
+    await pumpScreen(tester, const TodayScreen(), database: database);
+    for (var i = 0; i < 3; i++) {
+      await _finishQuest(tester, 'Skip');
+    }
+    await _tap(tester, 'Keep going');
+    await _finishQuest(tester, 'Next quest');
+    expect(find.text("I don't know"), findsOneWidget);
+    await closeScreen(tester);
+
+    await pumpScreen(tester, const TodayScreen(), database: database);
+    await _finishQuest(tester, 'Next quest');
+    await _finishQuest(tester, 'Stop for today');
+    expect(find.text('Done for today'), findsOneWidget);
+    await closeScreen(tester);
+  });
 
   testWidgets(
     'stopping after one quest is a finished day, also after a restart',
@@ -59,7 +80,7 @@ void main() {
       final database = openTestDatabase();
       await pumpScreen(tester, const TodayScreen(), database: database);
 
-      await _finishQuest(tester, 'Stop here');
+      await _finishQuest(tester, 'Stop for today');
 
       expect(find.text('Done for today'), findsOneWidget);
       await closeScreen(tester);
@@ -76,11 +97,10 @@ void main() {
     useScreenSize(tester, const Size(400, 3000));
     await pumpScreen(tester, const TodayScreen(), database: openTestDatabase());
     await _tap(tester, "I don't know");
-    await _tap(tester, 'See what works');
-    await _tap(tester, 'Why this fits');
-    await _tap(tester, 'Make it harder');
+    await _tap(tester, 'Next: why');
+    await _tap(tester, 'Next: question 2');
     await _tap(tester, "I don't know");
-    final button = tester.getCenter(find.text('Stop here'));
+    final button = tester.getCenter(find.text('Stop for today'));
     await tester.tapAt(button);
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
@@ -95,7 +115,7 @@ void main() {
     useScreenSize(tester, const Size(400, 3000));
     final database = openTestDatabase();
     await pumpScreen(tester, const TodayScreen(), database: database);
-    await _finishQuest(tester, 'Next');
+    await _finishQuest(tester, 'Skip');
     await _tap(tester, "I don't know");
     final title = tester.widget<Text>(
       find
