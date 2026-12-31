@@ -39,7 +39,7 @@ Every quest has one main scene, one harder scene and two review scenes. A scene 
 - **Works, at a cost** solves it, but costs more than it should.
 - **Breaks** does not solve it.
 
-`QuestFlow` holds the steps: decide, result, why, then the harder scene and its result. They are the same for every answer. The current step is saved after each tap in `app_settings` under `place/<scene id>`, so closing the app loses nothing.
+`QuestFlow` holds the steps: decide, result, why, then the harder scene and its result. They are the same for every answer. `canOpen` says which steps can be opened from the top of the page: all of them up to the next question without an answer. The current step is saved after each tap in `app_settings` under `place/<scene id>`, so closing the app loses nothing.
 
 ## What comes next
 

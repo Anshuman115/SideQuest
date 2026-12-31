@@ -1,7 +1,7 @@
 name: sidequest
 description: "Short system design decisions, and what happens next."
 publish_to: 'none'
-version: 2.3.1+10
+version: 2.3.2+11
 
 environment:
   sdk: ^3.8.1

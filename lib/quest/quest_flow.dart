@@ -45,6 +45,13 @@ class QuestFlow {
   /// Saving the last answer failed.
   final bool isUnsaved;
 
+  /// Every step up to the next question without an answer.
+  bool canOpen(Stage stage) => switch (stage) {
+    Stage.decide => true,
+    Stage.result || Stage.why || Stage.twist => answer != null,
+    Stage.twistResult => twistAnswer != null,
+  };
+
   QuestFlow copyWith({
     Stage? stage,
     Choice? Function()? selected,
@@ -79,7 +86,7 @@ class QuestFlowNotifier
     final place = _restore(await ref.read(databaseProvider).setting(_placeKey));
     final record = ref.read(learningRecordProvider).requireValue;
     final asksAgain = record.asksAgain(_lesson);
-    if (place != null && (place.stage == Stage.decide || !asksAgain)) {
+    if (place != null && (place.answer == null || !asksAgain)) {
       return place;
     }
     final last = record.latest(sceneId);
@@ -98,7 +105,11 @@ class QuestFlowNotifier
     final flow = state.requireValue;
     final answer = choice ?? flow.selected;
     // The button can be pressed again before the next page is drawn.
-    final isAsking = flow.stage == Stage.decide || flow.stage == Stage.twist;
+    final isAsking = switch (flow.stage) {
+      Stage.decide => flow.answer == null,
+      Stage.twist => flow.twistAnswer == null,
+      _ => false,
+    };
     if (answer == null || !isAsking) return;
     if (flow.stage == Stage.twist) {
       return _show(
@@ -139,7 +150,7 @@ class QuestFlowNotifier
   }
 
   Future<void> goTo(Stage stage) =>
-      _show(state.requireValue.copyWith(stage: stage, selected: () => null));
+      _show(state.requireValue.copyWith(stage: stage));
 
   Future<void> restart() => _show(const QuestFlow());
 
@@ -174,14 +185,16 @@ class QuestFlowNotifier
         : Stage.values.byName(stageName);
     final scene = _lesson.scene;
     final twist = _lesson.quest.twist;
+    final answer = answerIn(scene, answerId);
     final flow = QuestFlow(
       stage: stage,
-      answer: answerIn(scene, answerId),
+      answer: answer,
       twistAnswer: answerIn(twist, twistId),
-      selected: answerIn(stage == Stage.twist ? twist : scene, selectedId),
+      // Once the first question has an answer, only the second can be marked.
+      selected: answerIn(answer == null ? scene : twist, selectedId),
     );
     final isComplete = switch (stage) {
-      Stage.decide => flow.selected != null,
+      Stage.decide => flow.answer != null || flow.selected != null,
       Stage.twistResult => flow.answer != null && flow.twistAnswer != null,
       _ => flow.answer != null,
     };

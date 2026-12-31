@@ -20,6 +20,7 @@ import 'package:sidequest/practice/practice_screen.dart';
 import 'package:sidequest/progress/day.dart';
 import 'package:sidequest/progress/progress_repository.dart';
 import 'package:sidequest/quest/decision_page.dart';
+import 'package:sidequest/quest/quest_flow.dart';
 import 'package:sidequest/quest/quest_screen.dart';
 import 'package:sidequest/quest/result_page.dart';
 import 'package:sidequest/quest/why_page.dart';
@@ -34,6 +35,7 @@ import 'support.dart';
 
 final _quest = quests.first;
 final _lesson = Lesson(_quest, _quest.scene);
+final _openQuest = quests[4];
 
 final _decide = Scaffold(
   appBar: AppBar(title: const Text('Decide')),
@@ -44,6 +46,21 @@ final _decide = Scaffold(
     selected: _quest.scene.best,
     onSelect: (_) {},
     onAnswer: ([_]) {},
+    onNext: () {},
+  ),
+);
+
+final _answered = Scaffold(
+  appBar: AppBar(title: const Text('Answered')),
+  body: DecisionPage(
+    scene: _quest.scene,
+    attempt: 0,
+    selected: null,
+    answered: dontKnow,
+    onSelect: (_) {},
+    onAnswer: ([_]) {},
+    onNext: () {},
+    onRestart: () {},
   ),
 );
 
@@ -62,7 +79,9 @@ final _result = Scaffold(
 
 final _screens = <String, Widget>{
   'quest': QuestScreen(_lesson),
+  'quest at step 3': QuestScreen(Lesson(_openQuest, _openQuest.scene)),
   'decide': _decide,
+  'answered question': _answered,
   'result': _result,
   'why': Scaffold(
     body: WhyPage(
@@ -99,6 +118,10 @@ Future<SideQuestDatabase> _usedDatabase() async {
     ).add(quest.id, quest.scene.choices.first, yesterday);
   }
   await BookmarkRepository(database).toggle(_quest.id);
+  await database.saveSetting(
+    'place/${_openQuest.id}',
+    'why|${_openQuest.scene.best.id}||',
+  );
   return database;
 }
 

@@ -16,7 +16,9 @@ class OptionRow extends StatelessWidget {
   final String label;
   final String? detail;
   final bool isSelected;
-  final VoidCallback onTap;
+
+  /// Null when the choice is made and can only be read.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

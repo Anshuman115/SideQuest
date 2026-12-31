@@ -12,7 +12,7 @@ It does not replace a course or real work. It gives you many small decisions, an
 4. **See why.** One sentence to remember, where it stops working, and when another choice is better. Short questions below it go deeper.
 5. **Answer question 2.** It is the same problem, made harder. One fact changes, and the best answer often changes with it. You can skip it.
 
-The steps are the same whether you were right or wrong. The top of the page shows which one you are on.
+The steps are the same whether you were right or wrong. The top of the page shows which one you are on. Tap the arrow there to go back one step, or a bar to open that step. Your answer stays as it is.
 
 There are no points and no streaks. A choice that works but costs too much is called that, not "wrong".
 

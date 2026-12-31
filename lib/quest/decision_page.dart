@@ -17,6 +17,9 @@ class DecisionPage extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.onAnswer,
+    required this.onNext,
+    this.answered,
+    this.onRestart,
     this.notice,
     super.key,
   });
@@ -28,6 +31,15 @@ class DecisionPage extends StatelessWidget {
   final Choice? selected;
   final ValueChanged<Choice> onSelect;
   final void Function([Choice?]) onAnswer;
+
+  /// The choice already made. It can be read again, not changed.
+  final Choice? answered;
+
+  /// Goes on to what [answered] led to.
+  final VoidCallback onNext;
+
+  /// Offered next to [onNext] when set.
+  final VoidCallback? onRestart;
   final String? notice;
 
   @override
@@ -49,26 +61,37 @@ class DecisionPage extends StatelessWidget {
             for (final choice in scene.inOrder(attempt))
               OptionRow(
                 label: choice.text,
-                isSelected: choice == selected,
-                onTap: () => onSelect(choice),
+                isSelected: choice == (answered ?? selected),
+                onTap: answered == null ? () => onSelect(choice) : null,
               ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => onAnswer(dontKnow),
-                  child: Text(dontKnow.text),
+            if (answered == null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => onAnswer(dontKnow),
+                    child: Text(dontKnow.text),
+                  ),
                 ),
-              ),
-            ),
+              )
+            else if (answered == dontKnow)
+              Para('You chose "${dontKnow.text}".', top: 10),
           ],
         ),
       ),
-      ActionBar(
-        label: selected == null ? 'Choose an answer' : 'See what happens',
-        onPressed: selected == null ? null : onAnswer,
-      ),
+      if (answered != null)
+        ActionBar(
+          label: 'See what happens',
+          onPressed: onNext,
+          second: onRestart == null ? null : 'Try it again',
+          onSecond: onRestart,
+        )
+      else
+        ActionBar(
+          label: selected == null ? 'Choose an answer' : 'See what happens',
+          onPressed: selected == null ? null : onAnswer,
+        ),
     ],
   );
 }

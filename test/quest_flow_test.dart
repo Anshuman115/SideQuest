@@ -9,6 +9,7 @@ import 'package:sidequest/progress/progress_repository.dart';
 import 'package:sidequest/quest/quest_flow.dart';
 import 'package:sidequest/quest/quest_screen.dart';
 import 'package:sidequest/storage/database.dart';
+import 'package:sidequest/ui/option_row.dart';
 
 import 'support.dart';
 
@@ -25,6 +26,11 @@ Future<void> _tap(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
+
+List<String> _choicesOnScreen(WidgetTester tester) => [
+  for (final row in tester.widgetList<OptionRow>(find.byType(OptionRow)))
+    row.label,
+];
 
 class _FullDisk extends ProgressRepository {
   _FullDisk(super.database);
@@ -128,19 +134,77 @@ void main() {
     await closeScreen(tester);
   });
 
-  testWidgets('back goes one step back and never undoes the answer', (
+  testWidgets('back goes through every step and never undoes an answer', (
+    tester,
+  ) async {
+    final database = openTestDatabase();
+    for (final back in [
+      () => tester.tap(find.byTooltip('Previous step')),
+      () => tester.binding.handlePopRoute(),
+    ]) {
+      await _open(tester, database);
+      if (find.text('Try it again').evaluate().isNotEmpty) {
+        await _tap(tester, 'Try it again');
+      }
+      final order = _choicesOnScreen(tester);
+      await _tap(tester, _wrong.text);
+      await _tap(tester, 'See what happens');
+      await _tap(tester, 'Next: why');
+      await _tap(tester, 'Next: question 2');
+      await _tap(tester, _quest.twist.best.text);
+      await _tap(tester, 'See what happens');
+      final answers = await database.select(database.answers).get();
+
+      for (final step in [
+        'Step 4 of 5: Question 2',
+        'Step 3 of 5: Why',
+        'Step 2 of 5: What happens',
+        'Step 1 of 5: Question 1',
+      ]) {
+        await back();
+        await tester.pumpAndSettle();
+        expect(find.text(step), findsOneWidget);
+      }
+      expect(find.byTooltip('Previous step'), findsNothing);
+      expect(_choicesOnScreen(tester), order);
+
+      // An answered question can be read, not answered again.
+      expect(find.text(dontKnow.text), findsNothing);
+      await _tap(tester, _quest.scene.best.text);
+      await _tap(tester, 'See what happens');
+      expect(find.text(_wrong.result), findsOneWidget);
+      expect(
+        await database.select(database.answers).get(),
+        hasLength(answers.length),
+      );
+      await closeScreen(tester);
+    }
+  });
+
+  testWidgets('a bar opens its step, up to the next open question', (
     tester,
   ) async {
     final database = openTestDatabase();
     await _open(tester, database);
-    await _tap(tester, _quest.scene.best.text);
-    await _tap(tester, 'See what happens');
+    expect(find.bySemanticsLabel(RegExp('^Go to step')), findsNothing);
+    await _tap(tester, dontKnow.text);
     await _tap(tester, 'Next: why');
+    await _tap(tester, 'Next: question 2');
+    await _tap(tester, _quest.twist.best.text);
+    expect(find.bySemanticsLabel(RegExp('^Go to step 5')), findsNothing);
 
-    await tester.binding.handlePopRoute();
+    await tester.tap(find.bySemanticsLabel('Go to step 1: Question 1'));
     await tester.pumpAndSettle();
+    expect(find.text('You chose "I don\'t know".'), findsOneWidget);
+    await closeScreen(tester);
 
-    expect(find.text(_quest.scene.best.result), findsOneWidget);
+    // The choice marked in question 2 is still there, also after a restart.
+    await _open(tester, database);
+    expect(find.text('Step 1 of 5: Question 1'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Go to step 4: Question 2'));
+    await tester.pumpAndSettle();
+    await _tap(tester, 'See what happens');
+    expect(find.text(_quest.twist.best.result), findsOneWidget);
     expect(await database.select(database.answers).get(), hasLength(1));
     await closeScreen(tester);
   });
@@ -214,12 +278,14 @@ void main() {
     final database = openTestDatabase();
     final yesterday = Day(Day.of(DateTime.now()).number - 1);
     await ProgressRepository(database).add(_quest.id, _wrong, yesterday);
-    await database.saveSetting('place/${_quest.id}', 'why|${_wrong.id}||');
-    await _open(tester, database);
+    for (final step in ['why', 'decide']) {
+      await database.saveSetting('place/${_quest.id}', '$step|${_wrong.id}||');
+      await _open(tester, database);
 
-    expect(find.text(_quest.scene.story), findsOneWidget);
-    expect(find.text('Choose an answer'), findsOneWidget);
-    await closeScreen(tester);
+      expect(find.text(_quest.scene.story), findsOneWidget);
+      expect(find.text('Choose an answer'), findsOneWidget);
+      await closeScreen(tester);
+    }
   });
 
   test('an answer that could not be saved outlives the screen', () async {

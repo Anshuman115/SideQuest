@@ -36,9 +36,13 @@ class QuestView extends ConsumerWidget {
     if (flow == null) return const SizedBox.expand();
     final notifier = ref.read(provider.notifier);
     final quest = lesson.quest;
-    final previous = _previous(flow);
+    final previous = flow.stage == Stage.decide
+        ? null
+        : Stage.values[flow.stage.index - 1];
     final record = ref.watch(learningRecordProvider).requireValue;
     final isFirst = record.answers.isEmpty;
+    // The answer given just now must not change the order of its own choices.
+    final isCounted = flow.answer != null && !flow.isUnsaved;
 
     void leave(VoidCallback next) {
       notifier.finish();
@@ -48,15 +52,20 @@ class QuestView extends ConsumerWidget {
     final page = switch (flow.stage) {
       Stage.decide => DecisionPage(
         scene: lesson.scene,
-        attempt: record.timesAnswered(lesson.scene.id),
+        attempt: record.timesAnswered(lesson.scene.id) - (isCounted ? 1 : 0),
         selected: flow.selected,
-        notice: flow.hasChanged
+        answered: flow.answer,
+        notice: flow.answer != null
+            ? null
+            : flow.hasChanged
             ? 'This quest has changed since you answered it.'
             : isFirst
             ? 'Read what happened, then decide. There is no score.'
             : null,
         onSelect: notifier.select,
         onAnswer: notifier.answer,
+        onNext: () => notifier.goTo(Stage.result),
+        onRestart: notifier.restart,
       ),
       Stage.result => ResultPage(
         choice: flow.answer!,
@@ -86,8 +95,10 @@ class QuestView extends ConsumerWidget {
         attempt: 0,
         notice: 'The same problem, made harder',
         selected: flow.selected,
+        answered: flow.twistAnswer,
         onSelect: notifier.select,
         onAnswer: notifier.answer,
+        onNext: () => notifier.goTo(Stage.twistResult),
       ),
       Stage.twistResult => ResultPage(
         choice: flow.twistAnswer!,
@@ -102,11 +113,16 @@ class QuestView extends ConsumerWidget {
     return PopScope(
       canPop: previous == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) notifier.goTo(previous!);
+        if (!didPop && previous != null) notifier.goTo(previous);
       },
       child: Column(
         children: [
-          _Steps(flow.stage, isReview: lesson.isReview),
+          _Steps(
+            flow,
+            isReview: lesson.isReview,
+            previous: previous,
+            onOpen: notifier.goTo,
+          ),
           Expanded(
             child: PageFade(
               child: KeyedSubtree(
@@ -122,32 +138,36 @@ class QuestView extends ConsumerWidget {
 
   static Choice? _bestUnless(Choice answer, Scene scene) =>
       answer.verdict == Verdict.fits ? null : scene.best;
-
-  /// Where Android's back button goes, or null to leave the quest.
-  static Stage? _previous(QuestFlow flow) => switch (flow.stage) {
-    Stage.decide || Stage.result => null,
-    Stage.why => Stage.result,
-    Stage.twist || Stage.twistResult => Stage.why,
-  };
 }
 
-/// How far the quest is, and what this page is for.
+/// How far the quest is, what this page is for, and the way to other steps.
 class _Steps extends StatelessWidget {
-  const _Steps(this.stage, {required this.isReview});
-  final Stage stage;
+  const _Steps(
+    this.flow, {
+    required this.isReview,
+    required this.previous,
+    required this.onOpen,
+  });
+
+  final QuestFlow flow;
   final bool isReview;
+  final Stage? previous;
+  final ValueChanged<Stage> onOpen;
+
+  String _name(Stage stage) => switch (stage) {
+    Stage.decide => isReview ? 'Question' : 'Question 1',
+    Stage.twist => 'Question 2',
+    Stage.result || Stage.twistResult => 'What happens',
+    Stage.why => 'Why',
+  };
 
   @override
   Widget build(BuildContext context) {
     final ink = context.cover.ink;
-    final count = isReview ? Stage.why.index + 1 : Stage.values.length;
-    final name = switch (stage) {
-      Stage.decide => isReview ? 'Question' : 'Question 1',
-      Stage.twist => 'Question 2',
-      Stage.result || Stage.twistResult => 'What happens',
-      Stage.why => 'Why',
-    };
-    final label = 'Step ${stage.index + 1} of $count: $name';
+    final stage = flow.stage;
+    final steps = isReview
+        ? Stage.values.sublist(0, Stage.why.index + 1)
+        : Stage.values;
     final field = context.cover.field;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -155,34 +175,83 @@ class _Steps extends StatelessWidget {
         // Hides a seam where the page starts between two pixels.
         boxShadow: [BoxShadow(color: field, offset: const Offset(0, 1))],
       ),
-      child: ReadingWidth(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 2, 20, 8),
-          child: Semantics(
-            label: label,
-            excludeSemantics: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
+      child: Material(
+        type: MaterialType.transparency,
+        child: ReadingWidth(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: previous == null ? 20 : 4,
+              right: 20,
+            ),
+            child: Row(
               children: [
-                if (!context.isShort)
-                  CoverText(label, style: context.text.bodySmall),
-                Row(
-                  spacing: 4,
-                  children: [
-                    for (var step = 0; step < count; step++)
-                      Expanded(
-                        child: Container(
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: step <= stage.index
-                                ? ink
-                                : ink.withValues(alpha: .24),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
+                if (previous case final previous?)
+                  IconButton(
+                    tooltip: 'Previous step',
+                    color: ink,
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () => onOpen(previous),
+                  ),
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: 6,
+                          children: [
+                            CoverText(
+                              'Step ${stage.index + 1} of ${steps.length}: '
+                              '${_name(stage)}',
+                              style: context.text.bodySmall,
+                            ),
+                            Row(
+                              spacing: 4,
+                              children: [
+                                for (final step in steps)
+                                  Expanded(
+                                    child: Container(
+                                      height: 4,
+                                      decoration: BoxDecoration(
+                                        color: step.index <= stage.index
+                                            ? ink
+                                            : ink.withValues(alpha: .24),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                  ],
+                      // Each bar opens its step. The whole height can be tapped.
+                      Positioned.fill(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final step in steps)
+                              Expanded(
+                                child: step != stage && flow.canOpen(step)
+                                    ? Semantics(
+                                        button: true,
+                                        label:
+                                            'Go to step ${step.index + 1}: '
+                                            '${_name(step)}',
+                                        child: InkWell(
+                                          onTap: () => onOpen(step),
+                                        ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
