@@ -43,6 +43,13 @@ android {
         }
     }
 
+    // Compresses the native libraries, which halves the download.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
