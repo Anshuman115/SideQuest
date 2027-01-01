@@ -94,15 +94,11 @@ const paginationSkipsRows = Quest(
     ),
     Explanation(
       'What if the last item on screen sells?',
-      'It still works. The app remembers that item\'s posting time and ID, not its place, and asks for items older than those values.',
+      "It still works. The app remembers that item's posting time, not its place, and asks for items older than that.",
     ),
     Explanation(
-      'Why send the ID as well as the time?',
-      'Two items can be posted at the same moment. With time alone, one of them can be left out. The ID settles which comes first.',
-    ),
-    Explanation(
-      'Is this also faster?',
-      'Deep down the list, yes. With an index on time and ID the database jumps to the mark. A skip has to work through every row it skips.',
+      'How do new posts get onto the screen?',
+      'The reader pulls down to refresh. The app then asks for the newest 20 and starts a new list from there.',
     ),
   ],
   twist: Scene(

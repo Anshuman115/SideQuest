@@ -96,8 +96,8 @@ const featureFlagInconsistentUx = Quest(
       'Without it, the same tenth of customers gets every new feature first. With it, each feature draws its own mix of people.',
     ),
     Explanation(
-      'What happens when you raise 10% to 30%?',
-      'The cut-off moves from 10 to 30. Everyone who had the new checkout keeps it, and the numbers 10 to 29 join them.',
+      'Can you switch it off again?',
+      'Yes. Set the cut-off to 0, and the next page load shows everyone the old checkout. Whatever the new one saved stays, so the old one must be able to read it.',
     ),
   ],
   twist: Scene(

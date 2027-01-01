@@ -77,9 +77,9 @@ const serviceMeshSidecarLatency = Quest(
   takeaway:
       'A helper costs a little on every call, so count the calls one request makes before you judge it.',
   limit:
-      'Calls can be joined when one side can do all the steps. If each step needs a different service, the calls stay and you must save time elsewhere.',
+      'It saves nothing if the 30 calls go to 30 different services. You must then find the time somewhere else.',
   alternative:
-      'Where one request makes only a few calls and the time limit has room, leave the calls alone. The helpers cost little there.',
+      'If nobody is waiting, as for a monthly report, leave the 30 calls as they are. An extra 60 ms harms nothing there.',
   why: [
     Explanation(
       'Why does one call pay for two helpers?',
@@ -91,7 +91,7 @@ const serviceMeshSidecarLatency = Quest(
     ),
     Explanation(
       'Why have helpers at all?',
-      'They give every service encryption, retries, timeouts and measurements without changing its code, in any language. With many teams that saves a lot of repeated work.',
+      'They give every service encryption, retries, timeouts and measurements without changing its code, in any language.',
     ),
     Explanation(
       'Are there lighter designs?',

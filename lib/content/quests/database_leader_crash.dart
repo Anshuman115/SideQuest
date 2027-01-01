@@ -87,8 +87,8 @@ const databaseLeaderCrash = Quest(
       'Raft compares the last entry in each log. A later term, meaning a later round of leadership, wins. Within the same term, the longer log wins.',
     ),
     Explanation(
-      'What if both ask for votes at once?',
-      'Raft makes each server wait a random short time before asking, so usually one asks first. If nobody wins, they try again in a new round.',
+      'Who uses this?',
+      'etcd does, and Kubernetes keeps its own records in etcd. You rarely write it yourself. You choose a database or store that already does it.',
     ),
   ],
   twist: Scene(

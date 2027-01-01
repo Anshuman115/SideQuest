@@ -74,7 +74,7 @@ const whatsappGroup = Quest(
   limit:
       'Every reader now hits the same list. A very busy chat needs its newest messages held in memory, or that list becomes the slow part.',
   alternative:
-      'In a family chat of eight, a copy in each inbox costs little and makes opening the app one lookup.',
+      "If the club posts only a few messages a day, each one's 100,000 copies are written in 20 seconds. The inbox design is then good enough.",
   why: [
     Explanation(
       'Does a queue not absorb the rush?',

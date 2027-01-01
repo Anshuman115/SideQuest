@@ -19,7 +19,7 @@ const jwtTokens = Concept(
   how:
       'A token has a header, the facts and a signature. The server verifies the signature with a key, then checks who it is meant for and when it expires. A 15 minute expiry limits how long a stolen one works.',
   avoid:
-      'A normal signed JWT is readable by anyone, so put no secrets in it. Revoking one early needs a server side check.',
+      'A normal signed JWT is readable by anyone, so put no secrets in it. Its facts can be out of date by the time someone reads them.',
 );
 
 const encryptionAtRest = Concept(
@@ -61,9 +61,9 @@ const webhookSignatures = Concept(
   summary:
       'A signature sent with each webhook that shows it came from the expected sender and was not changed.',
   how:
-      'The sender computes a code from the message body using a shared secret, often HMAC. You compute it again over the raw bytes and compare. A forged "payment received" call without the secret fails. A signed timestamp helps reject old copies.',
+      'The sender computes a code from the message and a shared secret, often with HMAC. You compute it again and compare. A forged "payment received" call fails, because its author does not have the secret.',
   avoid:
-      'It does not hide the content or stop duplicates. A real message can arrive twice, so also record event IDs.',
+      'It does not hide the content. It shows who wrote a message, not whether what it says is true.',
 );
 
 const parameterizedQueries = Concept(

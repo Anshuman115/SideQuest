@@ -65,7 +65,7 @@ const chatReadReceiptsAtScale = Quest(
   limit:
       'One number cannot show a gap. If someone jumps to the newest message, everything they skipped is marked as read too.',
   alternative:
-      'If people open items in any order, such as emails in an inbox, save one row for each item a person has opened.',
+      'If a chat has five people, one row for each message read is fine, and it also shows when each person read it.',
   why: [
     Explanation(
       'Do real chat systems do this?',

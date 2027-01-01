@@ -8,7 +8,7 @@ const distributedTracing = Concept(
   how:
       'The first service creates a trace ID and passes it along in request headers. Each step records a timed piece called a span. For a slow checkout, the picture might show 80 ms in the cart and 2.4 seconds waiting for the tax service.',
   avoid:
-      'A step that drops the headers breaks the trail. If you keep only a sample of traces, the one request you want may be missing.',
+      'A step that drops the headers breaks the trail. A program that works alone can time its own steps in its log.',
 );
 
 const slisAndSlos = Concept(

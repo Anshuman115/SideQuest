@@ -81,7 +81,7 @@ const searchAutocompleteLatency = Quest(
   limit:
       'Saved lists take space and are up to a day old. A product added today is not suggested until the lists are rebuilt.',
   alternative:
-      'If suggestions only had to be in alphabetical order, a plain index would do, because it could stop after ten names.',
+      'If the shop had 5,000 products and not 2 million, sorting the matches for each letter typed would be quick enough.',
   why: [
     Explanation(
       'Why is "s" so much slower than "snorkel"?',

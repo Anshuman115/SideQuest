@@ -90,7 +90,7 @@ const webhookExactlyOnceIllusion = Quest(
   limit:
       'This protects only what lives in that database. An email, a text or a call to another company cannot join the transaction.',
   alternative:
-      'If a notice only sets a value, such as "order 12 is paid", and an older notice can never arrive after a newer one, applying it twice is already harmless.',
+      "If members could wait until evening, one job could read the day's payments from the company's list, and you would need no notices at all.",
   why: [
     Explanation(
       'Why would the company send it twice?',
@@ -106,7 +106,7 @@ const webhookExactlyOnceIllusion = Quest(
     ),
     Explanation(
       'Can the server reply before doing the work?',
-      'Yes, if it first saves the notice somewhere that survives a restart, such as a queue on disk. Stripe advises this. The worker behind the queue can still see a notice twice, so it checks the ID the same way.',
+      'Yes, if the notice itself is safe on disk first. Stripe advises a quick reply for this reason. The notice can still be handled twice, so the ID check stays.',
     ),
   ],
   twist: Scene(

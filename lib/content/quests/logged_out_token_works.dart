@@ -80,9 +80,9 @@ const loggedOutTokenWorks = Quest(
   takeaway:
       'A signed token works until it expires. Keep its life short, and check the login at every renewal.',
   limit:
-      'For up to 5 minutes the stolen token still works. For some actions that is far too long.',
+      'For up to 5 minutes the stolen token still works. All Meera can do is wait.',
   alternative:
-      'If your database can easily take a lookup on every request, skip short tokens and check the login each time.',
+      'If a stolen login can do little harm, as in an app for guitar chords, longer tokens are fine and the login server has less to do.',
   why: [
     Explanation(
       'Why did logout change nothing?',

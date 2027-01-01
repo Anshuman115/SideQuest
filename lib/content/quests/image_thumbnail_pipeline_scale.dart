@@ -87,7 +87,7 @@ const imageThumbnailPipelineScale = Quest(
   limit:
       'It covers only the sizes you chose ahead. A new screen needs a new size, and old photos do not have it.',
   alternative:
-      'If each photo is only ever seen once or twice, shrinking it on request is less to build than a job after every upload.',
+      'If the upload itself is slow, let the phone shrink the photo before sending. You then have no large original to make other sizes from.',
   why: [
     Explanation(
       'Should the cook wait while the sizes are made?',
@@ -230,7 +230,7 @@ const imageThumbnailPipelineScale = Quest(
       'https://docs.aws.amazon.com/lambda/latest/dg/with-s3-tutorial.html',
     ),
     Source(
-      'Amazon CloudFront: versioned file names',
+      'Amazon CloudFront: updating files',
       'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/UpdatingExistingObjects.html',
     ),
   ],

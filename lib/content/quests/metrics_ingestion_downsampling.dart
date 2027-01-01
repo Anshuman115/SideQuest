@@ -85,8 +85,8 @@ const metricsIngestionDownsampling = Quest(
       'A p99 does not say how many requests it stands for. A quiet 15 seconds with 5 slow requests pulls as hard as a busy one with 995 fast ones.',
     ),
     Explanation(
-      'Which numbers survive being combined?',
-      'Counts and totals add up, so averages stay exact. The highest and lowest values stay exact too. A median or a p99 does not, so keep the counts behind it.',
+      'What exactly is kept for each hour?',
+      'One count for each speed band: how many requests took under 100 ms, how many under 250 ms, and so on. Add the counts of any hours together, and you can read a p99 for that whole time.',
     ),
     Explanation(
       'Do summarizing tools delete the detail for you?',

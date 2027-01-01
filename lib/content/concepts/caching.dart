@@ -28,9 +28,9 @@ const cdn = Concept(
   summary:
       'Servers in many places keep copies of your files, so users download them from somewhere nearby.',
   how:
-      'A user in Chennai asks for a product photo. A nearby CDN server has it and answers without going to your server in another country. On a miss, it fetches the photo once and keeps it. A new file name, such as logo-v2.png, makes everyone get the new version.',
+      'A user in Chennai asks for a product photo. A nearby CDN server has it and answers without going to your server in another country. On a miss, it fetches the photo once and keeps it. The next person in Chennai gets that copy.',
   avoid:
-      'Do not cache private pages unless the cache key and headers keep users apart. A copy can stay old until it expires or you purge it.',
+      'It helps little with files that few people in one place open twice. A copy can stay old until it expires.',
 );
 
 const cacheStampede = Concept(

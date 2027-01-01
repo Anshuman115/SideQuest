@@ -30,7 +30,7 @@ const consistentHashing = Concept(
   how:
       'Servers and keys are hashed onto a circle. A key belongs to the next server clockwise. Going from four to five evenly loaded servers moves about 20% of keys. Plain hash modulo server count would move about 80%.',
   avoid:
-      'It does not fix one very busy key. Each server needs many points on the circle for an even spread.',
+      'It does not fix one very busy key. Keys that move are missing at first, so the database must be able to take those reads.',
 );
 
 const rateLimiting = Concept(
@@ -50,9 +50,9 @@ const hotPartition = Concept(
   summary:
       'One shard or key gets far more traffic than the others and overloads, while the rest sit mostly idle.',
   how:
-      'Scores are split across ten partitions by match ID. During a final, nine in ten requests ask about that one match, so one partition struggles. Options include caching it, adding read copies or splitting its writes across several keys.',
+      'Scores are split across ten partitions by match ID. During a final, nine in ten requests ask about that one match, so one partition struggles. The other nine have little to do.',
   avoid:
-      'Adding shards does not split a single busy key. Splitting a key makes reads and ordering more complex, so measure which key is hot first.',
+      'Adding shards does not split a single busy key. Measure which key is hot before you change anything.',
 );
 
 const autoscaling = Concept(

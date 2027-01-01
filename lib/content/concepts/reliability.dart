@@ -124,9 +124,9 @@ const deadlinePropagation = Concept(
   id: 'deadline-propagation',
   name: 'Deadline propagation',
   summary:
-      'Pass the time left for a request on to every service it calls, so nobody works after the caller gave up.',
+      'Give a request one deadline that every service in the chain knows, so nobody works after the caller gave up.',
   how:
-      'The app waits 3 seconds. The first service spends 1 second, then calls the next with only 2 seconds allowed. If that time runs out, the next service can stop its query instead of finishing an answer nobody will read.',
+      'The app gives up after 3 seconds, and every service working on the request knows it. If time runs out during a slow query, the service stops the query instead of finishing an answer nobody will read.',
   avoid:
       'Each service has to check the deadline and cancel its own work. Stopping does not undo writes already made, and a timeout does not prove failure.',
 );

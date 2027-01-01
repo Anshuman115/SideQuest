@@ -81,7 +81,7 @@ const chatPresenceStatus = Quest(
     ],
   ),
   takeaway:
-      'A lost device sends no goodbye. Treat "online" as something that expires unless the device keeps renewing it.',
+      'A lost device sends no goodbye. Have it report in regularly, and treat silence as offline.',
   limit:
       'Grey only means no ping lately. Phones can pause apps in the background, so a doctor with good signal may still look offline.',
   alternative:

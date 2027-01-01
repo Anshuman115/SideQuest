@@ -82,7 +82,7 @@ const poisonMessageBlocksQueue = Quest(
   limit:
       'If later messages build on the failed one, letting them pass can leave wrong data behind.',
   alternative:
-      'If the failure will pass by itself, such as a database that is restarting, waiting and trying the same message again is right.',
+      'If a failed message can be thrown away, such as one page view, log it and move on. A second queue would only need looking after.',
   why: [
     Explanation(
       'What could make one order fail every time?',

@@ -87,8 +87,8 @@ const paymentLedgerReconciliationMismatch = Quest(
       'It is a strong record of the money, but not of what you promised. A payment it shows and you lack may mean a student is waiting for a course.',
     ),
     Explanation(
-      'What do you do with a line that differs?',
-      'Find the cause, then add a new entry that corrects it, with a note. Leave the old one alone. Anyone can then see what you believed, when it changed and why.',
+      'What counts as a match?',
+      'The same ID, the same amount and the same status. If one of the three differs, the line goes on the list. A payment you call paid and they call refunded has the right ID and still needs a look.',
     ),
     Explanation(
       'Why match by ID, not by amount and date?',

@@ -70,7 +70,7 @@ const blueGreenSchemaBreak = Quest(
     ],
   ),
   takeaway:
-      'While two versions share a database, make only changes both can live with. Remove the old shape later.',
+      'While two versions share a database, make only changes both can live with.',
   limit:
       'Writing two columns adds code and a cleanup job. If nobody finishes the cleanup, both names stay for years.',
   alternative:

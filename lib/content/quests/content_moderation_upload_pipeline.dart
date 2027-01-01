@@ -94,15 +94,15 @@ const contentModerationUploadPipeline = Quest(
   limit:
       'A pass is not proof. Checkers miss things, so keep a report button and a person who can take a picture down quickly.',
   alternative:
-      'Among known adults, where a late picture does more harm than a rare bad one, publish at once and check afterwards.',
+      'If the check took half a second and almost never failed, making the upload wait for it would be simpler.',
   why: [
     Explanation(
       'What if the checker is down for an hour?',
       'New pictures stay waiting and nothing unsafe gets out. Run the checks when it returns, and alert someone when the oldest waiting picture gets old.',
     ),
     Explanation(
-      'Is hiding it from the gallery screen enough?',
-      'No. If the file has a public web address, anyone with the link can open it. Keep waiting files private, and let only their owner fetch them.',
+      'What does the child see while it waits?',
+      'Her own drawing, with a line that says others will see it soon. If the check says no, tell her in plain words and let her ask a person to look again.',
     ),
     Explanation(
       'What about the pictures the checker is unsure of?',

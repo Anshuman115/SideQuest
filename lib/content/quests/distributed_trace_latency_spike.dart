@@ -80,7 +80,7 @@ const distributedTraceLatencySpike = Quest(
     ),
     Explanation(
       'How does the ID travel between services?',
-      'It goes in a header on each call, and inside each queued message. Common libraries such as OpenTelemetry add and read it for you.',
+      'It goes in a header on each call. Common libraries such as OpenTelemetry add and read it for you.',
     ),
     Explanation(
       'Do clock differences spoil the picture?',
@@ -215,7 +215,7 @@ const distributedTraceLatencySpike = Quest(
       'https://opentelemetry.io/docs/concepts/signals/traces/',
     ),
     Source(
-      'OpenTelemetry: tail sampling',
+      'OpenTelemetry: sampling',
       'https://opentelemetry.io/docs/concepts/sampling/',
     ),
   ],

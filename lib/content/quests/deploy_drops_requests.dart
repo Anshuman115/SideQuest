@@ -88,7 +88,7 @@ const deployDropsRequests = Quest(
     ),
     Explanation(
       'How long should it wait?',
-      'A little longer than your slowest ordinary request, with a limit so a stuck one cannot hold the deploy forever. Stop early if nothing is open.',
+      'Long enough for the work in hand. Here a payment can take eight seconds. Set a limit as well, so that one stuck request cannot hold the deploy for ever. Stop early if nothing is open.',
     ),
     Explanation(
       'Do balancers do this for you?',

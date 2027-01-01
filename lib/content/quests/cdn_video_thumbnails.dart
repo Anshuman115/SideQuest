@@ -79,7 +79,7 @@ const cdnVideoThumbnails = Quest(
   takeaway:
       'A faster server cannot shorten the distance. Keep copies of files that do not change near the people who open them.',
   limit:
-      'The first viewer near each cache still waits for Mumbai, and rarely opened files get dropped. Pages with one person\'s private data must not be shared this way.',
+      'The first viewer near each cache still waits for Mumbai, and rarely opened files get dropped. Those are slow again the next time.',
   alternative:
       'If nearly all your viewers are close to Mumbai, serving the files straight from there is simpler and costs less.',
   why: [
@@ -93,7 +93,7 @@ const cdnVideoThumbnails = Quest(
     ),
     Explanation(
       'How long should a cache keep a copy?',
-      'For a file that never changes at its address, very long. A year is common. A cache with limited room may still drop files that few people open.',
+      'For a file that never changes, very long. A year is common. A cache with limited room may still drop files that few people open.',
     ),
     Explanation(
       'What is this network called?',
@@ -238,7 +238,7 @@ const cdnVideoThumbnails = Quest(
       'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html',
     ),
     Source(
-      'Amazon CloudFront: versioned names and invalidation',
+      'Amazon CloudFront: removing files',
       'https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html',
     ),
   ],

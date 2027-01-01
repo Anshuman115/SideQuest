@@ -85,8 +85,8 @@ const slowChainTimeouts = Quest(
       'Some do part of it. gRPC can pass a deadline to outgoing calls, on by default in Java and Go. Your own code still has to stop its work.',
     ),
     Explanation(
-      'What about a call that cannot finish in time?',
-      'Do not start it. With 50 milliseconds left and a step that needs 500, returning an error at once saves the whole step.',
+      'Where does the limit come from?',
+      'From the person waiting. This app shows an error after 5 seconds, so the limit is 5 seconds from the moment the search arrives. Anything longer only pays for work nobody will see.',
     ),
   ],
   twist: Scene(

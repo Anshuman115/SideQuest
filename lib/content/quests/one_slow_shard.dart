@@ -79,7 +79,7 @@ const oneSlowShard = Quest(
   limit:
       'This suits reads, and delays that hit one copy at a time. A request that changes data must be safe to run twice.',
   alternative:
-      'If a few missing results do no harm, stop waiting after a set time and show what has arrived.',
+      'If the machines were nearly idle, asking both copies every time would be simpler, and faster still.',
   why: [
     Explanation(
       'Where does 4 in 10 come from?',

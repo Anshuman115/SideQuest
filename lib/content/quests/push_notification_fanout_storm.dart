@@ -86,11 +86,11 @@ const pushNotificationFanoutStorm = Quest(
     ),
     Explanation(
       'Why put the sends in a queue at all?',
-      'A loop in one program loses its place when it crashes. Here each batch stays in the queue until it is accepted, so another server carries on. A few phones in a half-done batch may hear twice.',
+      'It sets the pace in one place. Servers take the next batch only as fast as you allow, however many servers you run.',
     ),
     Explanation(
       'Why not run at the full 600,000?',
-      'Order updates and sign-in codes share that limit, and retries need room too. Firebase also asks senders not to use up each minute\'s allowance the moment it opens.',
+      "Refused sends have to go again, and they need room too. Firebase also asks senders not to use up each minute's allowance the moment it opens.",
     ),
   ],
   twist: Scene(

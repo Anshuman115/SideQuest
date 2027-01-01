@@ -76,9 +76,9 @@ const canaryReleaseRegression = Quest(
   takeaway:
       'Judge a new version against the old one over the same minutes, each counted alone. A total can hide the fault.',
   limit:
-      'A comparison only sees what reaches the trial. If a rare kind of request never arrives, matching numbers prove nothing about it.',
+      'Some faults take longer than an hour to show, such as memory that fills up slowly. Matching numbers after one hour say nothing about those.',
   alternative:
-      'If the risky kind of request barely arrives at all, two rates tell you little. Test those paths by hand and keep a fast way back.',
+      'If the whole service gets only a few requests an hour, two rates tell you little. Test it by hand and keep a fast way back.',
   why: [
     Explanation(
       'Why did the graph look normal?',
@@ -90,7 +90,7 @@ const canaryReleaseRegression = Quest(
     ),
     Explanation(
       'Which numbers are worth comparing?',
-      'Ones a customer would feel and the change could move, such as failed requests, slow replies and payments finished. A few clear ones beat a wall of graphs.',
+      'Ones a customer would feel and the change could move, such as failed bookings and slow replies. A few clear ones beat a wall of graphs.',
     ),
   ],
   twist: Scene(

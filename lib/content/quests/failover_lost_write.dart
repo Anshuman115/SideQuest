@@ -84,15 +84,15 @@ const failoverLostWrite = Quest(
   limit:
       'A confirmed order can still be lost if every machine that has it dies together. And while no copy can answer, no order gets confirmed.',
   alternative:
-      'For data you can afford to lose, such as page view counts, do not wait. Saves are faster and a dead copy stops nothing.',
+      'If losing the last second of orders only means calling a few customers, confirm without waiting. Saves are faster and a dead copy stops nothing.',
   why: [
     Explanation(
       'Why say "confirmed" when one machine had it?',
       'It is the usual default. PostgreSQL, for example, reports success once the main machine has saved, without waiting for any copy. A crash before the copy gets it loses it.',
     ),
     Explanation(
-      'Does every write have to wait?',
-      'No. PostgreSQL lets you choose for each transaction. Orders can wait for a copy while less important writes carry on without waiting.',
+      'Which copy should take over after the crash?',
+      'The one that has received the most. Copies can be a moment apart, and the one behind may lack an order the other has.',
     ),
     Explanation(
       'What does the wait cost?',

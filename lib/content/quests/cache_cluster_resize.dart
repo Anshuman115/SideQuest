@@ -84,8 +84,8 @@ const cacheClusterResize = Quest(
       'Server names and keys are both hashed to spots on a circle. A key belongs to the next server point going round. A new server takes only the keys just before its own points.',
     ),
     Explanation(
-      'Why many points for each server?',
-      'With one point each, the gaps are uneven and one server can own far more than another. With a hundred or more, the shares even out, and a new server takes a little from everyone.',
+      'What happens when a server dies?',
+      'Its keys go to the next points along the circle, which belong to other servers. Those keys miss once. Keys on the servers that are still running stay where they were.',
     ),
     Explanation(
       'Do I have to write this myself?',

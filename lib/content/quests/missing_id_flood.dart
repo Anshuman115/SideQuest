@@ -81,9 +81,9 @@ const missingIdFlood = Quest(
   takeaway:
       'To turn away IDs that never existed, check a small filter of the real ones before you go to the database.',
   limit:
-      'The filter must know each new ID before anyone asks, even one added during a rebuild. It cannot forget IDs, so many deletions mean rebuilding it.',
+      'It cannot forget IDs, so many deletions mean rebuilding it. And about 1 junk request in 100 still reaches the database.',
   alternative:
-      'If the same few missing IDs are asked for again and again, caching the "not found" answer is enough and needs nothing new.',
+      'If your IDs counted up from 1, refusing every number above the newest listing would stop most junk, with no filter to build.',
   why: [
     Explanation(
       'How can a filter be so small?',

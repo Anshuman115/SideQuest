@@ -83,11 +83,11 @@ const loginCodeStolen = Quest(
   why: [
     Explanation(
       'Why can another app open your links?',
-      'A private link name such as budgetapp:// has no proven owner. Where the phone lets two apps declare the same one, the code can reach either.',
+      'Any app can ask to open a private link name such as budgetapp://. Where the phone lets two apps declare the same one, the code can reach either.',
     ),
     Explanation(
       'Does this method have a name?',
-      'PKCE, said like "pixy". The app makes a new random secret for every login. It sends the hash first and the secret later, and the bank checks that they match.',
+      'PKCE, said like "pixy". The app sends the hash first and the secret later, and the bank checks that they match.',
     ),
     Explanation(
       'Why send a hash and not the secret?',

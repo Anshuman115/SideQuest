@@ -213,7 +213,7 @@ const mobileGameLeaderboardScale = Quest(
   sources: [
     Source('Redis: ZRANK', 'https://redis.io/docs/latest/commands/zrank/'),
     Source(
-      'PostgreSQL: indexes on expressions',
+      'PostgreSQL: more about indexes',
       'https://www.postgresql.org/docs/current/indexes-expressional.html',
     ),
   ],

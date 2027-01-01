@@ -81,7 +81,7 @@ const loadBalancerChoice = Quest(
   takeaway:
       'When request times differ a lot, send each new one to the server with the fewest unfinished requests.',
   limit:
-      'It chooses when a request arrives. When every server is busy, a quick one can still land behind a slow one. One queue that free servers pull from avoids that.',
+      'It chooses when a request arrives. When every server is busy, a quick one can still land behind a slow one.',
   alternative:
       'If requests all cost about the same, turns are enough. If you can spot a slow one in advance, give slow ones separate servers.',
   why: [

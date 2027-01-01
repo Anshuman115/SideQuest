@@ -88,7 +88,7 @@ const flashSaleInventoryOversell = Quest(
   limit:
       'Every buyer writes the same row, so sales happen one after another. With enough buyers, that one row decides how fast you can sell.',
   alternative:
-      'Saving only if unchanged wins when your code builds the new value from what it read, such as an edited description, and clashes are rare.',
+      'If the maker can send more pairs within days, take every order and tell the late buyers that theirs ships next week.',
   why: [
     Explanation(
       'Why did the page still say 6 pairs?',

@@ -5,7 +5,7 @@ const messageQueue = Concept(
   name: 'Message queue',
   summary: 'A place where work waits until another program is ready to do it.',
   how:
-      'The sender adds a message and moves on. A worker takes it, does the job and confirms, and the queue deletes it. If the worker dies first, the message is delivered again. A clinic app can queue 2,000 reminder texts and send them steadily.',
+      'The sender adds a message and moves on. A worker takes it, does the job and confirms, and the queue deletes it. If the worker dies first, the message is delivered again. An office can queue 2,000 invoices at noon and print them one by one.',
   avoid:
       'Not for work whose result the user needs right now. A queue can deliver twice, and a growing backlog means growing delay.',
 );
@@ -73,7 +73,7 @@ const readReceiptFanOut = Concept(
   how:
       'Store one marker per person per chat, the ID of the last message read. Reading 30 new messages moves it once. The other members get one small update. Every message up to the marker counts as read.',
   avoid:
-      'It assumes people read in order. If you must know which single messages were opened, or when each was, you need more records.',
+      'It assumes people read in order. It cannot tell you when someone read a particular message.',
 );
 
 const backpressure = Concept(
@@ -93,7 +93,7 @@ const messageOrdering = Concept(
   summary:
       'Make sure related messages are handled in the order they were sent, such as ordered before cancelled.',
   how:
-      'Send messages about one thing down one lane, using its ID as the key, and handle that lane one at a time. All updates for order 58 stay in sequence, while order 59 moves in another lane. Version numbers let receivers ignore old updates.',
+      'Send messages about one thing down one lane, using its ID as the key, and handle that lane one at a time. All updates for order 58 stay in sequence, while order 59 moves in another lane.',
   avoid:
       'Order across all messages limits you to one lane. A failing message can hold up its lane, and retries or parallel workers can quietly reorder.',
 );

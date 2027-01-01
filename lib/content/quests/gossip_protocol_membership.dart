@@ -66,7 +66,7 @@ const gossipProtocolMembership = Quest(
   takeaway:
       'Let each server swap news with a few random others. Word spreads fast, and no server carries the whole load.',
   limit:
-      'For some seconds, servers disagree about who is alive. Do not rely on these lists alone to pick the one server for a job.',
+      'For some seconds, servers disagree about who is alive. In that time, a request can still go to the dead one.',
   alternative:
       'With a handful of servers, letting each check all the others is simpler. If you already run a store such as etcd, a list there is easier to reason about.',
   why: [
@@ -83,8 +83,8 @@ const gossipProtocolMembership = Quest(
       'It contacts one of a few well-known servers, called seeds, and learns about the others from them. From then on it swaps news with anyone.',
     ),
     Explanation(
-      'What if old news arrives late?',
-      'Each entry carries a version number. A server keeps the higher one, so stale news cannot overwrite newer news.',
+      'What does it cost each server?',
+      'A few small messages a second, whether there are 50 servers or 5,000. Each message carries news about several servers, and the list of all of them sits in memory.',
     ),
   ],
   twist: Scene(
@@ -215,7 +215,7 @@ const gossipProtocolMembership = Quest(
       'https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html',
     ),
     Source(
-      'SWIM paper: checking and suspecting members',
+      'SWIM paper: how servers learn who is alive',
       'https://www.cs.cornell.edu/projects/Quicksilver/public_pdfs/SWIM.pdf',
     ),
   ],

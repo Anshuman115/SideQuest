@@ -102,7 +102,7 @@ const stalePriceInCache = Quest(
   limit:
       'A read that began before the save can still put the old value back. A failed delete leaves it too. Keep an expiry as a backstop.',
   alternative:
-      'If a few minutes of old data would harm nobody, a short expiry with no delete is less code, and no new writer can forget it.',
+      'If the database can answer every product page quickly by itself, drop the cache. Then there is no second copy to keep right.',
   why: [
     Explanation(
       'Why delete instead of writing the new price?',
@@ -110,7 +110,7 @@ const stalePriceInCache = Quest(
     ),
     Explanation(
       'What if the delete fails?',
-      'The old price stays until it expires. Retry the delete. Some teams run a separate program that follows the database\'s change log and deletes whatever changed.',
+      'The old price stays until it expires. Retry the delete. If it still fails, log it, so that somebody can clear the entry by hand.',
     ),
     Explanation(
       'Would writing both in one step fix it?',
@@ -251,7 +251,7 @@ const stalePriceInCache = Quest(
       'https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside',
     ),
     Source(
-      'Scaling Memcache at Facebook (stale sets and leases)',
+      'Scaling Memcache at Facebook',
       'https://www.usenix.org/system/files/conference/nsdi13/nsdi13-final170_update.pdf',
     ),
   ],

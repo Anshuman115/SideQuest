@@ -65,9 +65,9 @@ const uberDispatchMatching = Quest(
   takeaway:
       'Closest first can raise the total wait. Gather a few requests, then pair them together.',
   limit:
-      'One rider can wait longer so the total falls. When requests are rare, the pause adds delay and finds nothing better.',
+      'One rider can wait longer so the total falls. If it is always the same people, such as those at the edge of town, they will leave.',
   alternative:
-      'When there is rarely a second request, or every second counts, send the closest free cab at once.',
+      'If free cabs stand on every corner, the closest one is a good choice for everybody, and pairing gains nothing.',
   why: [
     Explanation(
       'Do ride apps do this?',

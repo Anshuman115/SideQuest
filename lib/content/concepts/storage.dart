@@ -30,7 +30,7 @@ const lsmTree = Concept(
   how:
       'New writes go to a log for safety and a sorted table in memory. When the table is full, it becomes a file that is never edited. Background compaction merges files and drops old values. A read may check memory and several files.',
   avoid:
-      'Compaction rewrites data and uses disk and processor time. For read heavy work, a B-tree database may serve better.',
+      'Compaction rewrites data and uses disk and processor time. If it falls behind, each search has more files to check.',
 );
 
 const appendOnlyLog = Concept(
@@ -50,9 +50,9 @@ const timeSeriesDownsampling = Concept(
   summary:
       'Keep detailed measurements for a short time, then keep only summaries of older ones.',
   how:
-      'A sensor reports every 15 seconds. After a week, store one summary per 5 minutes with count, sum, minimum and maximum, then delete the raw points. That replaces 20 readings with one row. For percentiles, keep histogram buckets.',
+      'A sensor reports every 15 seconds. After a week, store one summary per 5 minutes, then delete the raw points. That replaces 20 readings with one row. For percentiles, keep histogram buckets.',
   avoid:
-      'Lost detail cannot be recovered. Averaging averages or percentiles gives wrong answers. Keeping raw data as well as summaries saves no space.',
+      'Lost detail cannot be recovered. Keeping raw data as well as summaries saves no space.',
 );
 
 const derivedThumbnailGeneration = Concept(
@@ -63,7 +63,7 @@ const derivedThumbnailGeneration = Concept(
   how:
       'A seller uploads a 6 MB photo. The original is saved, and a queued worker makes sizes such as 200 and 800 pixels wide. The listing page loads the small one. If the sizes change, they can be rebuilt from the original.',
   avoid:
-      'Copies are not ready the moment the upload finishes. Making every size in advance wastes storage if most are never viewed.',
+      'Copies are not ready the moment the upload finishes. Every size takes storage of its own.',
 );
 
 const liveDataMigration = Concept(

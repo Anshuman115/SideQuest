@@ -82,7 +82,7 @@ const instagramExploreFanout = Quest(
   limit:
       'The writing grows with followers. An account followed by millions turns one post into millions of writes.',
   alternative:
-      'If most members rarely open the app, gathering posts on opening avoids building feeds nobody will see.',
+      'If each member follows only five accounts, asking about all five on opening is quick, and there is no saved feed to look after.',
   why: [
     Explanation(
       'Is copying every post 200 times not wasteful?',

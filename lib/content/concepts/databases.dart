@@ -94,9 +94,9 @@ const cursorPagination = Concept(
   summary:
       'Fetch the next page by asking for items after the last one you saw, not by skipping a number of rows.',
   how:
-      'The app remembers the last item, say a post from 10:42 with ID 981. It asks for the next 20 older than that pair. With a matching index, page 500 costs about the same as page 1. New posts at the top do not shift the pages.',
+      'The app remembers the last item, say a post from 10:42 in the morning, and asks for the next 20 older than that. Someone can stop for an hour and carry on from the same place. New posts at the top do not shift the pages.',
   avoid:
-      'It cannot jump straight to page 50. The sort order needs a unique tie breaker, and items whose sort value changes can still be repeated or missed.',
+      'It cannot jump straight to page 50. Items whose sort value changes can still be repeated or missed.',
 );
 
 const idGeneration = Concept(
@@ -105,9 +105,9 @@ const idGeneration = Concept(
   summary:
       'Give every new record a unique ID, even when many machines create records at the same moment.',
   how:
-      'One database can count upward. Many machines can use random UUIDs, or build IDs from time, a machine number and a counter. A Snowflake style ID has room for 4,096 IDs per millisecond on each machine, and newer IDs are roughly larger.',
+      'One database can count upward. With many machines, each can draw a long random number, such as a UUID. Its 122 random bits make a repeat so unlikely that no machine has to ask another.',
   avoid:
-      'Time based IDs do not give an exact order across machines, and they reveal when a record was made. A hard to guess ID is not access control.',
+      'An ID that counts up shows how many there are, and one built from a time shows when it was made. A hard to guess ID is not access control.',
 );
 
 const prefixSearch = Concept(

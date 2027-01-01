@@ -83,7 +83,7 @@ const clickAnalyticsWriteHeavyIngestion = Quest(
   limit:
       'The total trails the clicks. If an advert must stop at exactly its millionth click, a count that is seconds old is too late.',
   alternative:
-      'If losing a few seconds of counts is acceptable, totals in server memory work and there is no log to run.',
+      'If a link gets 50 clicks a second at most, updating its row on every click keeps up, and the total is always current.',
   why: [
     Explanation(
       'Why is one row the limit on an idle database?',
@@ -230,7 +230,7 @@ const clickAnalyticsWriteHeavyIngestion = Quest(
       'https://www.postgresql.org/docs/current/transaction-iso.html',
     ),
     Source(
-      'Apache Kafka design: saving your place with your output',
+      'Apache Kafka: design',
       'https://kafka.apache.org/43/design/design/',
     ),
   ],

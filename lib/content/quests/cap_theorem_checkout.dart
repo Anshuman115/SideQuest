@@ -64,7 +64,7 @@ const capTheoremCheckout = Quest(
   limit:
       'Refusing hurts more the longer the outage lasts. And if the link drops just after Frankfurt sends Mumbai an order, Frankfurt cannot tell whether it went through.',
   alternative:
-      'If a promise is cheap to break, such as saving an item to a wishlist, accept it on both sides and merge the lists later.',
+      'If buyers are happy to wait, as for a table made to order, taking each order as a request loses fewer sales than refusing it.',
   why: [
     Explanation(
       'Does this trade-off have a name?',

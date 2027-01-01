@@ -75,7 +75,7 @@ const sensorWritesSlowIndex = Quest(
   limit:
       'Searches may check several files, and merging them uses the disk too. If merging falls behind, reads slow and writes get held back.',
   alternative:
-      'If reads are most of the work, or the indexes can stay in memory, keep an ordinary database. Splitting the table by day can help the indexes stay in memory.',
+      'If only two of the five searches are still used, drop the other three indexes first. Each reading then costs far less to save.',
   why: [
     Explanation(
       'Why did saving keep up for months?',
@@ -91,7 +91,7 @@ const sensorWritesSlowIndex = Quest(
     ),
     Explanation(
       'How do searches avoid opening every file?',
-      'Each file notes the range of keys and times it holds, so a search skips files that cannot match. A small filter can also say that one exact key is not there. It cannot help a search over a range of keys, which may read several files.',
+      'Each file notes the range of keys and times it holds, so a search skips files that cannot match. A search over a wide range may still read several.',
     ),
   ],
   twist: Scene(
@@ -219,7 +219,7 @@ const sensorWritesSlowIndex = Quest(
       'https://cassandra.apache.org/doc/latest/cassandra/architecture/storage-engine.html',
     ),
     Source(
-      'Apache Cassandra: time window compaction',
+      'Apache Cassandra: merging files',
       'https://cassandra.apache.org/doc/latest/cassandra/managing/operating/compaction/twcs.html',
     ),
   ],

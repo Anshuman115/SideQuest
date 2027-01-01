@@ -76,7 +76,7 @@ const abTestExperimentStore = Quest(
   limit:
       'This needs people outside the test to draw on. If everyone is already counted, a bigger group can only come from the other one.',
   alternative:
-      'If the change you need must move people, start a new test with freshly mixed groups and count only from then.',
+      'If a wrong answer costs little, such as the colour of a button, decide on the first week and skip the bigger test.',
   why: [
     Explanation(
       'Why does it matter if a few people swap?',

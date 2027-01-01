@@ -83,7 +83,7 @@ const netflixRecommendationServing = Quest(
   limit:
       'A brand new viewer has no 200 yet, and a film added today is in nobody\'s. Both need a second source when the screen is built.',
   alternative:
-      'If scoring the whole catalogue fitted inside the deadline, doing it on each visit would be simpler and never out of date.',
+      'If all your viewers like the same kind of film, as in a small horror film club, a list picked by a person would do.',
   why: [
     Explanation(
       'Why keep 200 films, not just 20?',
@@ -95,11 +95,11 @@ const netflixRecommendationServing = Quest(
     ),
     Explanation(
       'What does the night job cost?',
-      'It works for every viewer, including those who never open the app that day, and it has to store 200 films for each of them.',
+      'Every night it scores 20,000 films for every viewer and stores 200 of them for each. That takes many machines, but none of them has to be quick.',
     ),
     Explanation(
       'Do large services really work this way?',
-      'Netflix wrote in 2013 about mixing work done ahead of time with lighter work during the request, and keeping a ready-made result to fall back on.',
+      'Netflix wrote in 2013 about mixing work done ahead of time with lighter work during the request.',
     ),
   ],
   twist: Scene(

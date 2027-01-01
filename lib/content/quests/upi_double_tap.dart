@@ -250,7 +250,7 @@ const upiDoubleTap = Quest(
       'https://docs.stripe.com/api/idempotent_requests',
     ),
     Source(
-      'PostgreSQL: unique index checks',
+      'PostgreSQL: index checks',
       'https://www.postgresql.org/docs/current/index-unique-checks.html',
     ),
   ],

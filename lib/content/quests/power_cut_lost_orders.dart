@@ -98,7 +98,7 @@ const powerCutLostOrders = Quest(
   limit:
       'The disk itself can die, and some drives report a write as done while it still sits in their own memory.',
   alternative:
-      'For data you can afford to lose a little of, such as screen tap counts, answering from memory is much faster.',
+      'If the shop also prints every order on paper, someone can type the last few in again. Answering from memory may then be good enough.',
   why: [
     Explanation(
       'Why not write the tables straight away?',
@@ -110,7 +110,7 @@ const powerCutLostOrders = Quest(
     ),
     Explanation(
       'Does my database do this already?',
-      'PostgreSQL does by default: a commit waits until its log record is on disk. Setting synchronous_commit to off trades that wait for possible loss of recent commits.',
+      'PostgreSQL does by default: a commit waits until its log record is on disk. Settings can change that, so check yours before you rely on it.',
     ),
   ],
   twist: Scene(

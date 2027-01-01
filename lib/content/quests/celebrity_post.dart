@@ -74,7 +74,7 @@ const celebrityPost = Quest(
   takeaway:
       'More servers spread many keys, not one. When one key is too popular, put copies of it closer to the readers.',
   limit:
-      'Copies help reads, not writes. A value that must be right the instant it changes, like the last seat left, cannot sit in 200 memories for a second.',
+      'A value that must be right the instant it changes, like the last seat left, cannot sit in 200 memories for a second.',
   alternative:
       'If your app servers have no memory to spare, or start and stop for each request, store the hot key under several names in the cache instead.',
   why: [

@@ -73,7 +73,7 @@ const notificationDigestBatching = Quest(
   limit:
       'A photo that stays popular all day still buzzes every five minutes. Then add a daily cap, or make later windows longer.',
   alternative:
-      'If news only matters once activity stops, such as a search box that searches after you stop typing, waiting for quiet is right.',
+      'If a photo gets three likes a day, a push for each one is simpler and arrives at once.',
   why: [
     Explanation(
       'Can the first like arrive at once?',

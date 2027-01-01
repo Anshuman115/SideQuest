@@ -17,7 +17,7 @@ const raftLeaderElection = Concept(
   summary:
       'The machines vote for one leader to order all writes, and vote again if it goes silent.',
   how:
-      'The leader sends regular heartbeats. A machine that hears none for a random short time, such as 150 to 300 ms, starts a new term and asks for votes. A majority makes it leader. Voters refuse a candidate whose log is behind their own, so committed writes are kept.',
+      'The leader sends regular heartbeats. A machine that hears none for a while starts a new term and asks for votes. A majority makes it leader. Voters refuse a candidate whose log is behind their own, so committed writes are kept.',
   avoid:
       'Writes pause during an election, and nothing commits without a majority. Do not write your own. Use a tested system such as etcd.',
 );
@@ -83,9 +83,9 @@ const splitBrain = Concept(
   summary:
       'A network break leaves two machines both acting as leader and accepting different writes.',
   how:
-      'Two database servers lose contact with each other. The standby assumes the leader is dead and takes over, but the old leader is still serving some users. Both now sell the last ticket. Requiring a majority vote to lead, and rejecting writes from an older leader, prevents this.',
+      'Two database servers lose contact with each other. The standby assumes the leader is dead and takes over, but the old leader is still serving some users. Both now sell the last ticket. If a leader needs a majority of votes, two leaders cannot be chosen at once.',
   avoid:
-      'A timeout cannot tell a dead machine from an unreachable or frozen one. Do not rely on time limits alone to stop an old leader writing.',
+      'A timeout cannot tell a dead machine from an unreachable or frozen one. A longer one makes the takeover slower and still proves nothing.',
 );
 
 const gossipProtocol = Concept(
@@ -96,7 +96,7 @@ const gossipProtocol = Concept(
   how:
       'Every second, a node picks a peer and they compare lists of who is alive. One node learns that another has joined, tells a few, and they tell a few more. In a cluster of 1,000 machines, news can spread in seconds with no central server. Cassandra shares cluster state this way.',
   avoid:
-      'Machines can disagree for a while, and a slow one may be wrongly suspected. Do not use it alone where everyone must agree, such as choosing a leader.',
+      'Machines can disagree for a while, and a slow one may be wrongly suspected. With only a few machines, direct checks are simpler.',
 );
 
 const clockSkew = Concept(
@@ -127,16 +127,16 @@ const crdtConflictResolution = Concept(
   summary:
       'Data types built so that copies edited separately always merge to the same result, with no coordinator.',
   how:
-      'In a counter of page likes, each server only raises its own number. Merging takes the highest number seen for each server, then adds them up. Mumbai with 5 and London with 3 gives 8, in any merge order, even if a message arrives twice.',
+      "A running app keeps each person's longest run on two servers. One says 12 km and the other 9. Merging keeps the larger, so both end at 12, in any order, even if a message arrives twice.",
   avoid:
-      'The merge follows fixed rules, not what people meant. It cannot keep rules such as never sell below zero stock. Extra bookkeeping takes space.',
+      'The merge follows fixed rules, not what people meant. Extra bookkeeping takes space.',
 );
 
 const syncConflictDetection = Concept(
   id: 'sync-conflict-detection',
   name: 'Sync conflict detection',
   summary:
-      'Before overwriting, check whether both sides changed a file since they last matched.',
+      'Before overwriting a file, find out whether it has changed since this copy was made.',
   how:
       'A laptop last synced version 7 of notes.txt. It goes offline and edits it. Meanwhile a phone saves version 8. When the laptop reconnects and says its edit is based on 7, the server sees that 8 exists and keeps both, or asks for a merge.',
   avoid:

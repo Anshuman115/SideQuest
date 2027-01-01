@@ -72,11 +72,11 @@ const grpcVsRestInternal = Quest(
     ],
   ),
   takeaway:
-      'Change protocol when measurement shows the old one costs real time or CPU, or you need something it lacks.',
+      'Measure where the time goes before you replace anything. A faster part helps only if it was the slow part.',
   limit:
       'One timed checkout shows one case. Time many, including the slow ones, before you trust where the time goes.',
   alternative:
-      'With large messages sent very often, or a need for streaming or a shared typed contract, gRPC can be worth the change.',
+      "If teams keep breaking each other's calls, one shared description of every message can be a reason to move, even with no time saved.",
   why: [
     Explanation(
       'What would gRPC change?',

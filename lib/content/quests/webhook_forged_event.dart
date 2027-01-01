@@ -79,7 +79,7 @@ const webhookForgedEvent = Quest(
     ],
   ),
   takeaway:
-      'Before acting on a notice, check a signature only the real sender could make, over the exact bytes received.',
+      'Before acting on a notice, check a signature that only the real sender could make.',
   limit:
       'It proves only that someone with the secret wrote it. A leaked secret lets fakes pass, and a real notice can still arrive twice.',
   alternative:
@@ -90,8 +90,8 @@ const webhookForgedEvent = Quest(
       'A short code computed from the message and the secret, often with a method called HMAC-SHA256. Your server computes it again from what arrived. If the two codes differ, the message or the secret is not the same.',
     ),
     Explanation(
-      'What if someone copies a real, signed notice?',
-      'Its signature still matches. Some senders, such as Stripe, also sign the time of sending, so you can refuse old notices. Stripe\'s libraries allow five minutes by default. With other senders, remember what you have handled, by an ID inside the signed body.',
+      'Where does the secret live?',
+      'On your server, in a setting or a secret store. The payment company shows it to you on its website. Never put it in the game, where any player could read it out.',
     ),
     Explanation(
       'Why not compare the two codes with "=="?',

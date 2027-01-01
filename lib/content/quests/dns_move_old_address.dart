@@ -74,7 +74,7 @@ const dnsMoveOldAddress = Quest(
     ],
   ),
   takeaway:
-      'Before a move, shorten the lifetime. After it, keep the old address working until the longest saved copy expires.',
+      'Saved copies of an address outlive the change. Keep the old address working until the longest one expires.',
   limit:
       'Some programs and providers keep an address longer than you asked. Watch the old server, and switch it off once visits stop.',
   alternative:
@@ -90,7 +90,7 @@ const dnsMoveOldAddress = Quest(
     ),
     Explanation(
       'Which lifetime counts after a change?',
-      'The one the record had when it was fetched. That is why you lower it first, then wait for the old value to run out before you move.',
+      'The one the record had when it was fetched. A copy fetched at 9:00 with a 24 hour lifetime can be used until 9:00 the next day, whatever you change in between.',
     ),
     Explanation(
       'Why not keep it short all the time?',

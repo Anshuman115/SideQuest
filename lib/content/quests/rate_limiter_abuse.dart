@@ -77,11 +77,11 @@ const rateLimiterAbuse = Quest(
     ],
   ),
   takeaway:
-      'A limit across many servers needs one shared count, or each server\'s share of it.',
+      'A limit for the whole service needs one count that every server adds to.',
   limit:
       'Every request now waits for Redis. It also depends on Redis being up, and counting by whole seconds allows a short burst where two seconds meet.',
   alternative:
-      'With a fixed set of servers, even traffic and a rough limit, giving each server a tenth avoids the extra call altogether.',
+      'If one load balancer already sees every request, let it do the counting. Your servers then need no Redis and no extra call.',
   why: [
     Explanation(
       'Why not read the count, then add one?',

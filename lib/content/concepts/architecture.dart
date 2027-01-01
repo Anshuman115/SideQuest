@@ -6,9 +6,9 @@ const fanOutOnWrite = Concept(
   summary:
       "When someone posts, copy the post into every follower's feed right away, so opening a feed is a cheap read.",
   how:
-      "A background worker finds the followers and adds the post to each one's feed list. A reader then loads one ready list. The cost moves to posting. A shop with 500 followers causes 500 small writes. An account with 10 million followers causes 10 million, so many apps merge those accounts' posts at read time.",
+      "A background worker finds the followers and adds the post to each one's feed list. A reader then loads one ready list. The cost moves to posting. A shop with 500 followers causes 500 small writes. Each of those followers then opens a ready list.",
   avoid:
-      'Do not use it for accounts with huge follower counts, or for feeds few people open. It also does not make a post appear everywhere at once.',
+      'It does not make a post appear everywhere at once. Saved feeds take space, and a deleted post has to be skipped or removed.',
 );
 
 const eventDrivenArchitecture = Concept(
@@ -74,7 +74,7 @@ const sidecarProxy = Concept(
   how:
       "The application sends a plain request. The sidecar on the same machine or pod encrypts it, sends it and records the result. The receiving side's sidecar decrypts it. A shop's old billing program gets encrypted connections without a code change. One call between two such services passes through two extra proxies.",
   avoid:
-      'Do not add one to every service without measuring the extra memory, CPU and delay. A shared gateway or a library may be enough.',
+      'Do not add one to every service without measuring the extra memory, CPU and delay.',
 );
 
 const blueGreenDeployment = Concept(
@@ -94,9 +94,9 @@ const canaryRelease = Concept(
   summary:
       'Give a new version a small share of real traffic first, and widen it only if it behaves well.',
   how:
-      'Send 2 percent of requests to the new version. Compare its errors, speed and business numbers with the old one over the same time. If checkout errors rise from 0.1 to 3 percent, send everyone back to the old version. If nothing changes, go to 10, then 50, then 100 percent.',
+      'Send 2 percent of requests to the new version. Compare its errors and speed with the old one over the same time. If checkout errors rise from 0.1 to 3 percent, send everyone back to the old version. If nothing changes, go to 10, then 50, then 100 percent.',
   avoid:
-      'It cannot catch a bug the small share never triggers, such as a month-end job. Both versions run together, so they must agree on data formats.',
+      'With few users, a small share is too small to tell you anything. Both versions run together, so they must agree on data formats.',
 );
 
 const featureFlags = Concept(
@@ -129,7 +129,7 @@ const graphqlNPlusOne = Concept(
   how:
       "A query asks for 50 posts and each post's author. One lookup fetches the posts, then the author resolver (the function that fills that field) runs 50 times. A batching loader, such as DataLoader, collects the 50 IDs and fetches them together. 51 queries become 2.",
   avoid:
-      "Batching is not needed for a single item. Keep loaders to one request, or one user may be served data loaded with another user's permissions.",
+      'Batching is not needed for a single item. It cuts the number of queries, not the amount of data they bring back.',
 );
 
 const coldStartLatency = Concept(
@@ -162,7 +162,7 @@ const fanOutOnRead = Concept(
   how:
       'A post is stored once. When Meena opens her feed, the server asks for the latest posts from the 300 accounts she follows, sorts them and returns the top 20. Posting is cheap even for a star with millions of followers. Every feed load does the gathering again.',
   avoid:
-      'Avoid it when feeds are opened far more often than posts are written and follow lists are long. One slow data server can delay the whole feed.',
+      'The more accounts someone follows, the longer opening takes. One slow data server can delay the whole feed.',
 );
 
 const clientSidePrediction = Concept(
@@ -173,7 +173,7 @@ const clientSidePrediction = Concept(
   how:
       "You press forward and your player moves immediately, while the input travels to the server. With a 100 ms round trip, waiting would feel heavy. When the server's position arrives, the game starts from it and replays the inputs the server has not handled yet. Small differences are smoothed out.",
   avoid:
-      'It does not decide what really happened. Do not predict results that are painful to take back, such as a kill or a prize.',
+      'It does not decide what really happened. The server still does, and its answer replaces the guess.',
 );
 
 const writeHeavyIngestion = Concept(
@@ -195,7 +195,7 @@ const reservationHoldPattern = Concept(
   how:
       "When Ravi starts checkout for seat 14C, one database update marks it held only if it is still free, with a ten minute expiry. A second buyer's update changes nothing, so they are told it is taken. Payment turns the hold into a sale. An expired hold frees the seat.",
   avoid:
-      'A payment can succeed after the hold expired, so plan for a refund or a recheck. Do not hold stock that is effectively unlimited.',
+      'Do not hold stock that is effectively unlimited. A hold alone does not stop one person from taking many places.',
 );
 
 const recommendationServingLayer = Concept(
@@ -204,7 +204,7 @@ const recommendationServingLayer = Concept(
   summary:
       'The live part of a recommender, which picks and ranks items for a user within a tight time limit.',
   how:
-      'Models are trained beforehand. At request time, a fast search picks a few hundred likely items from millions. A second model ranks only those, using fresh facts such as what is in stock. A shop might allow 100 ms in total and show popular items if ranking is too slow.',
+      'Models are trained beforehand. At request time, a fast search picks a few hundred likely items from millions. A second model ranks only those, using fresh facts such as what is in stock. A shop might allow 100 ms for both steps together.',
   avoid:
       'Do not build one for a small catalogue where a sorted list works. Ranking cannot recommend what the first step never picked.',
 );
@@ -237,7 +237,7 @@ const surgePricingCalculation = Concept(
   summary:
       'Raise the price in an area while more people are asking for rides than drivers can serve.',
   how:
-      'The city is cut into small zones. Every few seconds, each zone compares ride requests with free drivers. If 30 riders face 10 drivers, the multiplier might rise to 1.6. Smoothing and a cap stop wild jumps. The rider is quoted a price that holds for a short time.',
+      'The city is cut into small zones. Every few seconds, each zone compares ride requests with free drivers. If 30 riders face 10 drivers, the multiplier might rise to 1.6. Smoothing and a cap stop wild jumps.',
   avoid:
       'Do not react to tiny samples, such as two requests and no driver. A higher price cannot create drivers at once, and may be capped by law.',
 );
@@ -250,7 +250,7 @@ const experimentAssignmentService = Concept(
   how:
       'Hash the user ID with the experiment ID into a number from 0 to 99. Numbers 0 to 49 get the old button and 50 to 99 get the new one. Web, app and server compute the same answer without looking anything up. Record who actually saw each version for later analysis.',
   avoid:
-      'Changing the ranges or the ID mid test can move users between versions. Assignment alone does not show that a result is more than chance.',
+      'It does not show that a result is more than chance. For that you need enough people and a statistical test.',
 );
 
 const gameStateAuthority = Concept(
@@ -272,7 +272,7 @@ const dispatchMatchingAlgorithm = Concept(
   how:
       'Find free drivers nearby, then score them by pickup time and other facts, such as how long they have waited. The closest driver across a river may be ten minutes away. Some systems collect requests for a few seconds and match them together. If a driver declines, the next one is asked.',
   avoid:
-      'Do not judge it by straight line distance alone. Waiting to match in groups adds delay and helps little when there are few requests.',
+      'Do not judge it by straight line distance alone. The best match on paper fails if the driver says no.',
 );
 
 const cronSchedulingService = Concept(
