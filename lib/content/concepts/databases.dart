@@ -61,9 +61,9 @@ const geospatialIndexing = Concept(
   summary:
       'An index that keeps places close on the map easy to find together, so nearby searches skip most of the world.',
   how:
-      'The map is cut into cells, using schemes such as geohash, quadtrees or S2. A search for cafes near you reads your cell and the cells around it, then measures the real distance to each result. A six character geohash cell is about 1.2 km wide.',
+      'The map is cut into cells, using schemes such as geohash, quadtrees or S2, and each place is filed under its cell. A search for cafes near you uses the cells to skip places that are far away.',
   avoid:
-      'One cell size rarely fits both a crowded city and open country. Points just across a cell edge are missed unless you search the neighbouring cells.',
+      'It measures straight lines, so a place across a river can look near and be far by road.',
 );
 
 const optimisticConcurrencyControl = Concept(
@@ -119,4 +119,70 @@ const prefixSearch = Concept(
       'Keep the names in sorted order, in a database index or a tree of letters called a trie. All names starting with "ban" sit together, so the search jumps to the first and reads on. Popular results can be ranked and stored ahead of time.',
   avoid:
       'It does not handle typos or match words in the middle of a name. Those need fuzzy or full text search.',
+);
+
+const columnStorage = Concept(
+  id: 'column-storage',
+  name: 'Column storage',
+  summary:
+      'Store a table column by column, so a query that needs three columns does not read the other fifty.',
+  how:
+      'A weather archive has 40 columns and a billion rows. Asking for the average wind speed reads the wind column alone. Similar values sit side by side, so they also compress well. Databases such as ClickHouse and files such as Parquet work this way.',
+  avoid:
+      'Reading or changing one whole row means a visit to every column. On a small table, or when a query needs most columns, it gains little.',
+);
+
+const compositeIndex = Concept(
+  id: 'composite-index',
+  name: 'Composite index',
+  summary:
+      'One index over two or more columns, sorted by the first column, then by the next one within it.',
+  how:
+      'A phone book is sorted by surname, then first name. Finding Okafor, Grace is quick. Finding every Grace means reading the whole book. Put the columns you match exactly first. After them, the order can serve a sort or a range, rarely both.',
+  avoid:
+      'It helps little when a query leaves out the first column. Each index also slows inserts and takes disk space.',
+);
+
+const denormalization = Concept(
+  id: 'denormalization',
+  name: 'Denormalization',
+  summary:
+      'Keep a copy of a value where it is read, so common reads need fewer joins and less work.',
+  how:
+      "A forum keeps the author's name on each post as well as in the members table. The thread page then reads posts alone. When someone changes their name, the same transaction, or a job soon after, must update all their posts.",
+  avoid:
+      'Each copy is one more place that can be wrong, and every change to the original now means more writes.',
+);
+
+const softDelete = Concept(
+  id: 'soft-delete',
+  name: 'Soft delete',
+  summary:
+      'Mark a row as deleted instead of removing it, and leave marked rows out of normal use.',
+  how:
+      'A mail app sets a deleted date on a message. The inbox shows only messages without one, and Undo clears the date. Unique rules and counts must look only at unmarked rows.',
+  avoid:
+      'A marked row is still stored, and still in every backup. A query that forgets the mark shows deleted rows.',
+);
+
+const deadlock = Concept(
+  id: 'deadlock',
+  name: 'Deadlock',
+  summary:
+      'Two or more transactions each hold a lock that another one needs, so none of them can go on.',
+  how:
+      'One job locks invoice 5 and wants invoice 8. Another holds 8 and wants 5. The database notices the circle and cancels one of them. Taking locks in the same order, lowest number first, prevents it.',
+  avoid:
+      'Waiting longer does not end one, because nobody in the circle can finish. A queue behind one slow lock looks similar, but it moves again when that transaction ends.',
+);
+
+const longTransactions = Concept(
+  id: 'long-transactions',
+  name: 'Long transactions',
+  summary:
+      'A transaction left open for hours keeps its locks, and can stop the database cleaning up old row versions.',
+  how:
+      'PostgreSQL keeps every row copy replaced since the oldest view of the data still in use. If a console opens a transaction on Friday and stays connected, old copies can pile up until Monday. An idle limit ends sessions like that.',
+  avoid:
+      'An idle limit does not catch a transaction that is busy for hours. And not every open one does harm: many hold no old view of the data.',
 );

@@ -108,3 +108,25 @@ const transactionalOutbox = Concept(
   avoid:
       'It can publish the same message twice, so receivers must cope. Delivery is delayed, and the table needs cleaning.',
 );
+
+const schemaCompatibility = Concept(
+  id: 'schema-compatibility',
+  name: 'Schema compatibility',
+  summary:
+      'Change a message\'s shape so that old and new programs can still read what the other wrote.',
+  how:
+      'A hotel starts serving breakfast and adds it to its booking messages. A new reader takes a missing field as "no", which is true of older bookings. An old reader skips the field it does not know. A schema registry can check each change before anyone sends it.',
+  avoid:
+      'It cannot see a change of meaning. If a price goes from euros to cents under the same name, every check passes and every total is wrong.',
+);
+
+const eventTime = Concept(
+  id: 'event-time',
+  name: 'Event time',
+  summary:
+      'Group events by when they happened, even if they arrive later, and decide how long to wait for stragglers.',
+  how:
+      'A rain gauge measures at 10:50 and sends at 11:20. The reading belongs to the 10 o\'clock hour. A watermark is the program\'s estimate that an hour has all its readings. When it passes 11:00, the total goes out. If you allow it, later readings can correct that total until a cut-off.',
+  avoid:
+      'It needs clocks you can trust, and open hours take memory. To measure how busy your own server is, use the time of arrival.',
+);

@@ -65,3 +65,25 @@ const derivedThumbnailGeneration = Concept(
   avoid:
       'Copies are not ready the moment the upload finishes. Making every size in advance wastes storage if most are never viewed.',
 );
+
+const liveDataMigration = Concept(
+  id: 'live-data-migration',
+  name: 'Live data migration',
+  summary:
+      'Move data from one store to another while people keep reading and changing it.',
+  how:
+      'A game moves its player profiles. First it saves every change to both stores. Then a job copies the older profiles across. The team compares the two stores, and players are sent to the new one only when both match.',
+  avoid:
+      'It is careful work that can take weeks, and all that time the code has to serve two stores. Weigh that against what a closure would cost.',
+);
+
+const pointInTimeRecovery = Concept(
+  id: 'point-in-time-recovery',
+  name: 'Point-in-time recovery',
+  summary:
+      'Rebuild a database as it was at a chosen moment, from an older full backup and a log of every change since.',
+  how:
+      'A shop takes a full backup each Sunday and keeps every change after it. On Thursday at 10:32 a bug sets all prices to zero. The team loads Sunday\'s backup on another machine and replays the changes up to 10:31.',
+  avoid:
+      'Replaying a long log can take hours. Use it to undo a mistake. When a machine breaks, a standby takes over much sooner.',
+);

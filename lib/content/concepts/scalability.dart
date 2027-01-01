@@ -8,7 +8,7 @@ const horizontalScaling = Concept(
   how:
       'Several copies of a web server sit behind a load balancer. If one serves 500 requests a second, four might serve close to 2,000. This works best when any copy can handle any request, so session data lives in a shared store.',
   avoid:
-      'It does not help if every copy waits on the same database or lock. For small steady load, one bigger machine can be simpler.',
+      'It does not help if the limit is a database or lock that all the copies share. For small steady load, one bigger machine can be simpler.',
 );
 
 const loadBalancing = Concept(
@@ -53,4 +53,26 @@ const hotPartition = Concept(
       'Scores are split across ten partitions by match ID. During a final, nine in ten requests ask about that one match, so one partition struggles. Options include caching it, adding read copies or splitting its writes across several keys.',
   avoid:
       'Adding shards does not split a single busy key. Splitting a key makes reads and ordering more complex, so measure which key is hot first.',
+);
+
+const autoscaling = Concept(
+  id: 'autoscaling',
+  name: 'Autoscaling',
+  summary:
+      'Add and remove servers automatically, following a number that shows how much work there is.',
+  how:
+      'You want web servers to be about 60% busy. Four of them reach 90%. The rule works out 4 × 90 ÷ 60 and asks for 6. Kubernetes does this sum every 15 seconds by default, for copies of a program instead of whole servers. When load falls, the same sum removes them.',
+  avoid:
+      'It cannot help when a rush ends before new servers have started, or when every server waits for the same full database.',
+);
+
+const retryBudget = Concept(
+  id: 'retry-budget',
+  name: 'Retry budget',
+  summary:
+      'A limit on all retries together, such as 10% of all calls, so that retrying adds only a little load.',
+  how:
+      'A mail program makes 2,000 calls a second to an address checker, with a 10% budget. When 5 calls fail, all 5 are repeated. When all of them fail, only 200 are. The checker sees 2,200 calls. Three tries for each would make 6,000.',
+  avoid:
+      'It limits the damage and repairs nothing. It counts the retries of one layer. If another layer also retries on its own, the calls still multiply.',
 );

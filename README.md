@@ -6,10 +6,10 @@ You read a short story about a product in trouble. You choose what to do. The ap
 
 ## What is inside
 
-- 78 quests across payments, data, caching, queues, reliability, networking, releases, security and real time
+- 162 quests across payments, data, caching, queues, reliability, networking, releases, security and real time
 - A second, harder question in each quest, where one fact changes and the best answer may change too
 - Two review stories for each quest, so you practice the idea and not the wording
-- Eight products to design from start to finish, with a checklist for each part
+- 14 products to design from start to finish, with a checklist for each part
 - A Progress tab with every idea you have met, your saved quests and your past answers
 - One reminder a day, only if you ask for it
 - Light and dark themes, screen reader support and large text

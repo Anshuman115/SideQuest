@@ -40,7 +40,7 @@ const bulkheadPattern = Concept(
   how:
       "A booking server has 100 worker threads. At most 20 may wait on the SMS provider. When that provider hangs, those 20 are stuck, but 80 remain to sell tickets. The name comes from the walls that divide a ship's hull.",
   avoid:
-      'Reserved capacity can sit idle while another part is short. With one dependency, there is little to separate.',
+      'Reserved capacity can sit idle while another part is short. With only one kind of work, there is little to separate.',
 );
 
 const gracefulDegradation = Concept(

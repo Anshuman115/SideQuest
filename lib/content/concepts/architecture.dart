@@ -39,9 +39,9 @@ const microservices = Concept(
   summary:
       'Split an application into small services that are deployed separately, each owning its own data and job.',
   how:
-      'A food delivery app might run orders, payments and menus as separate services. The payments team can release on Tuesday without releasing menus. The price is that a function call becomes a network call that can be slow or fail, and one database transaction no longer covers an order and its payment.',
+      'A food delivery app might run orders, payments and menus as separate services. The payments team can release on Tuesday without releasing menus. The price is that a function call becomes a network call that can be slow or fail, and there are more programs to release and watch.',
   avoid:
-      'Do not start here with one small team and a young product. One well organised application is easier to build, test and debug.',
+      'The extra work is paid from the first day. Each service needs its own releases, logs and alarms.',
 );
 
 const serviceDiscovery = Concept(

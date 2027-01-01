@@ -28,7 +28,7 @@ const tlsHandshake = Concept(
   summary:
       'The opening exchange where a client checks who the server is and both agree on keys to encrypt the connection.',
   how:
-      'In TLS 1.3 the client sends its half of a key exchange. The server replies with its half, a certificate and proof that it holds the matching private key. This takes one round trip. On a 100 ms link, that is 100 ms before data.',
+      'In TLS 1.3 the client sends its half of a key exchange. The server replies with its half, a certificate and proof that it holds the matching private key. This takes one round trip. On a 100 ms link, that adds 100 ms after TCP has connected.',
   avoid:
       'It protects data on the way, not after it arrives. Never turn off certificate checks to silence an error.',
 );
@@ -64,4 +64,48 @@ const connectionDraining = Concept(
       'During a deploy, the load balancer marks a server as draining. New requests go elsewhere. A payment that started two seconds earlier still completes. When nothing is left, or a time limit such as 30 seconds passes, the server stops.',
   avoid:
       'It does not save requests that outlast the time limit or die in a crash. Long lived connections need to be told to reconnect.',
+);
+
+const idleTimeouts = Concept(
+  id: 'idle-timeouts',
+  name: 'Idle connection timeout',
+  summary:
+      'How long one side keeps a quiet connection open. The side that sends requests should give up first.',
+  how:
+      'A photo app keeps a quiet connection for 30 seconds. The photo server keeps its end for 60. The app starts every request, and it lets go before the server does. So it does not send into a connection that is being closed for being quiet.',
+  avoid:
+      'Good limits do not cover crashes, restarts or cut cables, so callers still need a safe way to try again. Long limits tie up memory for people who have left.',
+);
+
+const headOfLineBlocking = Concept(
+  id: 'head-of-line-blocking',
+  name: 'Head-of-line blocking',
+  summary:
+      'One delayed item holds up everything behind it in the same ordered line, even what has already arrived.',
+  how:
+      'A mail app loads ten messages over one TCP connection. A packet from message two is lost. Three to ten are already on the phone, but TCP hands data over in order, so they wait. HTTP/3 keeps a separate order for each request.',
+  avoid:
+      'When later items need the earlier ones, such as the words of one message, a single order is what you want.',
+);
+
+const serverSentEvents = Concept(
+  id: 'server-sent-events',
+  name: 'Server-sent events',
+  summary:
+      'The browser makes one request, and the server keeps the answer open, adding a message whenever something changes.',
+  how:
+      'A parcel page opens the stream in the morning. At 14:10 the server writes "Out for delivery" and the page shows it. If the connection drops, the browser connects again by itself.',
+  avoid:
+      'Messages only go from server to browser. Over HTTP/1.1 a browser allows about six connections to one site, so a few open tabs can use them all.',
+);
+
+const resumableUploads = Concept(
+  id: 'resumable-uploads',
+  name: 'Resumable uploads',
+  summary:
+      'After a break, the sender asks how much has arrived and sends only the rest.',
+  how:
+      'A phone sends a 2 GB video, and the server saves it as it comes. The link drops at 1.4 GB. The phone asks where to continue and sends the last 0.6 GB. The tus protocol and Google Cloud Storage both offer this.',
+  avoid:
+      'It does not make the link any faster. The server also has to keep half-finished files, and delete those nobody comes back for.',
 );

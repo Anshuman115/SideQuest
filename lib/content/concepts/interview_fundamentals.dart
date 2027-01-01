@@ -30,7 +30,7 @@ const latencyVsThroughput = Concept(
   how:
       'Writing 100 log lines to disk together saves 99 trips, so more lines are written each second. But the first line may wait 50 ms for the batch to fill. Measure slow cases too: a p99 of 2 seconds means 1 request in 100 takes longer than that.',
   avoid:
-      'Do not batch when a person is waiting and the delay matters. More throughput does not make a single slow request faster.',
+      'Do not batch if a person would notice the wait for the batch to fill. More throughput does not speed up a request that is slow on its own.',
 );
 
 const consistencyModels = Concept(

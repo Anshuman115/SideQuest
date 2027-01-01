@@ -61,9 +61,9 @@ const twoPhaseCommit = Concept(
   summary:
       'A coordinator asks every participant if it can commit, and tells them to commit only if all say yes.',
   how:
-      'To move stock between two databases, the coordinator first asks both to prepare. Each saves the change, locks the rows and votes. If both vote yes, it records the decision and tells them to commit. Otherwise both abort. A participant that voted yes must keep its locks until it hears the decision.',
+      'To move stock between two databases, the coordinator first asks both to prepare. Each checks its rules, holds the change as pending and votes. If both vote yes, it tells both to commit. Otherwise both abort. After voting yes, a participant may not change its mind.',
   avoid:
-      'If the coordinator dies at the wrong moment, participants wait with rows locked. It is slow across regions, and outside services such as card networks cannot join.',
+      'If the coordinator dies at the wrong moment, participants are left waiting. It is slow across regions, and outside services such as card networks usually offer no way to join.',
 );
 
 const sagaPattern = Concept(
@@ -107,7 +107,7 @@ const clockSkew = Concept(
   how:
       'Server A is 200 ms ahead of server B. A user saves on A, then saves again 50 ms later on B. The second save has the earlier timestamp, so a rule that keeps the latest time throws it away. NTP reduces the gap but does not remove it.',
   avoid:
-      'Do not order events from different machines by wall clock alone. Use versions or sequence numbers, and measure durations with a clock that never jumps back.',
+      'Do not order events from different machines by wall clock alone. Use versions or sequence numbers.',
 );
 
 const multiRegionActiveActive = Concept(
